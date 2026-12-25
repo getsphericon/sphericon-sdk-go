@@ -389,7 +389,8 @@ type Invoker interface {
 	// ConnectionsUpdate invokes Connections_update operation.
 	//
 	// Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
-	// answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
+	// answers 400 with a field error at `/authorization`. A rename sends none and is not checked. Requires
+	// `If-Match` with the `ETag` you last read.
 	//
 	// PATCH /connections/{connectionId}
 	ConnectionsUpdate(ctx context.Context, request *UpdateConnectionInput, params ConnectionsUpdateParams, options ...RequestOption) (ConnectionsUpdateRes, error)
@@ -715,19 +716,19 @@ type Invoker interface {
 	EngagementTrackingRefusalsCreate(ctx context.Context, request *RecordEngagementTrackingInput, params EngagementTrackingRefusalsCreateParams, options ...RequestOption) (EngagementTrackingRefusalsCreateRes, error)
 	// EnrollmentsGet invokes Enrollments_get operation.
 	//
-	// Get one Enrollment. Needs the enrollments:read scope.
+	// Get one Enrollment. Needs the enrollments:read and contacts:read scopes.
 	//
 	// GET /enrollments/{enrollmentId}
 	EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams, options ...RequestOption) (EnrollmentsGetRes, error)
 	// EnrollmentsList invokes Enrollments_list operation.
 	//
-	// List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
+	// List an Automation's Enrollments, newest first. Needs the enrollments:read and contacts:read scopes.
 	//
 	// GET /automations/{automationId}/enrollments
 	EnrollmentsList(ctx context.Context, params EnrollmentsListParams, options ...RequestOption) (EnrollmentsListRes, error)
 	// EnrollmentsTimeline invokes Enrollments_timeline operation.
 	//
-	// Read an Enrollment's recorded path. Needs the automations:read scope.
+	// Read an Enrollment's recorded path. Needs the enrollments:read and contacts:read scopes.
 	//
 	// GET /enrollments/{enrollmentId}/timeline
 	EnrollmentsTimeline(ctx context.Context, params EnrollmentsTimelineParams, options ...RequestOption) (EnrollmentsTimelineRes, error)
@@ -8724,7 +8725,8 @@ func (c *Client) sendConnectionsSenderOptions(ctx context.Context, request *Conn
 // ConnectionsUpdate invokes Connections_update operation.
 //
 // Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
-// answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
+// answers 400 with a field error at `/authorization`. A rename sends none and is not checked. Requires
+// `If-Match` with the `ETag` you last read.
 //
 // PATCH /connections/{connectionId}
 func (c *Client) ConnectionsUpdate(ctx context.Context, request *UpdateConnectionInput, params ConnectionsUpdateParams, options ...RequestOption) (ConnectionsUpdateRes, error) {
@@ -8820,6 +8822,20 @@ func (c *Client) sendConnectionsUpdate(ctx context.Context, request *UpdateConne
 	}
 	if err := encodeConnectionsUpdateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -15120,7 +15136,7 @@ func (c *Client) sendEngagementTrackingRefusalsCreate(ctx context.Context, reque
 
 // EnrollmentsGet invokes Enrollments_get operation.
 //
-// Get one Enrollment. Needs the enrollments:read scope.
+// Get one Enrollment. Needs the enrollments:read and contacts:read scopes.
 //
 // GET /enrollments/{enrollmentId}
 func (c *Client) EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams, options ...RequestOption) (EnrollmentsGetRes, error) {
@@ -15280,7 +15296,7 @@ func (c *Client) sendEnrollmentsGet(ctx context.Context, params EnrollmentsGetPa
 
 // EnrollmentsList invokes Enrollments_list operation.
 //
-// List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
+// List an Automation's Enrollments, newest first. Needs the enrollments:read and contacts:read scopes.
 //
 // GET /automations/{automationId}/enrollments
 func (c *Client) EnrollmentsList(ctx context.Context, params EnrollmentsListParams, options ...RequestOption) (EnrollmentsListRes, error) {
@@ -15496,7 +15512,7 @@ func (c *Client) sendEnrollmentsList(ctx context.Context, params EnrollmentsList
 
 // EnrollmentsTimeline invokes Enrollments_timeline operation.
 //
-// Read an Enrollment's recorded path. Needs the automations:read scope.
+// Read an Enrollment's recorded path. Needs the enrollments:read and contacts:read scopes.
 //
 // GET /enrollments/{enrollmentId}/timeline
 func (c *Client) EnrollmentsTimeline(ctx context.Context, params EnrollmentsTimelineParams, options ...RequestOption) (EnrollmentsTimelineRes, error) {

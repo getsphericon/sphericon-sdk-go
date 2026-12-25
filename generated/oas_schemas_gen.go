@@ -4718,7 +4718,10 @@ const (
 	AuditActionConnectionBusinessEventDeliveryRetry       AuditAction = "connection.business_event_delivery_retry"
 	AuditActionConnectionBusinessEventDeliveryDiscard     AuditAction = "connection.business_event_delivery_discard"
 	AuditActionConnectionBusinessEventDeliveryAcknowledge AuditAction = "connection.business_event_delivery_acknowledge"
-	AuditActionConnectionAuthorizationUpdate              AuditAction = "connection.authorization_update"
+	AuditActionConnectionCreate                           AuditAction = "connection.create"
+	AuditActionConnectionUpdate                           AuditAction = "connection.update"
+	AuditActionConnectionDelete                           AuditAction = "connection.delete"
+	AuditActionConnectionDiscard                          AuditAction = "connection.discard"
 	AuditActionMembershipUpdate                           AuditAction = "membership.update"
 	AuditActionMembershipDeactivate                       AuditAction = "membership.deactivate"
 	AuditActionMembershipReactivate                       AuditAction = "membership.reactivate"
@@ -4863,7 +4866,10 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionConnectionBusinessEventDeliveryRetry,
 		AuditActionConnectionBusinessEventDeliveryDiscard,
 		AuditActionConnectionBusinessEventDeliveryAcknowledge,
-		AuditActionConnectionAuthorizationUpdate,
+		AuditActionConnectionCreate,
+		AuditActionConnectionUpdate,
+		AuditActionConnectionDelete,
+		AuditActionConnectionDiscard,
 		AuditActionMembershipUpdate,
 		AuditActionMembershipDeactivate,
 		AuditActionMembershipReactivate,
@@ -5015,7 +5021,13 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AuditActionConnectionBusinessEventDeliveryAcknowledge:
 		return []byte(s), nil
-	case AuditActionConnectionAuthorizationUpdate:
+	case AuditActionConnectionCreate:
+		return []byte(s), nil
+	case AuditActionConnectionUpdate:
+		return []byte(s), nil
+	case AuditActionConnectionDelete:
+		return []byte(s), nil
+	case AuditActionConnectionDiscard:
 		return []byte(s), nil
 	case AuditActionMembershipUpdate:
 		return []byte(s), nil
@@ -5309,8 +5321,17 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 	case AuditActionConnectionBusinessEventDeliveryAcknowledge:
 		*s = AuditActionConnectionBusinessEventDeliveryAcknowledge
 		return nil
-	case AuditActionConnectionAuthorizationUpdate:
-		*s = AuditActionConnectionAuthorizationUpdate
+	case AuditActionConnectionCreate:
+		*s = AuditActionConnectionCreate
+		return nil
+	case AuditActionConnectionUpdate:
+		*s = AuditActionConnectionUpdate
+		return nil
+	case AuditActionConnectionDelete:
+		*s = AuditActionConnectionDelete
+		return nil
+	case AuditActionConnectionDiscard:
+		*s = AuditActionConnectionDiscard
 		return nil
 	case AuditActionMembershipUpdate:
 		*s = AuditActionMembershipUpdate
@@ -10280,7 +10301,8 @@ type AutomationResults struct {
 	Current AutomationPeriodResults `json:"current"`
 	// As many Report days just before it.
 	Previous AutomationPeriodResults `json:"previous"`
-	// The current period by Report day, oldest first, a day with nothing at zero.
+	// The current period by Report day, or by week when it is longer than 92 days, oldest first, a step
+	// with nothing at zero.
 	Series []AutomationResultsPoint `json:"series"`
 }
 
@@ -10314,7 +10336,8 @@ func (s *AutomationResults) SetSeries(val []AutomationResultsPoint) {
 	s.Series = val
 }
 
-// One Report day of an automation's results.
+// One step of an automation's results: a Report day, or in a period longer than 92 days a week from
+// Monday, of which the first and the last may be cut by the period.
 // Ref: #/components/schemas/AutomationResultsPoint
 type AutomationResultsPoint struct {
 	// Enrollments that began: their triggering Event occurred in it.
@@ -10328,8 +10351,10 @@ type AutomationResultsPoint struct {
 	Exited int32 `json:"exited"`
 	// Enrollments that ended in it on a step that failed.
 	Failed int32 `json:"failed"`
-	// The Report day, `YYYY-MM-DD` in the Workspace time zone.
-	Date string `json:"date"`
+	// The first Report day, `YYYY-MM-DD`.
+	From string `json:"from"`
+	// The last Report day, included.
+	To string `json:"to"`
 }
 
 // GetEntered returns the value of Entered.
@@ -10357,9 +10382,14 @@ func (s *AutomationResultsPoint) GetFailed() int32 {
 	return s.Failed
 }
 
-// GetDate returns the value of Date.
-func (s *AutomationResultsPoint) GetDate() string {
-	return s.Date
+// GetFrom returns the value of From.
+func (s *AutomationResultsPoint) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *AutomationResultsPoint) GetTo() string {
+	return s.To
 }
 
 // SetEntered sets the value of Entered.
@@ -10387,9 +10417,14 @@ func (s *AutomationResultsPoint) SetFailed(val int32) {
 	s.Failed = val
 }
 
-// SetDate sets the value of Date.
-func (s *AutomationResultsPoint) SetDate(val string) {
-	s.Date = val
+// SetFrom sets the value of From.
+func (s *AutomationResultsPoint) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *AutomationResultsPoint) SetTo(val string) {
+	s.To = val
 }
 
 // SMS delivery and engagement for this Automation.
@@ -20945,6 +20980,9 @@ type ConfirmationResource struct {
 	Brand NilString `json:"brand"`
 	// When the consent was recorded.
 	CreatedAt Timestamp `json:"createdAt"`
+	// Whether it was given through a link of a Captured message: it then counts only for sends that a Test
+	// inbox captures.
+	Captured bool `json:"captured"`
 }
 
 // GetID returns the value of ID.
@@ -20987,6 +21025,11 @@ func (s *ConfirmationResource) GetCreatedAt() Timestamp {
 	return s.CreatedAt
 }
 
+// GetCaptured returns the value of Captured.
+func (s *ConfirmationResource) GetCaptured() bool {
+	return s.Captured
+}
+
 // SetID sets the value of ID.
 func (s *ConfirmationResource) SetID(val EntityID) {
 	s.ID = val
@@ -21025,6 +21068,11 @@ func (s *ConfirmationResource) SetBrand(val NilString) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *ConfirmationResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
+}
+
+// SetCaptured sets the value of Captured.
+func (s *ConfirmationResource) SetCaptured(val bool) {
+	s.Captured = val
 }
 
 // ConfirmationResourceHeaders wraps ConfirmationResource with response headers.
@@ -21963,6 +22011,10 @@ type ConnectionResource struct {
 	// Integrations, or its provider has put it on probation or in its sandbox. What one Integration
 	// through it needs is not counted, nor is a quota that could not be read.
 	NeedsAttention bool `json:"needsAttention"`
+	// The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an
+	// update names it in `If-Match`. What the provider says of the account does not move it, nor does a
+	// token refresh or a store synchronization.
+	Revision Revision `json:"revision"`
 }
 
 // GetID returns the value of ID.
@@ -22035,6 +22087,11 @@ func (s *ConnectionResource) GetNeedsAttention() bool {
 	return s.NeedsAttention
 }
 
+// GetRevision returns the value of Revision.
+func (s *ConnectionResource) GetRevision() Revision {
+	return s.Revision
+}
+
 // SetID sets the value of ID.
 func (s *ConnectionResource) SetID(val EntityID) {
 	s.ID = val
@@ -22105,14 +22162,25 @@ func (s *ConnectionResource) SetNeedsAttention(val bool) {
 	s.NeedsAttention = val
 }
 
+// SetRevision sets the value of Revision.
+func (s *ConnectionResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
 // ConnectionResourceHeaders wraps ConnectionResource with response headers.
 type ConnectionResourceHeaders struct {
+	ETag               string
 	IdempotentReplayed OptBool
 	Location           string
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
 	Response           ConnectionResource
+}
+
+// GetETag returns the value of ETag.
+func (s *ConnectionResourceHeaders) GetETag() string {
+	return s.ETag
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
@@ -22143,6 +22211,11 @@ func (s *ConnectionResourceHeaders) GetSphericonVersion() OptAPIVersion {
 // GetResponse returns the value of Response.
 func (s *ConnectionResourceHeaders) GetResponse() ConnectionResource {
 	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *ConnectionResourceHeaders) SetETag(val string) {
+	s.ETag = val
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
@@ -22582,11 +22655,17 @@ func (*ConnectionsDeleteNoContent) connectionsDeleteRes() {}
 
 // ConnectionsGetOKHeaders wraps ConnectionResource with response headers.
 type ConnectionsGetOKHeaders struct {
+	ETag               string
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
 	Response           ConnectionResource
+}
+
+// GetETag returns the value of ETag.
+func (s *ConnectionsGetOKHeaders) GetETag() string {
+	return s.ETag
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
@@ -22612,6 +22691,11 @@ func (s *ConnectionsGetOKHeaders) GetSphericonVersion() OptAPIVersion {
 // GetResponse returns the value of Response.
 func (s *ConnectionsGetOKHeaders) GetResponse() ConnectionResource {
 	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *ConnectionsGetOKHeaders) SetETag(val string) {
+	s.ETag = val
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
@@ -22643,6 +22727,14 @@ func (*ConnectionsGetOKHeaders) connectionsGetRes()    {}
 func (*ConnectionsGetOKHeaders) connectionsPauseRes()  {}
 func (*ConnectionsGetOKHeaders) connectionsResumeRes() {}
 func (*ConnectionsGetOKHeaders) connectionsUpdateRes() {}
+
+type ConnectionsUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*ConnectionsUpdatePreconditionFailed) connectionsUpdateRes() {}
+
+type ConnectionsUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*ConnectionsUpdatePreconditionRequired) connectionsUpdateRes() {}
 
 // An Automation the consent read names, archived or not.
 // Ref: #/components/schemas/ConsentAutomation
@@ -22800,6 +22892,9 @@ type ConsentHistoryEntry struct {
 	SuppressionReason NilSuppressionReason `json:"suppressionReason"`
 	// Who recorded an Engagement tracking consent; null on every other kind.
 	TrackingProvenance NilEngagementTrackingProvenance `json:"trackingProvenance"`
+	// Whether a Confirmation, a return or a grant was recorded through a link of a Captured message, so it
+	// counts only for sends that a Test inbox captures; false on every other fact.
+	Captured bool `json:"captured"`
 }
 
 // GetKind returns the value of Kind.
@@ -22872,6 +22967,11 @@ func (s *ConsentHistoryEntry) GetTrackingProvenance() NilEngagementTrackingProve
 	return s.TrackingProvenance
 }
 
+// GetCaptured returns the value of Captured.
+func (s *ConsentHistoryEntry) GetCaptured() bool {
+	return s.Captured
+}
+
 // SetKind sets the value of Kind.
 func (s *ConsentHistoryEntry) SetKind(val ConsentHistoryKind) {
 	s.Kind = val
@@ -22940,6 +23040,11 @@ func (s *ConsentHistoryEntry) SetSuppressionReason(val NilSuppressionReason) {
 // SetTrackingProvenance sets the value of TrackingProvenance.
 func (s *ConsentHistoryEntry) SetTrackingProvenance(val NilEngagementTrackingProvenance) {
 	s.TrackingProvenance = val
+}
+
+// SetCaptured sets the value of Captured.
+func (s *ConsentHistoryEntry) SetCaptured(val bool) {
+	s.Captured = val
 }
 
 // What a fact of a Destination's Consent history is (ADR 0141): a Confirmation given, an opt-out of a
@@ -24482,6 +24587,9 @@ type ContactExportConfirmation struct {
 	Brand NilString `json:"brand"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
+	// Whether it was given through a link of a Captured message: it then counts only for sends that a Test
+	// inbox captures.
+	Captured bool `json:"captured"`
 }
 
 // GetID returns the value of ID.
@@ -24524,6 +24632,11 @@ func (s *ContactExportConfirmation) GetCreatedAt() Timestamp {
 	return s.CreatedAt
 }
 
+// GetCaptured returns the value of Captured.
+func (s *ContactExportConfirmation) GetCaptured() bool {
+	return s.Captured
+}
+
 // SetID sets the value of ID.
 func (s *ContactExportConfirmation) SetID(val EntityID) {
 	s.ID = val
@@ -24562,6 +24675,11 @@ func (s *ContactExportConfirmation) SetBrand(val NilString) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *ContactExportConfirmation) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
+}
+
+// SetCaptured sets the value of Captured.
+func (s *ContactExportConfirmation) SetCaptured(val bool) {
+	s.Captured = val
 }
 
 // The contact itself.
@@ -25688,6 +25806,9 @@ type ContactExportUnsubscribe struct {
 	Via NilOptOutVia `json:"via"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
+	// Whether the person returned through a link of a Captured message: the opt-out then lets through only
+	// sends that a Test inbox captures, and stands for every other.
+	ReturnedByCapture bool `json:"returnedByCapture"`
 }
 
 // GetID returns the value of ID.
@@ -25720,6 +25841,11 @@ func (s *ContactExportUnsubscribe) GetCreatedAt() Timestamp {
 	return s.CreatedAt
 }
 
+// GetReturnedByCapture returns the value of ReturnedByCapture.
+func (s *ContactExportUnsubscribe) GetReturnedByCapture() bool {
+	return s.ReturnedByCapture
+}
+
 // SetID sets the value of ID.
 func (s *ContactExportUnsubscribe) SetID(val EntityID) {
 	s.ID = val
@@ -25748,6 +25874,11 @@ func (s *ContactExportUnsubscribe) SetVia(val NilOptOutVia) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *ContactExportUnsubscribe) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
+}
+
+// SetReturnedByCapture sets the value of ReturnedByCapture.
+func (s *ContactExportUnsubscribe) SetReturnedByCapture(val bool) {
+	s.ReturnedByCapture = val
 }
 
 // An anonymous device (visitor) bound to the contact.
@@ -31586,6 +31717,9 @@ type DestinationConfirmation struct {
 	Brand NilString `json:"brand"`
 	// When the person consented.
 	ConfirmedAt Timestamp `json:"confirmedAt"`
+	// Whether it was given through a link of a Captured message: it then counts only for sends that a Test
+	// inbox captures.
+	Captured bool `json:"captured"`
 }
 
 // GetProvenance returns the value of Provenance.
@@ -31613,6 +31747,11 @@ func (s *DestinationConfirmation) GetConfirmedAt() Timestamp {
 	return s.ConfirmedAt
 }
 
+// GetCaptured returns the value of Captured.
+func (s *DestinationConfirmation) GetCaptured() bool {
+	return s.Captured
+}
+
 // SetProvenance sets the value of Provenance.
 func (s *DestinationConfirmation) SetProvenance(val ConfirmationProvenance) {
 	s.Provenance = val
@@ -31636,6 +31775,11 @@ func (s *DestinationConfirmation) SetBrand(val NilString) {
 // SetConfirmedAt sets the value of ConfirmedAt.
 func (s *DestinationConfirmation) SetConfirmedAt(val Timestamp) {
 	s.ConfirmedAt = val
+}
+
+// SetCaptured sets the value of Captured.
+func (s *DestinationConfirmation) SetCaptured(val bool) {
+	s.Captured = val
 }
 
 // The Consent history of one Destination of the Contact's on a Channel, current or past.
@@ -35837,6 +35981,9 @@ type EngagementTrackingConsent struct {
 	Effective EngagementTrackingDecision `json:"effective"`
 	// When the consent last changed; null while none is recorded.
 	UpdatedAt NilTimestamp `json:"updatedAt"`
+	// Whether a grant was given through a link of a Captured message: it then holds only for sends that a
+	// Test inbox captures.
+	CapturedGrant bool `json:"capturedGrant"`
 }
 
 // GetChannel returns the value of Channel.
@@ -35869,6 +36016,11 @@ func (s *EngagementTrackingConsent) GetUpdatedAt() NilTimestamp {
 	return s.UpdatedAt
 }
 
+// GetCapturedGrant returns the value of CapturedGrant.
+func (s *EngagementTrackingConsent) GetCapturedGrant() bool {
+	return s.CapturedGrant
+}
+
 // SetChannel sets the value of Channel.
 func (s *EngagementTrackingConsent) SetChannel(val EngagementTrackingChannel) {
 	s.Channel = val
@@ -35897,6 +36049,11 @@ func (s *EngagementTrackingConsent) SetEffective(val EngagementTrackingDecision)
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *EngagementTrackingConsent) SetUpdatedAt(val NilTimestamp) {
 	s.UpdatedAt = val
+}
+
+// SetCapturedGrant sets the value of CapturedGrant.
+func (s *EngagementTrackingConsent) SetCapturedGrant(val bool) {
+	s.CapturedGrant = val
 }
 
 // A page of Engagement tracking consents, newest first by id, with the exact totals of the list (ADR
@@ -36021,6 +36178,9 @@ type EngagementTrackingConsentResource struct {
 	CreatedAt Timestamp `json:"createdAt"`
 	// When the consent last changed.
 	UpdatedAt Timestamp `json:"updatedAt"`
+	// Whether a grant was given through a link of a Captured message: it then holds only for sends that a
+	// Test inbox captures.
+	CapturedGrant bool `json:"capturedGrant"`
 }
 
 // GetID returns the value of ID.
@@ -36058,6 +36218,11 @@ func (s *EngagementTrackingConsentResource) GetUpdatedAt() Timestamp {
 	return s.UpdatedAt
 }
 
+// GetCapturedGrant returns the value of CapturedGrant.
+func (s *EngagementTrackingConsentResource) GetCapturedGrant() bool {
+	return s.CapturedGrant
+}
+
 // SetID sets the value of ID.
 func (s *EngagementTrackingConsentResource) SetID(val EntityID) {
 	s.ID = val
@@ -36091,6 +36256,11 @@ func (s *EngagementTrackingConsentResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *EngagementTrackingConsentResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
+}
+
+// SetCapturedGrant sets the value of CapturedGrant.
+func (s *EngagementTrackingConsentResource) SetCapturedGrant(val bool) {
+	s.CapturedGrant = val
 }
 
 // EngagementTrackingConsentResourceHeaders wraps EngagementTrackingConsentResource with response headers.
@@ -39840,11 +40010,12 @@ type EventInput struct {
 	OccurredAt OptNilTimestamp `json:"occurredAt"`
 	// Generate one ID per Event and reuse it on retries to this intake in the same Workspace. A repeat of
 	// an Order Completed also matches by originating system, store and order_id. An Order Refunded with a
-	// refund_id also matches that refund within its order, even without a clientEventId. A repeated
-	// financial identity must agree on the Order, action, amount, currency, any refund_id and, when both
-	// send a products list, the products (a repeat without products agrees with any). An explicit
-	// occurredAt must match the accepted time. Omitting it on a retry reuses that time. Conflicting
-	// financial input is refused. Other Events without an ID are recorded individually.
+	// refund_id also matches that refund within its order, even without a clientEventId. An order is
+	// cancelled once: a further Order Cancelled of it is a repeat, whatever its time. A repeated financial
+	// identity must agree on the Order, action, amount, currency, any refund_id and, when both send a
+	// products list, the products (a repeat without products agrees with any). An explicit occurredAt must
+	// match the accepted time. Omitting it on a retry reuses that time. Conflicting financial input is
+	// refused. Other Events without an ID are recorded individually.
 	ClientEventID OptNilClientEventID `json:"clientEventId"`
 }
 
@@ -40959,7 +41130,9 @@ func (s *EventPropertyType) UnmarshalText(data []byte) error {
 // One Event of the Event log: what happened, to whom and when. What happened never changes. An
 // anonymous Event is linked to its Contact once the person is identified, and an Erasure of the
 // Contact deletes the Event or, for most System events, keeps it without the Contact, the addresses,
-// the references and the personal properties.
+// the references and the personal properties. A Connection records a store's order as the order Events
+// too: `Order Completed`, `Order Updated` for a change of the purchase, `Order Refunded` for each
+// refund and `Order Cancelled`.
 // Ref: #/components/schemas/EventResource
 type EventResource struct {
 	// Unique identifier.
@@ -41925,7 +42098,8 @@ type FirstSenderGenericConfig struct {
 	// The Channel the sender sends on.
 	Channel IntegrationChannel `json:"channel"`
 	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
-	// refused value is reported at `config.values.<property>`.
+	// refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly`
+	// in the schema); an edit that leaves one blank keeps the saved one.
 	Values SenderValues `json:"values"`
 }
 
@@ -42179,7 +42353,8 @@ type GenericConfig struct {
 	// The Channel the sender sends on.
 	Channel IntegrationChannel `json:"channel"`
 	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
-	// refused value is reported at `config.values.<property>`.
+	// refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly`
+	// in the schema); an edit that leaves one blank keeps the saved one.
 	Values SenderValues `json:"values"`
 	// The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
 	Address string `json:"address"`
@@ -42269,7 +42444,8 @@ type GenericConfigInput struct {
 	// The Channel the sender sends on.
 	Channel IntegrationChannel `json:"channel"`
 	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
-	// refused value is reported at `config.values.<property>`.
+	// refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly`
+	// in the schema); an edit that leaves one blank keeps the saved one.
 	Values SenderValues `json:"values"`
 }
 
@@ -42464,7 +42640,8 @@ type HTTPActionInput struct {
 	// Action id. Assigned on save; send it back on edit so the Action keeps its secrets.
 	ID OptString `json:"id"`
 	// URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB,
-	// http or https.
+	// http or https. A URL with another scheme, host or port asks for the header values and the signing
+	// secret again.
 	URL OptString `json:"url"`
 	// Up to 5 request headers.
 	Headers []AutomationHTTPHeaderInput `json:"headers"`
@@ -42472,7 +42649,7 @@ type HTTPActionInput struct {
 	// JSON-escaped, up to 64 KiB, must render to valid JSON.
 	Body OptString `json:"body"`
 	// Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when
-	// editing to keep the stored secret.
+	// editing to keep the stored secret, unless the URL's scheme, host or port changes.
 	Secret OptSigningSecret `json:"secret"`
 	// Remove the signing secret on save.
 	ClearSecret OptBool `json:"clearSecret"`
@@ -42901,7 +43078,8 @@ func (s *HTTPStep) SetHasSecret(val bool) {
 }
 
 // A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted or blank keeps
-// the stored value of the Step with the same id.
+// the stored value of the Step with the same id; a URL with another scheme, host or port asks for the
+// header values and the signing secret again.
 // Ref: #/components/schemas/HttpStepInput
 type HTTPStepInput struct {
 	// The Step's id; omitted, the Step is given one. Send the id it was read with so the Step keeps its
@@ -67885,89 +68063,33 @@ func (s *ProviderCatalogListHeaders) SetResponse(val ProviderCatalogList) {
 
 func (*ProviderCatalogListHeaders) providersListRes() {}
 
-// What a Provider serves, as the catalog groups it.
+// What a Provider is for, as its manifest names it.
 // Ref: #/components/schemas/ProviderCategory
-type ProviderCategory string
-
-const (
-	ProviderCategoryMessaging    ProviderCategory = "messaging"
-	ProviderCategorySMS          ProviderCategory = "sms"
-	ProviderCategoryEmail        ProviderCategory = "email"
-	ProviderCategoryChat         ProviderCategory = "chat"
-	ProviderCategoryCommerce     ProviderCategory = "commerce"
-	ProviderCategoryCrm          ProviderCategory = "crm"
-	ProviderCategoryAdvertising  ProviderCategory = "advertising"
-	ProviderCategoryEventSources ProviderCategory = "eventSources"
-)
-
-// AllValues returns all ProviderCategory values.
-func (ProviderCategory) AllValues() []ProviderCategory {
-	return []ProviderCategory{
-		ProviderCategoryMessaging,
-		ProviderCategorySMS,
-		ProviderCategoryEmail,
-		ProviderCategoryChat,
-		ProviderCategoryCommerce,
-		ProviderCategoryCrm,
-		ProviderCategoryAdvertising,
-		ProviderCategoryEventSources,
-	}
+type ProviderCategory struct {
+	// Stable lowercase identifier, for example `crm`.
+	ID string `json:"id"`
+	// English name, for example `CRM`, shown when the identifier is not known.
+	Title string `json:"title"`
 }
 
-// MarshalText implements encoding.TextMarshaler.
-func (s ProviderCategory) MarshalText() ([]byte, error) {
-	switch s {
-	case ProviderCategoryMessaging:
-		return []byte(s), nil
-	case ProviderCategorySMS:
-		return []byte(s), nil
-	case ProviderCategoryEmail:
-		return []byte(s), nil
-	case ProviderCategoryChat:
-		return []byte(s), nil
-	case ProviderCategoryCommerce:
-		return []byte(s), nil
-	case ProviderCategoryCrm:
-		return []byte(s), nil
-	case ProviderCategoryAdvertising:
-		return []byte(s), nil
-	case ProviderCategoryEventSources:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
+// GetID returns the value of ID.
+func (s *ProviderCategory) GetID() string {
+	return s.ID
 }
 
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ProviderCategory) UnmarshalText(data []byte) error {
-	switch ProviderCategory(data) {
-	case ProviderCategoryMessaging:
-		*s = ProviderCategoryMessaging
-		return nil
-	case ProviderCategorySMS:
-		*s = ProviderCategorySMS
-		return nil
-	case ProviderCategoryEmail:
-		*s = ProviderCategoryEmail
-		return nil
-	case ProviderCategoryChat:
-		*s = ProviderCategoryChat
-		return nil
-	case ProviderCategoryCommerce:
-		*s = ProviderCategoryCommerce
-		return nil
-	case ProviderCategoryCrm:
-		*s = ProviderCategoryCrm
-		return nil
-	case ProviderCategoryAdvertising:
-		*s = ProviderCategoryAdvertising
-		return nil
-	case ProviderCategoryEventSources:
-		*s = ProviderCategoryEventSources
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
+// GetTitle returns the value of Title.
+func (s *ProviderCategory) GetTitle() string {
+	return s.Title
+}
+
+// SetID sets the value of ID.
+func (s *ProviderCategory) SetID(val string) {
+	s.ID = val
+}
+
+// SetTitle sets the value of Title.
+func (s *ProviderCategory) SetTitle(val string) {
+	s.Title = val
 }
 
 // What the provider is doing about an account's sending.
@@ -82038,6 +82160,9 @@ type StandingOptOut struct {
 	// The message whose link or button the person used; null for an opt-out recorded by hand or imported,
 	// made another way, or whose message is no longer named.
 	Message NilOptOutMessage `json:"message"`
+	// Whether the person returned through a link of a Captured message: the opt-out then lets through only
+	// sends that a Test inbox captures, and stands for every other.
+	ReturnedByCapture bool `json:"returnedByCapture"`
 }
 
 // GetSendingSource returns the value of SendingSource.
@@ -82060,6 +82185,11 @@ func (s *StandingOptOut) GetMessage() NilOptOutMessage {
 	return s.Message
 }
 
+// GetReturnedByCapture returns the value of ReturnedByCapture.
+func (s *StandingOptOut) GetReturnedByCapture() bool {
+	return s.ReturnedByCapture
+}
+
 // SetSendingSource sets the value of SendingSource.
 func (s *StandingOptOut) SetSendingSource(val SendingSource) {
 	s.SendingSource = val
@@ -82078,6 +82208,11 @@ func (s *StandingOptOut) SetVia(val NilOptOutVia) {
 // SetMessage sets the value of Message.
 func (s *StandingOptOut) SetMessage(val NilOptOutMessage) {
 	s.Message = val
+}
+
+// SetReturnedByCapture sets the value of ReturnedByCapture.
+func (s *StandingOptOut) SetReturnedByCapture(val bool) {
+	s.ReturnedByCapture = val
 }
 
 // How a test of a Contact's Engagement tracking consent compares it with a state: it reads as the
@@ -83862,7 +83997,7 @@ type SyncRun struct {
 	Counts     StreamImportProgress `json:"counts"`
 	// The last failed read: of a failed run, or of a running one that waits to try again.
 	Error OptSyncRunError `json:"error"`
-	// The last record of the run the app refused. The run skipped it and went on.
+	// The last record the run could not take. The run skipped it and went on.
 	LastSkipped OptSyncRunSkippedRecord `json:"lastSkipped"`
 }
 
@@ -84246,14 +84381,16 @@ func (s *SyncRunPageHeaders) SetResponse(val SyncRunPage) {
 
 func (*SyncRunPageHeaders) streamImportsListSyncRunsRes() {}
 
-// What of a record the app refused.
+// Why a record was skipped.
 // Ref: #/components/schemas/SyncRunSkipReason
 type SyncRunSkipReason string
 
 const (
-	SyncRunSkipReasonEmailInvalid SyncRunSkipReason = "email_invalid"
-	SyncRunSkipReasonPhoneInvalid SyncRunSkipReason = "phone_invalid"
-	SyncRunSkipReasonDataInvalid  SyncRunSkipReason = "data_invalid"
+	SyncRunSkipReasonEmailInvalid      SyncRunSkipReason = "email_invalid"
+	SyncRunSkipReasonPhoneInvalid      SyncRunSkipReason = "phone_invalid"
+	SyncRunSkipReasonDataInvalid       SyncRunSkipReason = "data_invalid"
+	SyncRunSkipReasonRecordUnreadable  SyncRunSkipReason = "record_unreadable"
+	SyncRunSkipReasonRecordUnsupported SyncRunSkipReason = "record_unsupported"
 )
 
 // AllValues returns all SyncRunSkipReason values.
@@ -84262,6 +84399,8 @@ func (SyncRunSkipReason) AllValues() []SyncRunSkipReason {
 		SyncRunSkipReasonEmailInvalid,
 		SyncRunSkipReasonPhoneInvalid,
 		SyncRunSkipReasonDataInvalid,
+		SyncRunSkipReasonRecordUnreadable,
+		SyncRunSkipReasonRecordUnsupported,
 	}
 }
 
@@ -84273,6 +84412,10 @@ func (s SyncRunSkipReason) MarshalText() ([]byte, error) {
 	case SyncRunSkipReasonPhoneInvalid:
 		return []byte(s), nil
 	case SyncRunSkipReasonDataInvalid:
+		return []byte(s), nil
+	case SyncRunSkipReasonRecordUnreadable:
+		return []byte(s), nil
+	case SyncRunSkipReasonRecordUnsupported:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -84291,12 +84434,18 @@ func (s *SyncRunSkipReason) UnmarshalText(data []byte) error {
 	case SyncRunSkipReasonDataInvalid:
 		*s = SyncRunSkipReasonDataInvalid
 		return nil
+	case SyncRunSkipReasonRecordUnreadable:
+		*s = SyncRunSkipReasonRecordUnreadable
+		return nil
+	case SyncRunSkipReasonRecordUnsupported:
+		*s = SyncRunSkipReasonRecordUnsupported
+		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
 
-// A record the app refused: its id at the service, and what of it was refused.
+// A record a run skipped: its id at the service, empty when it has none, and why.
 // Ref: #/components/schemas/SyncRunSkippedRecord
 type SyncRunSkippedRecord struct {
 	ID     string            `json:"id"`
@@ -90314,6 +90463,9 @@ type UnsubscribeResource struct {
 	SendingSource SendingSource `json:"sendingSource"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
+	// Whether the person returned through a link of a Captured message: the opt-out then lets through only
+	// sends that a Test inbox captures, and stands for every other.
+	ReturnedByCapture bool `json:"returnedByCapture"`
 }
 
 // GetID returns the value of ID.
@@ -90341,6 +90493,11 @@ func (s *UnsubscribeResource) GetCreatedAt() Timestamp {
 	return s.CreatedAt
 }
 
+// GetReturnedByCapture returns the value of ReturnedByCapture.
+func (s *UnsubscribeResource) GetReturnedByCapture() bool {
+	return s.ReturnedByCapture
+}
+
 // SetID sets the value of ID.
 func (s *UnsubscribeResource) SetID(val EntityID) {
 	s.ID = val
@@ -90364,6 +90521,11 @@ func (s *UnsubscribeResource) SetSendingSource(val SendingSource) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *UnsubscribeResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
+}
+
+// SetReturnedByCapture sets the value of ReturnedByCapture.
+func (s *UnsubscribeResource) SetReturnedByCapture(val bool) {
+	s.ReturnedByCapture = val
 }
 
 // UnsubscribeResourceHeaders wraps UnsubscribeResource with response headers.

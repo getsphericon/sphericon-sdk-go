@@ -2332,7 +2332,13 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "connection.business_event_delivery_acknowledge":
 		return nil
-	case "connection.authorization_update":
+	case "connection.create":
+		return nil
+	case "connection.update":
+		return nil
+	case "connection.delete":
+		return nil
+	case "connection.discard":
 		return nil
 	case "membership.update":
 		return nil
@@ -11400,6 +11406,17 @@ func (s *ConnectionResource) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if err := s.Revision.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "revision",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -11700,6 +11717,22 @@ func (s *ConnectionsGetOKHeaders) Validate() error {
 	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *ConnectionsUpdatePreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *ConnectionsUpdatePreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
 	}
 	return nil
 }
@@ -32084,23 +32117,6 @@ func (s *ProviderCatalogEntry) Validate() error {
 		if s.Categories == nil {
 			return errors.New("nil is invalid value")
 		}
-		var failures []validate.FieldError
-		for i, elem := range s.Categories {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
@@ -32250,29 +32266,6 @@ func (s *ProviderCatalogListHeaders) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s ProviderCategory) Validate() error {
-	switch s {
-	case "messaging":
-		return nil
-	case "sms":
-		return nil
-	case "email":
-		return nil
-	case "chat":
-		return nil
-	case "commerce":
-		return nil
-	case "crm":
-		return nil
-	case "advertising":
-		return nil
-	case "eventSources":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s ProviderEnforcement) Validate() error {
@@ -40946,6 +40939,10 @@ func (s SyncRunSkipReason) Validate() error {
 	case "phone_invalid":
 		return nil
 	case "data_invalid":
+		return nil
+	case "record_unreadable":
+		return nil
+	case "record_unsupported":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
