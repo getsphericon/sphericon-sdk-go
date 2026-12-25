@@ -13,7 +13,7 @@ go get github.com/getsphericon/sphericon-sdk-go
 
 ## Connect
 
-Create an API token in the workspace's **Settings → Developers** and keep it on the server:
+Create an API token in the workspace's **Settings → API access** and keep it on the server:
 
 ```go
 import sphericon "github.com/getsphericon/sphericon-sdk-go"
