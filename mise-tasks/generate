@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+#MISE description="Generate the client from the contract of a Sphericon release: `mise run generate v0.20.2`, by default the one in OPENAPI_VERSION"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+
+version=${1:-$(cat OPENAPI_VERSION)}
+contract=tmp/external.openapi.json
+mkdir -p tmp
+curl --fail --silent --show-error --location --retry 3 --output "$contract" \
+  "https://raw.githubusercontent.com/getsphericon/sphericon/$version/openapi/external.openapi.json"
+
+# The generator is the version whose runtime go.mod requires.
+ogen=$(go list -m -f '{{.Version}}' github.com/ogen-go/ogen)
+go run "github.com/ogen-go/ogen/cmd/ogen@$ogen" --config ogen.yml --target generated --package generated --clean "$contract"
+
+echo "$version" > OPENAPI_VERSION
+VERSION=$version perl -pi -e 's/(Generated from Sphericon )v\S+(?=\.$)/$1$ENV{VERSION}/' README.md
