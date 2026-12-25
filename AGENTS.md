@@ -9,3 +9,4 @@ The Go client of [Sphericon](https://github.com/getsphericon/sphericon)'s extern
 - `mise run test` runs the checks. A test reads what the client sends, through its public functions.
 - A commit follows Conventional Commits: release-please writes the changelog and the version from
   them. A person merges its pull request to release.
+- The daily update, `sdk-update.yml`, is shared by every SDK and lives in the Sphericon repository.
