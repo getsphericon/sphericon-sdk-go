@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/getsphericon/sphericon-sdk-go/compare/v0.2.0...v0.3.0) (2026-12-26)
+
+
+### Features
+
+* generate from Sphericon v0.23.1 ([9d44241](https://github.com/getsphericon/sphericon-sdk-go/commit/9d442414de98f3022291608b39e4a775e9e52c70))
+
 ## [0.2.0](https://github.com/getsphericon/sphericon-sdk-go/compare/v0.1.0...v0.2.0) (2026-12-25)
 
 
