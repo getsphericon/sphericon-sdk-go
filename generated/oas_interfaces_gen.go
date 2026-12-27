@@ -365,6 +365,14 @@ type IntegrationKeyRotationsCreateRes interface {
 	integrationKeyRotationsCreateRes()
 }
 
+type IntegrationWhatsappListTemplatesRes interface {
+	integrationWhatsappListTemplatesRes()
+}
+
+type IntegrationWhatsappTestSendRes interface {
+	integrationWhatsappTestSendRes()
+}
+
 type IntegrationsCreateRes interface {
 	integrationsCreateRes()
 }
@@ -841,12 +849,96 @@ type WebhooksUpdateRes interface {
 	webhooksUpdateRes()
 }
 
+type WhatsappBroadcastsArchiveRes interface {
+	whatsappBroadcastsArchiveRes()
+}
+
+type WhatsappBroadcastsCancelRes interface {
+	whatsappBroadcastsCancelRes()
+}
+
+type WhatsappBroadcastsCreateRes interface {
+	whatsappBroadcastsCreateRes()
+}
+
+type WhatsappBroadcastsDeleteSegmentRes interface {
+	whatsappBroadcastsDeleteSegmentRes()
+}
+
+type WhatsappBroadcastsGetRes interface {
+	whatsappBroadcastsGetRes()
+}
+
+type WhatsappBroadcastsGetSegmentRes interface {
+	whatsappBroadcastsGetSegmentRes()
+}
+
+type WhatsappBroadcastsReportRes interface {
+	whatsappBroadcastsReportRes()
+}
+
+type WhatsappBroadcastsReviewRes interface {
+	whatsappBroadcastsReviewRes()
+}
+
+type WhatsappBroadcastsScheduleRes interface {
+	whatsappBroadcastsScheduleRes()
+}
+
+type WhatsappBroadcastsSetSegmentRes interface {
+	whatsappBroadcastsSetSegmentRes()
+}
+
+type WhatsappBroadcastsUnarchiveRes interface {
+	whatsappBroadcastsUnarchiveRes()
+}
+
+type WhatsappBroadcastsUnscheduleRes interface {
+	whatsappBroadcastsUnscheduleRes()
+}
+
+type WhatsappBroadcastsUpdateRes interface {
+	whatsappBroadcastsUpdateRes()
+}
+
+type WhatsappStartLinksIssueRes interface {
+	whatsappStartLinksIssueRes()
+}
+
 type WorkspaceControlGroupReportRes interface {
 	workspaceControlGroupReportRes()
 }
 
 type WorkspaceGetRes interface {
 	workspaceGetRes()
+}
+
+type WorkspaceResultsCreateRes interface {
+	workspaceResultsCreateRes()
+}
+
+type WorkspaceResultsDeleteRes interface {
+	workspaceResultsDeleteRes()
+}
+
+type WorkspaceResultsGetRes interface {
+	workspaceResultsGetRes()
+}
+
+type WorkspaceResultsListRes interface {
+	workspaceResultsListRes()
+}
+
+type WorkspaceResultsReorderRes interface {
+	workspaceResultsReorderRes()
+}
+
+type WorkspaceResultsSuggestionsRes interface {
+	workspaceResultsSuggestionsRes()
+}
+
+type WorkspaceResultsUpdateRes interface {
+	workspaceResultsUpdateRes()
 }
 
 type WorkspaceSendingRulesRes interface {
