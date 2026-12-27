@@ -4,6 +4,7 @@ package generated
 
 import (
 	"fmt"
+	"io"
 	"time"
 	"uuid"
 
@@ -4758,6 +4759,7 @@ const (
 	AuditActionWorkspaceControlGroupChange                AuditAction = "workspace.control_group_change"
 	AuditActionContactImport                              AuditAction = "contact.import"
 	AuditActionSegmentErasure                             AuditAction = "segment.erasure"
+	AuditActionContactErasure                             AuditAction = "contact.erasure"
 	AuditActionContactExport                              AuditAction = "contact.export"
 	AuditActionUnsubscribeLift                            AuditAction = "unsubscribe.lift"
 	AuditActionAuditLogExport                             AuditAction = "audit_log.export"
@@ -4906,6 +4908,7 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionWorkspaceControlGroupChange,
 		AuditActionContactImport,
 		AuditActionSegmentErasure,
+		AuditActionContactErasure,
 		AuditActionContactExport,
 		AuditActionUnsubscribeLift,
 		AuditActionAuditLogExport,
@@ -5100,6 +5103,8 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionContactImport:
 		return []byte(s), nil
 	case AuditActionSegmentErasure:
+		return []byte(s), nil
+	case AuditActionContactErasure:
 		return []byte(s), nil
 	case AuditActionContactExport:
 		return []byte(s), nil
@@ -5440,6 +5445,9 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionSegmentErasure:
 		*s = AuditActionSegmentErasure
+		return nil
+	case AuditActionContactErasure:
+		*s = AuditActionContactErasure
 		return nil
 	case AuditActionContactExport:
 		*s = AuditActionContactExport
@@ -26298,109 +26306,6 @@ func (s *ContactFieldOperation) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of the messages of a Contact, newest first, with the exact totals of the Contact's messages
-// (ADR 0342).
-// Ref: #/components/schemas/ContactMessagePage
-type ContactMessagePage struct {
-	// The items of the page, in the order of the list.
-	Items []MessageResource `json:"items"`
-	// How many items the whole list holds, whatever the page.
-	TotalItems int32 `json:"totalItems"`
-	// How many pages the list holds at this `pageSize`; 0 for an empty list.
-	TotalPages int32 `json:"totalPages"`
-}
-
-// GetItems returns the value of Items.
-func (s *ContactMessagePage) GetItems() []MessageResource {
-	return s.Items
-}
-
-// GetTotalItems returns the value of TotalItems.
-func (s *ContactMessagePage) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *ContactMessagePage) GetTotalPages() int32 {
-	return s.TotalPages
-}
-
-// SetItems sets the value of Items.
-func (s *ContactMessagePage) SetItems(val []MessageResource) {
-	s.Items = val
-}
-
-// SetTotalItems sets the value of TotalItems.
-func (s *ContactMessagePage) SetTotalItems(val int32) {
-	s.TotalItems = val
-}
-
-// SetTotalPages sets the value of TotalPages.
-func (s *ContactMessagePage) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
-
-// ContactMessagePageHeaders wraps ContactMessagePage with response headers.
-type ContactMessagePageHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptAPIVersion
-	Response           ContactMessagePage
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ContactMessagePageHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ContactMessagePageHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ContactMessagePageHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ContactMessagePageHeaders) GetSphericonVersion() OptAPIVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *ContactMessagePageHeaders) GetResponse() ContactMessagePage {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ContactMessagePageHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ContactMessagePageHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ContactMessagePageHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ContactMessagePageHeaders) SetSphericonVersion(val OptAPIVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ContactMessagePageHeaders) SetResponse(val ContactMessagePage) {
-	s.Response = val
-}
-
-func (*ContactMessagePageHeaders) messagesListForContactRes() {}
-
 type ContactName string
 
 // One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
@@ -32631,6 +32536,48 @@ func (s *ElementPropertyLeafKind) UnmarshalText(data []byte) error {
 }
 
 type EmailAddress string
+
+// A file sent with a transactional email.
+// Ref: #/components/schemas/EmailAttachmentInput
+type EmailAttachmentInput struct {
+	// The file's name as the recipient sees it, at most 255 bytes in UTF-8. A type mailbox providers
+	// refuse, such as a program or a script (`.exe`, `.js`), is refused (400).
+	Filename string `json:"filename"`
+	// The file's media type; left out, it is told from the name's extension.
+	ContentType OptString `json:"contentType"`
+	// The file, in base64. The files of one email are at most 2 MiB together, before base64.
+	Content []byte `json:"content"`
+}
+
+// GetFilename returns the value of Filename.
+func (s *EmailAttachmentInput) GetFilename() string {
+	return s.Filename
+}
+
+// GetContentType returns the value of ContentType.
+func (s *EmailAttachmentInput) GetContentType() OptString {
+	return s.ContentType
+}
+
+// GetContent returns the value of Content.
+func (s *EmailAttachmentInput) GetContent() []byte {
+	return s.Content
+}
+
+// SetFilename sets the value of Filename.
+func (s *EmailAttachmentInput) SetFilename(val string) {
+	s.Filename = val
+}
+
+// SetContentType sets the value of ContentType.
+func (s *EmailAttachmentInput) SetContentType(val OptString) {
+	s.ContentType = val
+}
+
+// SetContent sets the value of Content.
+func (s *EmailAttachmentInput) SetContent(val []byte) {
+	s.Content = val
+}
 
 // One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,
 // `{ id, type, props, content, children }`, which the server checks against the schema of the Email
@@ -39994,13 +39941,14 @@ func NewSentByLeafEventFilterNodeSum(v SentByLeaf) EventFilterNodeSum {
 // Event payload.
 // Ref: #/components/schemas/EventInput
 type EventInput struct {
-	// Canonical subject identifier.
-	SubjectID string `json:"subjectId"`
+	// Your own id of the person. An Event names its Contact by `subjectId`, `email` or `phone`, at least
+	// one of them; with several, the first that names a Contact wins, in that order.
+	SubjectID OptNilString `json:"subjectId"`
 	// Customer Event action. System events and Instance activity actions are reserved.
 	Action string `json:"action"`
-	// Email address associated with the event.
+	// Email address of the person.
 	Email OptNilEmailAddress `json:"email"`
-	// Phone number associated with the event.
+	// Phone number of the person, in the international form: `+14155550100`.
 	Phone OptNilString `json:"phone"`
 	// Event properties. Supply both `order_system` and `order_store` as stable external text identifiers
 	// on order events when the Workspace receives orders from several stores. Forwarded copies of the same
@@ -40021,7 +39969,7 @@ type EventInput struct {
 }
 
 // GetSubjectID returns the value of SubjectID.
-func (s *EventInput) GetSubjectID() string {
+func (s *EventInput) GetSubjectID() OptNilString {
 	return s.SubjectID
 }
 
@@ -40056,7 +40004,7 @@ func (s *EventInput) GetClientEventID() OptNilClientEventID {
 }
 
 // SetSubjectID sets the value of SubjectID.
-func (s *EventInput) SetSubjectID(val string) {
+func (s *EventInput) SetSubjectID(val OptNilString) {
 	s.SubjectID = val
 }
 
@@ -43456,7 +43404,372 @@ func (s *HostUse) UnmarshalText(data []byte) error {
 	}
 }
 
+// A page of the Workspace's Images, newest first, with the exact totals of the list (ADR 0342).
+// Ref: #/components/schemas/ImagePage
+type ImagePage struct {
+	// The items of the page, in the order of the list.
+	Items []ImageResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *ImagePage) GetItems() []ImageResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *ImagePage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *ImagePage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *ImagePage) SetItems(val []ImageResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *ImagePage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *ImagePage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// ImagePageHeaders wraps ImagePage with response headers.
+type ImagePageHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           ImagePage
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *ImagePageHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ImagePageHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ImagePageHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *ImagePageHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *ImagePageHeaders) GetResponse() ImagePage {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *ImagePageHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ImagePageHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ImagePageHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *ImagePageHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ImagePageHeaders) SetResponse(val ImagePage) {
+	s.Response = val
+}
+
+func (*ImagePageHeaders) imagesListRes() {}
+
+// A picture in the Workspace's image library and the permanent public address it is served at. An
+// email shows it by that address.
+// Ref: #/components/schemas/ImageResource
+type ImageResource struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// The public address the picture is served at, chosen at upload and never changed.
+	URL string `json:"url"`
+	// The type of the file.
+	Type ImageType `json:"type"`
+	// The file's size in bytes.
+	Size int64 `json:"size"`
+	// Upload timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+}
+
+// GetID returns the value of ID.
+func (s *ImageResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetURL returns the value of URL.
+func (s *ImageResource) GetURL() string {
+	return s.URL
+}
+
+// GetType returns the value of Type.
+func (s *ImageResource) GetType() ImageType {
+	return s.Type
+}
+
+// GetSize returns the value of Size.
+func (s *ImageResource) GetSize() int64 {
+	return s.Size
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *ImageResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// SetID sets the value of ID.
+func (s *ImageResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetURL sets the value of URL.
+func (s *ImageResource) SetURL(val string) {
+	s.URL = val
+}
+
+// SetType sets the value of Type.
+func (s *ImageResource) SetType(val ImageType) {
+	s.Type = val
+}
+
+// SetSize sets the value of Size.
+func (s *ImageResource) SetSize(val int64) {
+	s.Size = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *ImageResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// ImageResourceHeaders wraps ImageResource with response headers.
+type ImageResourceHeaders struct {
+	IdempotentReplayed OptBool
+	Location           string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           ImageResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *ImageResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetLocation returns the value of Location.
+func (s *ImageResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ImageResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ImageResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *ImageResourceHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *ImageResourceHeaders) GetResponse() ImageResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *ImageResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetLocation sets the value of Location.
+func (s *ImageResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ImageResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ImageResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *ImageResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ImageResourceHeaders) SetResponse(val ImageResource) {
+	s.Response = val
+}
+
+func (*ImageResourceHeaders) imagesCreateRes() {}
+
+// The type of an Image's file, read from its bytes. Open: a client accepts a value it does not know.
+// Ref: #/components/schemas/ImageType
+type ImageType string
+
+const (
+	ImageTypePNG  ImageType = "png"
+	ImageTypeJpeg ImageType = "jpeg"
+	ImageTypeGIF  ImageType = "gif"
+)
+
+// AllValues returns all ImageType values.
+func (ImageType) AllValues() []ImageType {
+	return []ImageType{
+		ImageTypePNG,
+		ImageTypeJpeg,
+		ImageTypeGIF,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ImageType) MarshalText() ([]byte, error) {
+	switch s {
+	case ImageTypePNG:
+		return []byte(s), nil
+	case ImageTypeJpeg:
+		return []byte(s), nil
+	case ImageTypeGIF:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ImageType) UnmarshalText(data []byte) error {
+	switch ImageType(data) {
+	case ImageTypePNG:
+		*s = ImageTypePNG
+		return nil
+	case ImageTypeJpeg:
+		*s = ImageTypeJpeg
+		return nil
+	case ImageTypeGIF:
+		*s = ImageTypeGIF
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 type ImageURL string
+
+type ImagesCreateReq struct {
+	Data io.Reader
+}
+
+// Read reads data from the Data reader.
+//
+// Kept to satisfy the io.Reader interface.
+func (s ImagesCreateReq) Read(p []byte) (n int, err error) {
+	if s.Data == nil {
+		return 0, io.EOF
+	}
+	return s.Data.Read(p)
+}
+
+// ImagesGetOKHeaders wraps ImageResource with response headers.
+type ImagesGetOKHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           ImageResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *ImagesGetOKHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ImagesGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ImagesGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *ImagesGetOKHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *ImagesGetOKHeaders) GetResponse() ImageResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *ImagesGetOKHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ImagesGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ImagesGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *ImagesGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ImagesGetOKHeaders) SetResponse(val ImageResource) {
+	s.Response = val
+}
+
+func (*ImagesGetOKHeaders) imagesGetRes() {}
 
 // Named string values declared by the Import stream.
 // Ref: #/components/schemas/ImportStreamParameters
@@ -48028,6 +48341,109 @@ func (s *MessageOutcomeWebhookData) SetReason(val NilMessageOutcomeReason) {
 func (s *MessageOutcomeWebhookData) SetCaptured(val bool) {
 	s.Captured = val
 }
+
+// A page of Messages, newest first, with the exact totals of the list (ADR 0342).
+// Ref: #/components/schemas/MessagePage
+type MessagePage struct {
+	// The items of the page, in the order of the list.
+	Items []MessageResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *MessagePage) GetItems() []MessageResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *MessagePage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *MessagePage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *MessagePage) SetItems(val []MessageResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *MessagePage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *MessagePage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// MessagePageHeaders wraps MessagePage with response headers.
+type MessagePageHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           MessagePage
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *MessagePageHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *MessagePageHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *MessagePageHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *MessagePageHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *MessagePageHeaders) GetResponse() MessagePage {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *MessagePageHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *MessagePageHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *MessagePageHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *MessagePageHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *MessagePageHeaders) SetResponse(val MessagePage) {
+	s.Response = val
+}
+
+func (*MessagePageHeaders) messagesListForContactRes() {}
+func (*MessagePageHeaders) messagesListRes()           {}
 
 // One message the Workspace sent or decided not to send, on any Channel: what asked for it, where its
 // delivery is, and why it was skipped or failed. Its `deliveryState` moves as the delivery does:
@@ -59021,6 +59437,136 @@ func (o OptLintFinding) Ptr() *LintFinding {
 	return &v
 }
 
+// NewOptMessageDeliveryState returns new OptMessageDeliveryState with value set to v.
+func NewOptMessageDeliveryState(v MessageDeliveryState) OptMessageDeliveryState {
+	return OptMessageDeliveryState{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptMessageDeliveryState is optional MessageDeliveryState.
+type OptMessageDeliveryState struct {
+	Value MessageDeliveryState
+	Set   bool
+}
+
+// IsSet returns true if OptMessageDeliveryState was set.
+func (o OptMessageDeliveryState) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptMessageDeliveryState) Reset() {
+	var v MessageDeliveryState
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptMessageDeliveryState) SetTo(v MessageDeliveryState) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptMessageDeliveryState) Get() (v MessageDeliveryState, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptMessageDeliveryState) Or(d MessageDeliveryState) MessageDeliveryState {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptMessageDeliveryStateFromPtr returns new OptMessageDeliveryState with value set to *v.
+//
+// A nil v is not set.
+func NewOptMessageDeliveryStateFromPtr(v *MessageDeliveryState) OptMessageDeliveryState {
+	if v == nil {
+		return OptMessageDeliveryState{}
+	}
+	return NewOptMessageDeliveryState(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptMessageDeliveryState) Ptr() *MessageDeliveryState {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptMessageKind returns new OptMessageKind with value set to v.
+func NewOptMessageKind(v MessageKind) OptMessageKind {
+	return OptMessageKind{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptMessageKind is optional MessageKind.
+type OptMessageKind struct {
+	Value MessageKind
+	Set   bool
+}
+
+// IsSet returns true if OptMessageKind was set.
+func (o OptMessageKind) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptMessageKind) Reset() {
+	var v MessageKind
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptMessageKind) SetTo(v MessageKind) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptMessageKind) Get() (v MessageKind, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptMessageKind) Or(d MessageKind) MessageKind {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptMessageKindFromPtr returns new OptMessageKind with value set to *v.
+//
+// A nil v is not set.
+func NewOptMessageKindFromPtr(v *MessageKind) OptMessageKind {
+	if v == nil {
+		return OptMessageKind{}
+	}
+	return NewOptMessageKind(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptMessageKind) Ptr() *MessageKind {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptMessageStyleInput returns new OptMessageStyleInput with value set to v.
 func NewOptMessageStyleInput(v MessageStyleInput) OptMessageStyleInput {
 	return OptMessageStyleInput{
@@ -67434,6 +67980,9 @@ func (*ProblemDetailsStatusCodeWithHeaders) eventsGetRes()                      
 func (*ProblemDetailsStatusCodeWithHeaders) eventsListRes()                         {}
 func (*ProblemDetailsStatusCodeWithHeaders) firingPreviewsCreateRes()               {}
 func (*ProblemDetailsStatusCodeWithHeaders) hTTPStepPreviewsCreateRes()             {}
+func (*ProblemDetailsStatusCodeWithHeaders) imagesCreateRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) imagesGetRes()                          {}
+func (*ProblemDetailsStatusCodeWithHeaders) imagesListRes()                         {}
 func (*ProblemDetailsStatusCodeWithHeaders) initialTokensCreateRes()                {}
 func (*ProblemDetailsStatusCodeWithHeaders) integrationKeyRotationsCreateRes()      {}
 func (*ProblemDetailsStatusCodeWithHeaders) integrationsCreateRes()                 {}
@@ -67444,6 +67993,7 @@ func (*ProblemDetailsStatusCodeWithHeaders) integrationsUpdateRes()             
 func (*ProblemDetailsStatusCodeWithHeaders) meGetRes()                              {}
 func (*ProblemDetailsStatusCodeWithHeaders) messagesGetRes()                        {}
 func (*ProblemDetailsStatusCodeWithHeaders) messagesListForContactRes()             {}
+func (*ProblemDetailsStatusCodeWithHeaders) messagesListRes()                       {}
 func (*ProblemDetailsStatusCodeWithHeaders) preferenceLinksCreateRes()              {}
 func (*ProblemDetailsStatusCodeWithHeaders) privacyDataExportsCreateRes()           {}
 func (*ProblemDetailsStatusCodeWithHeaders) privacyErasuresCreateRes()              {}
@@ -77111,10 +77661,11 @@ func (s *SegmentSummary) SetUpdatedAt(val Timestamp) {
 type SegmentUse struct {
 	// The id of the broadcast or on-site form, by its kind.
 	ID EntityID `json:"id"`
-	// What kind of use this is: a scheduled or sending `broadcast` or a published `onsiteForm` whose
-	// audience is in or outside the segment. No other kind is a use.
+	// What kind of use this is: a scheduled or sending `broadcast`, a published `onsiteForm` whose
+	// audience is in or outside the segment, or an `adAudience` that keeps its people at an ad platform.
+	// No other kind is a use.
 	Kind UsedByKind `json:"kind"`
-	// The name of the broadcast or on-site form.
+	// The name of the broadcast or on-site form; for an ad audience, the name of its connection.
 	Name Name `json:"name"`
 	// The channel of a broadcast; null for an on-site form.
 	Channel NilBroadcastChannel `json:"channel"`
@@ -77172,9 +77723,9 @@ func (s *SegmentUse) SetSegmentVersion(val VersionNumber) {
 	s.SegmentVersion = val
 }
 
-// Where a segment is used (ADR 0316): the scheduled and sending broadcasts and the published on-site
-// forms, each with the version it pinned. A sent broadcast and an unpublished form are not listed.
-// Ordered by kind, then id.
+// Where a segment is used (ADR 0316): the scheduled and sending broadcasts, the published on-site
+// forms and the ad audiences, each with the version it pinned. A sent broadcast and an unpublished
+// form are not listed. Ordered by kind, then id.
 // Ref: #/components/schemas/SegmentUseList
 type SegmentUseList struct {
 	Items []SegmentUse `json:"items"`
@@ -77598,6 +78149,17 @@ type SendTransactionalEmailInput struct {
 	// links are rewritten; it stays transactional: no unsubscribe link, the same eligibility and
 	// Suppression. Events attach to the Contact the address resolves to, else are kept by address.
 	Track OptBool `json:"track"`
+	// Where a reply goes; left out, the Sending domain's default Reply-To.
+	ReplyTo OptEmailAddress `json:"replyTo"`
+	// Addresses that get a copy and that every recipient sees. The Message is the destination's alone and
+	// names no copy. A copy to an address in Suppression is left out and the rest goes; a suppressed
+	// `destination` sends nothing to anyone. Copies cannot go with `track`, which could not tell who
+	// opened the email.
+	Cc []EmailAddress `json:"cc"`
+	// Addresses that get a copy no other recipient sees, under the rules of `cc`.
+	Bcc []EmailAddress `json:"bcc"`
+	// Files sent with the email. They are not kept: the Message does not name them.
+	Attachments []EmailAttachmentInput `json:"attachments"`
 }
 
 // GetTemplateID returns the value of TemplateID.
@@ -77620,6 +78182,26 @@ func (s *SendTransactionalEmailInput) GetTrack() OptBool {
 	return s.Track
 }
 
+// GetReplyTo returns the value of ReplyTo.
+func (s *SendTransactionalEmailInput) GetReplyTo() OptEmailAddress {
+	return s.ReplyTo
+}
+
+// GetCc returns the value of Cc.
+func (s *SendTransactionalEmailInput) GetCc() []EmailAddress {
+	return s.Cc
+}
+
+// GetBcc returns the value of Bcc.
+func (s *SendTransactionalEmailInput) GetBcc() []EmailAddress {
+	return s.Bcc
+}
+
+// GetAttachments returns the value of Attachments.
+func (s *SendTransactionalEmailInput) GetAttachments() []EmailAttachmentInput {
+	return s.Attachments
+}
+
 // SetTemplateID sets the value of TemplateID.
 func (s *SendTransactionalEmailInput) SetTemplateID(val EntityID) {
 	s.TemplateID = val
@@ -77638,6 +78220,26 @@ func (s *SendTransactionalEmailInput) SetVariables(val OptJSONObject) {
 // SetTrack sets the value of Track.
 func (s *SendTransactionalEmailInput) SetTrack(val OptBool) {
 	s.Track = val
+}
+
+// SetReplyTo sets the value of ReplyTo.
+func (s *SendTransactionalEmailInput) SetReplyTo(val OptEmailAddress) {
+	s.ReplyTo = val
+}
+
+// SetCc sets the value of Cc.
+func (s *SendTransactionalEmailInput) SetCc(val []EmailAddress) {
+	s.Cc = val
+}
+
+// SetBcc sets the value of Bcc.
+func (s *SendTransactionalEmailInput) SetBcc(val []EmailAddress) {
+	s.Bcc = val
+}
+
+// SetAttachments sets the value of Attachments.
+func (s *SendTransactionalEmailInput) SetAttachments(val []EmailAttachmentInput) {
+	s.Attachments = val
 }
 
 // The values of a sender's fields, by the property names of the Provider's use schema.
@@ -91570,7 +92172,7 @@ type UpsertContactInput struct {
 	// on SMS. An item with it and no phone fails.
 	SMSConsent OptImportedConsentEvidence `json:"smsConsent"`
 	// The Engagement tracking consent the contact's Destinations gave outside sphericon, recorded as
-	// `imported`, as `POST /engagement-tracking-consents` does. An item with consent for its email and no
+	// `imported`, as `POST /engagement-tracking-grants` does. An item with consent for its email and no
 	// email fails, and so does one with consent for its phone and no phone.
 	EngagementTracking OptContactEngagementTrackingInput `json:"engagementTracking"`
 }
@@ -91912,6 +92514,7 @@ const (
 	UsedByKindRule           UsedByKind = "rule"
 	UsedByKindEnrollment     UsedByKind = "enrollment"
 	UsedByKindOnsiteForm     UsedByKind = "onsiteForm"
+	UsedByKindAdAudience     UsedByKind = "adAudience"
 )
 
 // AllValues returns all UsedByKind values.
@@ -91924,6 +92527,7 @@ func (UsedByKind) AllValues() []UsedByKind {
 		UsedByKindRule,
 		UsedByKindEnrollment,
 		UsedByKindOnsiteForm,
+		UsedByKindAdAudience,
 	}
 }
 
@@ -91943,6 +92547,8 @@ func (s UsedByKind) MarshalText() ([]byte, error) {
 	case UsedByKindEnrollment:
 		return []byte(s), nil
 	case UsedByKindOnsiteForm:
+		return []byte(s), nil
+	case UsedByKindAdAudience:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -91972,6 +92578,9 @@ func (s *UsedByKind) UnmarshalText(data []byte) error {
 		return nil
 	case UsedByKindOnsiteForm:
 		*s = UsedByKindOnsiteForm
+		return nil
+	case UsedByKindAdAudience:
+		*s = UsedByKindAdAudience
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

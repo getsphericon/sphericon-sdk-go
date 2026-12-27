@@ -363,6 +363,15 @@ type ContactsListParams struct {
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
+	// Only the Contacts this Segment matches now, for a token that has `segments:read` too. An unknown
+	// Segment answers 404.
+	SegmentID OptEntityID `json:",omitempty,omitzero"`
+	// Only the Contacts that carry the Tag of this name, whatever its case.
+	Tag OptString `json:",omitempty,omitzero"`
+	// Only the Contacts created at or after this time.
+	CreatedAfter OptTimestamp `json:",omitempty,omitzero"`
+	// Only the Contacts whose `updatedAt` is at or after this time.
+	UpdatedAfter OptTimestamp `json:",omitempty,omitzero"`
 }
 
 // ContactsUpdateParams is parameters of Contacts_update operation.
@@ -609,12 +618,36 @@ type EventsListParams struct {
 	AutomationID OptEntityID `json:",omitempty,omitzero"`
 	// True lists the opens and clicks made by software too; the default leaves them out.
 	IncludeMachine OptBool `json:",omitempty,omitzero"`
+	// Only the Events recorded at or after this time (`createdAt`, not when they happened).
+	CreatedAfter OptTimestamp `json:",omitempty,omitzero"`
+	// Only the Events recorded strictly before this time (`createdAt`, not when they happened).
+	CreatedBefore OptTimestamp `json:",omitempty,omitzero"`
 }
 
 // FiringPreviewsCreateParams is parameters of FiringPreviews_create operation.
 type FiringPreviewsCreateParams struct {
 	// Unique identifier.
 	RuleID EntityID
+}
+
+// ImagesCreateParams is parameters of Images_create operation.
+type ImagesCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
+// ImagesGetParams is parameters of Images_get operation.
+type ImagesGetParams struct {
+	// Unique identifier.
+	ImageID EntityID
+}
+
+// ImagesListParams is parameters of Images_list operation.
+type ImagesListParams struct {
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
 // IntegrationKeyRotationsCreateParams is parameters of IntegrationKeyRotations_create operation.
@@ -665,6 +698,26 @@ type IntegrationsUpdateParams struct {
 type MessagesGetParams struct {
 	// Unique identifier.
 	MessageID EntityID
+}
+
+// MessagesListParams is parameters of Messages_list operation.
+type MessagesListParams struct {
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
+	// Only the messages of this Broadcast.
+	BroadcastID OptEntityID `json:",omitempty,omitzero"`
+	// Only the messages of this Automation.
+	AutomationID OptEntityID `json:",omitempty,omitzero"`
+	// Only the messages this asked for.
+	Kind OptMessageKind `json:",omitempty,omitzero"`
+	// Only the messages in this delivery state now.
+	DeliveryState OptMessageDeliveryState `json:",omitempty,omitzero"`
+	// Only the messages whose send was decided at or after this time (`createdAt`).
+	CreatedAfter OptTimestamp `json:",omitempty,omitzero"`
+	// Only the messages whose send was decided strictly before this time (`createdAt`).
+	CreatedBefore OptTimestamp `json:",omitempty,omitzero"`
 }
 
 // MessagesListForContactParams is parameters of Messages_listForContact operation.

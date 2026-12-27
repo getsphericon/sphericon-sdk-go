@@ -345,6 +345,18 @@ type HTTPStepPreviewsCreateRes interface {
 	hTTPStepPreviewsCreateRes()
 }
 
+type ImagesCreateRes interface {
+	imagesCreateRes()
+}
+
+type ImagesGetRes interface {
+	imagesGetRes()
+}
+
+type ImagesListRes interface {
+	imagesListRes()
+}
+
 type InitialTokensCreateRes interface {
 	initialTokensCreateRes()
 }
@@ -383,6 +395,10 @@ type MessagesGetRes interface {
 
 type MessagesListForContactRes interface {
 	messagesListForContactRes()
+}
+
+type MessagesListRes interface {
+	messagesListRes()
 }
 
 type PreferenceLinksCreateRes interface {
