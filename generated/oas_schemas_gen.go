@@ -3634,8 +3634,8 @@ type AttentionItem struct {
 	// When the problem began, when known.
 	Since NilTimestamp `json:"since"`
 	// How many the item stands for: failed runs of an Automation, the estimated audience of a
-	// `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a
-	// `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.
+	// `scheduledBroadcastOverSendCap` or `scheduledBroadcastOverProviderLimit` Broadcast, the Sender
+	// rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.
 	Count int32 `json:"count"`
 	// The Mailbox provider that rejects the Sending domain's mail, set on a
 	// `mailboxProviderRejectsSendingDomain` item only.
@@ -3659,6 +3659,13 @@ type AttentionItem struct {
 	TopicName OptString `json:"topicName"`
 	// The reason a broadcast is held or an automation cannot send.
 	HoldReason OptHoldReason `json:"holdReason"`
+	// When the limits are expected to have let the Broadcast out, set on a `scheduledBroadcastOverSendCap`
+	// and a `scheduledBroadcastOverProviderLimit` item only: the same estimate as the Broadcast's progress
+	// once it is sending.
+	EstimatedCompletionAt OptTimestamp `json:"estimatedCompletionAt"`
+	// The Connection and what its Provider limit lets out, set on a `scheduledBroadcastOverProviderLimit`
+	// item only.
+	ProviderLimit OptAttentionProviderLimit `json:"providerLimit"`
 	// The Sending domain, the rate and the counts behind a `deliverabilityWarning` item, one item per
 	// Sending domain and rate.
 	Abuse NilAbuseWarning `json:"abuse"`
@@ -3737,6 +3744,16 @@ func (s *AttentionItem) GetTopicName() OptString {
 // GetHoldReason returns the value of HoldReason.
 func (s *AttentionItem) GetHoldReason() OptHoldReason {
 	return s.HoldReason
+}
+
+// GetEstimatedCompletionAt returns the value of EstimatedCompletionAt.
+func (s *AttentionItem) GetEstimatedCompletionAt() OptTimestamp {
+	return s.EstimatedCompletionAt
+}
+
+// GetProviderLimit returns the value of ProviderLimit.
+func (s *AttentionItem) GetProviderLimit() OptAttentionProviderLimit {
+	return s.ProviderLimit
 }
 
 // GetAbuse returns the value of Abuse.
@@ -3819,6 +3836,16 @@ func (s *AttentionItem) SetHoldReason(val OptHoldReason) {
 	s.HoldReason = val
 }
 
+// SetEstimatedCompletionAt sets the value of EstimatedCompletionAt.
+func (s *AttentionItem) SetEstimatedCompletionAt(val OptTimestamp) {
+	s.EstimatedCompletionAt = val
+}
+
+// SetProviderLimit sets the value of ProviderLimit.
+func (s *AttentionItem) SetProviderLimit(val OptAttentionProviderLimit) {
+	s.ProviderLimit = val
+}
+
 // SetAbuse sets the value of Abuse.
 func (s *AttentionItem) SetAbuse(val NilAbuseWarning) {
 	s.Abuse = val
@@ -3843,6 +3870,7 @@ const (
 	AttentionKindSendCapSpent                        AttentionKind = "sendCapSpent"
 	AttentionKindProviderLimitSpent                  AttentionKind = "providerLimitSpent"
 	AttentionKindScheduledBroadcastOverSendCap       AttentionKind = "scheduledBroadcastOverSendCap"
+	AttentionKindScheduledBroadcastOverProviderLimit AttentionKind = "scheduledBroadcastOverProviderLimit"
 	AttentionKindConnectionProviderProbation         AttentionKind = "connectionProviderProbation"
 	AttentionKindConnectionProviderSandbox           AttentionKind = "connectionProviderSandbox"
 	AttentionKindEnrollmentsFailed                   AttentionKind = "enrollmentsFailed"
@@ -3877,6 +3905,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindSendCapSpent,
 		AttentionKindProviderLimitSpent,
 		AttentionKindScheduledBroadcastOverSendCap,
+		AttentionKindScheduledBroadcastOverProviderLimit,
 		AttentionKindConnectionProviderProbation,
 		AttentionKindConnectionProviderSandbox,
 		AttentionKindEnrollmentsFailed,
@@ -3925,6 +3954,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindProviderLimitSpent:
 		return []byte(s), nil
 	case AttentionKindScheduledBroadcastOverSendCap:
+		return []byte(s), nil
+	case AttentionKindScheduledBroadcastOverProviderLimit:
 		return []byte(s), nil
 	case AttentionKindConnectionProviderProbation:
 		return []byte(s), nil
@@ -4005,6 +4036,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindScheduledBroadcastOverSendCap:
 		*s = AttentionKindScheduledBroadcastOverSendCap
+		return nil
+	case AttentionKindScheduledBroadcastOverProviderLimit:
+		*s = AttentionKindScheduledBroadcastOverProviderLimit
 		return nil
 	case AttentionKindConnectionProviderProbation:
 		*s = AttentionKindConnectionProviderProbation
@@ -4511,6 +4545,47 @@ func (s *AttentionOpenedWebhookEventType) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// The Provider limit a `scheduledBroadcastOverProviderLimit` item is about.
+// Ref: #/components/schemas/AttentionProviderLimit
+type AttentionProviderLimit struct {
+	// The Connection the Broadcast goes through.
+	ConnectionID EntityID `json:"connectionId"`
+	// The Connection's name.
+	ConnectionName string `json:"connectionName"`
+	// The messages per 24 hours its Provider limit lets broadcasts send.
+	PerDay int32 `json:"perDay"`
+}
+
+// GetConnectionID returns the value of ConnectionID.
+func (s *AttentionProviderLimit) GetConnectionID() EntityID {
+	return s.ConnectionID
+}
+
+// GetConnectionName returns the value of ConnectionName.
+func (s *AttentionProviderLimit) GetConnectionName() string {
+	return s.ConnectionName
+}
+
+// GetPerDay returns the value of PerDay.
+func (s *AttentionProviderLimit) GetPerDay() int32 {
+	return s.PerDay
+}
+
+// SetConnectionID sets the value of ConnectionID.
+func (s *AttentionProviderLimit) SetConnectionID(val EntityID) {
+	s.ConnectionID = val
+}
+
+// SetConnectionName sets the value of ConnectionName.
+func (s *AttentionProviderLimit) SetConnectionName(val string) {
+	s.ConnectionName = val
+}
+
+// SetPerDay sets the value of PerDay.
+func (s *AttentionProviderLimit) SetPerDay(val int32) {
+	s.PerDay = val
 }
 
 // One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
@@ -11631,6 +11706,9 @@ type AutomationSplitFigures struct {
 	Comparisons []PathComparison `json:"comparisons"`
 	// The figures not given, each with its reason.
 	Absent []AbsentFigure `json:"absent"`
+	// Every Result of the Workspace's list over the Split's paths, in the list's order; empty while the
+	// list is.
+	WorkspaceResults []AutomationSplitWorkspaceResult `json:"workspaceResults"`
 }
 
 // GetStepID returns the value of StepID.
@@ -11663,6 +11741,11 @@ func (s *AutomationSplitFigures) GetAbsent() []AbsentFigure {
 	return s.Absent
 }
 
+// GetWorkspaceResults returns the value of WorkspaceResults.
+func (s *AutomationSplitFigures) GetWorkspaceResults() []AutomationSplitWorkspaceResult {
+	return s.WorkspaceResults
+}
+
 // SetStepID sets the value of StepID.
 func (s *AutomationSplitFigures) SetStepID(val StepID) {
 	s.StepID = val
@@ -11691,6 +11774,11 @@ func (s *AutomationSplitFigures) SetComparisons(val []PathComparison) {
 // SetAbsent sets the value of Absent.
 func (s *AutomationSplitFigures) SetAbsent(val []AbsentFigure) {
 	s.Absent = val
+}
+
+// SetWorkspaceResults sets the value of WorkspaceResults.
+func (s *AutomationSplitFigures) SetWorkspaceResults(val []AutomationSplitWorkspaceResult) {
+	s.WorkspaceResults = val
 }
 
 // One path of a Split over the version read.
@@ -11745,6 +11833,91 @@ func (s *AutomationSplitPathFigures) SetCounted(val int32) {
 // SetConversions sets the value of Conversions.
 func (s *AutomationSplitPathFigures) SetConversions(val OptInt32) {
 	s.Conversions = val
+}
+
+// The counted enrollments of one path of a Split whose contact had a Result.
+// Ref: #/components/schemas/AutomationSplitResultPath
+type AutomationSplitResultPath struct {
+	// The path's id, the same in every version that has it.
+	PathID StepID `json:"pathId"`
+	// Enrollments among the path's counted ones whose contact had the Result within the Conversion window
+	// after leaving the Split, each once however many times it happened.
+	Conversions int32 `json:"conversions"`
+}
+
+// GetPathID returns the value of PathID.
+func (s *AutomationSplitResultPath) GetPathID() StepID {
+	return s.PathID
+}
+
+// GetConversions returns the value of Conversions.
+func (s *AutomationSplitResultPath) GetConversions() int32 {
+	return s.Conversions
+}
+
+// SetPathID sets the value of PathID.
+func (s *AutomationSplitResultPath) SetPathID(val StepID) {
+	s.PathID = val
+}
+
+// SetConversions sets the value of Conversions.
+func (s *AutomationSplitResultPath) SetConversions(val int32) {
+	s.Conversions = val
+}
+
+// One Result of the Workspace's list over the paths of a Split (ADR 0404). It counts Events, not
+// credited clicks: the live Events the Result's matcher selects, by a person, that had their Contact
+// when they were recorded, within the Conversion window after the enrollment left the Split, whatever
+// the enrollment did afterwards. An Event loaded as history, one linked to its Contact later and an
+// order Event of the tracker count for no path, so the figure may differ from the Summary's.
+// Ref: #/components/schemas/AutomationSplitWorkspaceResult
+type AutomationSplitWorkspaceResult struct {
+	ResultID EntityID `json:"resultId"`
+	Name     Name     `json:"name"`
+	// The Split's paths in order, the control first.
+	Paths []AutomationSplitResultPath `json:"paths"`
+	// Each path other than the first against it.
+	Comparisons []WorkspaceResultComparison `json:"comparisons"`
+}
+
+// GetResultID returns the value of ResultID.
+func (s *AutomationSplitWorkspaceResult) GetResultID() EntityID {
+	return s.ResultID
+}
+
+// GetName returns the value of Name.
+func (s *AutomationSplitWorkspaceResult) GetName() Name {
+	return s.Name
+}
+
+// GetPaths returns the value of Paths.
+func (s *AutomationSplitWorkspaceResult) GetPaths() []AutomationSplitResultPath {
+	return s.Paths
+}
+
+// GetComparisons returns the value of Comparisons.
+func (s *AutomationSplitWorkspaceResult) GetComparisons() []WorkspaceResultComparison {
+	return s.Comparisons
+}
+
+// SetResultID sets the value of ResultID.
+func (s *AutomationSplitWorkspaceResult) SetResultID(val EntityID) {
+	s.ResultID = val
+}
+
+// SetName sets the value of Name.
+func (s *AutomationSplitWorkspaceResult) SetName(val Name) {
+	s.Name = val
+}
+
+// SetPaths sets the value of Paths.
+func (s *AutomationSplitWorkspaceResult) SetPaths(val []AutomationSplitResultPath) {
+	s.Paths = val
+}
+
+// SetComparisons sets the value of Comparisons.
+func (s *AutomationSplitWorkspaceResult) SetComparisons(val []WorkspaceResultComparison) {
+	s.Comparisons = val
 }
 
 // System Event actions eligible to start an Automation on at least one Channel.
@@ -19166,8 +19339,9 @@ type BroadcastReview struct {
 	// with; empty for a broadcast that is ready.
 	Refusals []ReviewRefusal `json:"refusals"`
 	// Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the
-	// content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a
-	// broadcast with none, and always for a channel other than email beyond the send cap.
+	// content checks of an email, the send cap or the Provider limit, a jump in the sending domain's
+	// volume. Empty for a broadcast with none, and always for a channel other than email beyond the send
+	// cap and the Provider limit.
 	Warnings []ReviewWarning `json:"warnings"`
 }
 
@@ -20405,7 +20579,7 @@ func (s *BusinessOperationOutcome) UnmarshalText(data []byte) error {
 	}
 }
 
-// How an SMS sender's callbacks reach the Integration's hook (ADR 0308).
+// How the callbacks of an SMS or a WhatsApp sender reach the Integration's hook (ADR 0308).
 // Ref: #/components/schemas/CallbackSetup
 type CallbackSetup string
 
@@ -21772,7 +21946,8 @@ func (s *ComparedFigure) UnmarshalText(data []byte) error {
 }
 
 // One side of a comparison: a path, its counted samples, how many of them succeeded and the figure's
-// value over them.
+// value over them. For a Result the samples are the counted enrollments and the successes those with
+// the Result.
 // Ref: #/components/schemas/ComparedPath
 type ComparedPath struct {
 	// The path's id, the same in every version that has it.
@@ -21780,7 +21955,8 @@ type ComparedPath struct {
 	// Counted samples: for the goal rate, the enrollments that left the Split at least the Conversion
 	// window ago.
 	Count int32 `json:"count"`
-	// Samples that succeeded: conversions, clicked messages or credited orders.
+	// Samples that succeeded: conversions, enrollments with the Result, clicked messages or credited
+	// orders.
 	Successes int32 `json:"successes"`
 	// The figure's value over the samples: a rate in [0,1], or revenue per message in the main unit of the
 	// Reporting currency (dollars for USD).
@@ -22739,6 +22915,7 @@ const (
 	ConnectionCheckIssueInvalidCredentials     ConnectionCheckIssue = "invalidCredentials"
 	ConnectionCheckIssuePermissionDenied       ConnectionCheckIssue = "permissionDenied"
 	ConnectionCheckIssueSetupRequired          ConnectionCheckIssue = "setupRequired"
+	ConnectionCheckIssueRequestRefused         ConnectionCheckIssue = "requestRefused"
 	ConnectionCheckIssueTemporarilyUnavailable ConnectionCheckIssue = "temporarilyUnavailable"
 )
 
@@ -22749,6 +22926,7 @@ func (ConnectionCheckIssue) AllValues() []ConnectionCheckIssue {
 		ConnectionCheckIssueInvalidCredentials,
 		ConnectionCheckIssuePermissionDenied,
 		ConnectionCheckIssueSetupRequired,
+		ConnectionCheckIssueRequestRefused,
 		ConnectionCheckIssueTemporarilyUnavailable,
 	}
 }
@@ -22763,6 +22941,8 @@ func (s ConnectionCheckIssue) MarshalText() ([]byte, error) {
 	case ConnectionCheckIssuePermissionDenied:
 		return []byte(s), nil
 	case ConnectionCheckIssueSetupRequired:
+		return []byte(s), nil
+	case ConnectionCheckIssueRequestRefused:
 		return []byte(s), nil
 	case ConnectionCheckIssueTemporarilyUnavailable:
 		return []byte(s), nil
@@ -22785,6 +22965,9 @@ func (s *ConnectionCheckIssue) UnmarshalText(data []byte) error {
 		return nil
 	case ConnectionCheckIssueSetupRequired:
 		*s = ConnectionCheckIssueSetupRequired
+		return nil
+	case ConnectionCheckIssueRequestRefused:
+		*s = ConnectionCheckIssueRequestRefused
 		return nil
 	case ConnectionCheckIssueTemporarilyUnavailable:
 		*s = ConnectionCheckIssueTemporarilyUnavailable
@@ -28968,9 +29151,9 @@ func (s *ControlGroupComparison) SetUpper(val NilFloat64) {
 }
 
 // One period of the Control group, from when it was set until it was reset or turned off (null while
-// it runs): the Contacts of each side and their Orders over the period, read from the Order Movements
-// and never stored. A Contact counts on its side from its creation, as long as it was created before
-// the period ended.
+// it runs): the Contacts of each side, their Orders over the period, read from the Order Movements,
+// and their Results, read from the Events; nothing of it is stored. A Contact counts on its side from
+// its creation, as long as it was created before the period ended.
 // Ref: #/components/schemas/ControlGroupPeriodReport
 type ControlGroupPeriodReport struct {
 	// When the period began.
@@ -28993,6 +29176,8 @@ type ControlGroupPeriodReport struct {
 	OrderingShare ControlGroupComparison `json:"orderingShare"`
 	// Orders completed in the period per Contact.
 	OrdersPerContact ControlGroupComparison `json:"ordersPerContact"`
+	// Every Result of the Workspace's Results list, in the list's order; empty while the list is.
+	Results []ControlGroupResultComparison `json:"results"`
 }
 
 // GetStartedAt returns the value of StartedAt.
@@ -29040,6 +29225,11 @@ func (s *ControlGroupPeriodReport) GetOrdersPerContact() ControlGroupComparison 
 	return s.OrdersPerContact
 }
 
+// GetResults returns the value of Results.
+func (s *ControlGroupPeriodReport) GetResults() []ControlGroupResultComparison {
+	return s.Results
+}
+
 // SetStartedAt sets the value of StartedAt.
 func (s *ControlGroupPeriodReport) SetStartedAt(val Timestamp) {
 	s.StartedAt = val
@@ -29085,9 +29275,15 @@ func (s *ControlGroupPeriodReport) SetOrdersPerContact(val ControlGroupCompariso
 	s.OrdersPerContact = val
 }
 
+// SetResults sets the value of Results.
+func (s *ControlGroupPeriodReport) SetResults(val []ControlGroupResultComparison) {
+	s.Results = val
+}
+
 // The Control group report (ADR 0163): every period, the one that runs first, then the earlier ones
 // newest first. Credited revenue (ADR 0064) is a figure of its own and is not compared here: the
-// comparison measures what the marketing adds beyond the Orders that would come anyway.
+// comparison measures what the marketing adds beyond the Orders and Results that would come anyway. No
+// figure is called significant.
 // Ref: #/components/schemas/ControlGroupReport
 type ControlGroupReport struct {
 	// The periods; empty while the Control group was never turned on.
@@ -29164,6 +29360,49 @@ func (s *ControlGroupReportHeaders) SetResponse(val ControlGroupReport) {
 }
 
 func (*ControlGroupReportHeaders) workspaceControlGroupReportRes() {}
+
+// One Result of the Workspace's Results list in a Control group period (ADR 0404).
+// Ref: #/components/schemas/ControlGroupResultComparison
+type ControlGroupResultComparison struct {
+	ResultID EntityID `json:"resultId"`
+	Name     Name     `json:"name"`
+	// The share of the Contacts of each side, 0 to 1, with at least one Event of the Result from the start
+	// of the period to its end, by the Event's own time: a Contact counts once, however many it had. The
+	// Events counted are those of the Summary that have a Contact: loaded history and Events a later
+	// Identify linked are in, an order Event sent by the tracker is not. Read from the Events when the
+	// report is, so a new Result has its figures for every period at once.
+	ContactShare ControlGroupComparison `json:"contactShare"`
+}
+
+// GetResultID returns the value of ResultID.
+func (s *ControlGroupResultComparison) GetResultID() EntityID {
+	return s.ResultID
+}
+
+// GetName returns the value of Name.
+func (s *ControlGroupResultComparison) GetName() Name {
+	return s.Name
+}
+
+// GetContactShare returns the value of ContactShare.
+func (s *ControlGroupResultComparison) GetContactShare() ControlGroupComparison {
+	return s.ContactShare
+}
+
+// SetResultID sets the value of ResultID.
+func (s *ControlGroupResultComparison) SetResultID(val EntityID) {
+	s.ResultID = val
+}
+
+// SetName sets the value of Name.
+func (s *ControlGroupResultComparison) SetName(val Name) {
+	s.Name = val
+}
+
+// SetContactShare sets the value of ContactShare.
+func (s *ControlGroupResultComparison) SetContactShare(val ControlGroupComparison) {
+	s.ContactShare = val
+}
 
 type ControlGroupShare int32
 
@@ -33240,11 +33479,12 @@ func (s *DateTriggerKind) UnmarshalText(data []byte) error {
 type DeferralCause string
 
 const (
-	DeferralCauseProviderLimit DeferralCause = "provider_limit"
-	DeferralCauseSendCap       DeferralCause = "send_cap"
-	DeferralCauseProvider      DeferralCause = "provider"
-	DeferralCauseSendingWindow DeferralCause = "sending_window"
-	DeferralCauseFrequencyCap  DeferralCause = "frequency_cap"
+	DeferralCauseProviderLimit        DeferralCause = "provider_limit"
+	DeferralCauseSendCap              DeferralCause = "send_cap"
+	DeferralCauseProvider             DeferralCause = "provider"
+	DeferralCauseProviderNotAnswering DeferralCause = "provider_not_answering"
+	DeferralCauseSendingWindow        DeferralCause = "sending_window"
+	DeferralCauseFrequencyCap         DeferralCause = "frequency_cap"
 )
 
 // AllValues returns all DeferralCause values.
@@ -33253,6 +33493,7 @@ func (DeferralCause) AllValues() []DeferralCause {
 		DeferralCauseProviderLimit,
 		DeferralCauseSendCap,
 		DeferralCauseProvider,
+		DeferralCauseProviderNotAnswering,
 		DeferralCauseSendingWindow,
 		DeferralCauseFrequencyCap,
 	}
@@ -33266,6 +33507,8 @@ func (s DeferralCause) MarshalText() ([]byte, error) {
 	case DeferralCauseSendCap:
 		return []byte(s), nil
 	case DeferralCauseProvider:
+		return []byte(s), nil
+	case DeferralCauseProviderNotAnswering:
 		return []byte(s), nil
 	case DeferralCauseSendingWindow:
 		return []byte(s), nil
@@ -33287,6 +33530,9 @@ func (s *DeferralCause) UnmarshalText(data []byte) error {
 		return nil
 	case DeferralCauseProvider:
 		*s = DeferralCauseProvider
+		return nil
+	case DeferralCauseProviderNotAnswering:
+		*s = DeferralCauseProviderNotAnswering
 		return nil
 	case DeferralCauseSendingWindow:
 		*s = DeferralCauseSendingWindow
@@ -49908,7 +50154,7 @@ const (
 	MessageOutcomeReasonUnsubscribedEverything MessageOutcomeReason = "unsubscribed_everything"
 	MessageOutcomeReasonUnsubscribedSource     MessageOutcomeReason = "unsubscribed_source"
 	MessageOutcomeReasonControlGroup           MessageOutcomeReason = "control_group"
-	MessageOutcomeReasonUnconfirmed            MessageOutcomeReason = "unconfirmed"
+	MessageOutcomeReasonNoConfirmation         MessageOutcomeReason = "no_confirmation"
 	MessageOutcomeReasonNoDestination          MessageOutcomeReason = "no_destination"
 	MessageOutcomeReasonContactErased          MessageOutcomeReason = "contact_erased"
 	MessageOutcomeReasonNoLocalTime            MessageOutcomeReason = "no_local_time"
@@ -49929,7 +50175,7 @@ func (MessageOutcomeReason) AllValues() []MessageOutcomeReason {
 		MessageOutcomeReasonUnsubscribedEverything,
 		MessageOutcomeReasonUnsubscribedSource,
 		MessageOutcomeReasonControlGroup,
-		MessageOutcomeReasonUnconfirmed,
+		MessageOutcomeReasonNoConfirmation,
 		MessageOutcomeReasonNoDestination,
 		MessageOutcomeReasonContactErased,
 		MessageOutcomeReasonNoLocalTime,
@@ -49955,7 +50201,7 @@ func (s MessageOutcomeReason) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case MessageOutcomeReasonControlGroup:
 		return []byte(s), nil
-	case MessageOutcomeReasonUnconfirmed:
+	case MessageOutcomeReasonNoConfirmation:
 		return []byte(s), nil
 	case MessageOutcomeReasonNoDestination:
 		return []byte(s), nil
@@ -49999,8 +50245,8 @@ func (s *MessageOutcomeReason) UnmarshalText(data []byte) error {
 	case MessageOutcomeReasonControlGroup:
 		*s = MessageOutcomeReasonControlGroup
 		return nil
-	case MessageOutcomeReasonUnconfirmed:
-		*s = MessageOutcomeReasonUnconfirmed
+	case MessageOutcomeReasonNoConfirmation:
+		*s = MessageOutcomeReasonNoConfirmation
 		return nil
 	case MessageOutcomeReasonNoDestination:
 		*s = MessageOutcomeReasonNoDestination
@@ -58150,6 +58396,71 @@ func (o OptAttentionContentRefusals) Ptr() *AttentionContentRefusals {
 	return &v
 }
 
+// NewOptAttentionProviderLimit returns new OptAttentionProviderLimit with value set to v.
+func NewOptAttentionProviderLimit(v AttentionProviderLimit) OptAttentionProviderLimit {
+	return OptAttentionProviderLimit{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAttentionProviderLimit is optional AttentionProviderLimit.
+type OptAttentionProviderLimit struct {
+	Value AttentionProviderLimit
+	Set   bool
+}
+
+// IsSet returns true if OptAttentionProviderLimit was set.
+func (o OptAttentionProviderLimit) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAttentionProviderLimit) Reset() {
+	var v AttentionProviderLimit
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAttentionProviderLimit) SetTo(v AttentionProviderLimit) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAttentionProviderLimit) Get() (v AttentionProviderLimit, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAttentionProviderLimit) Or(d AttentionProviderLimit) AttentionProviderLimit {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAttentionProviderLimitFromPtr returns new OptAttentionProviderLimit with value set to *v.
+//
+// A nil v is not set.
+func NewOptAttentionProviderLimitFromPtr(v *AttentionProviderLimit) OptAttentionProviderLimit {
+	if v == nil {
+		return OptAttentionProviderLimit{}
+	}
+	return NewOptAttentionProviderLimit(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptAttentionProviderLimit) Ptr() *AttentionProviderLimit {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptAuditAction returns new OptAuditAction with value set to v.
 func NewOptAuditAction(v AuditAction) OptAuditAction {
 	return OptAuditAction{
@@ -64139,6 +64450,71 @@ func (o OptPathPreviewStepBranchOutcomes) Ptr() *PathPreviewStepBranchOutcomes {
 	return &v
 }
 
+// NewOptPathPreviewWhatsApp returns new OptPathPreviewWhatsApp with value set to v.
+func NewOptPathPreviewWhatsApp(v PathPreviewWhatsApp) OptPathPreviewWhatsApp {
+	return OptPathPreviewWhatsApp{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPathPreviewWhatsApp is optional PathPreviewWhatsApp.
+type OptPathPreviewWhatsApp struct {
+	Value PathPreviewWhatsApp
+	Set   bool
+}
+
+// IsSet returns true if OptPathPreviewWhatsApp was set.
+func (o OptPathPreviewWhatsApp) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPathPreviewWhatsApp) Reset() {
+	var v PathPreviewWhatsApp
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPathPreviewWhatsApp) SetTo(v PathPreviewWhatsApp) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPathPreviewWhatsApp) Get() (v PathPreviewWhatsApp, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPathPreviewWhatsApp) Or(d PathPreviewWhatsApp) PathPreviewWhatsApp {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPathPreviewWhatsAppFromPtr returns new OptPathPreviewWhatsApp with value set to *v.
+//
+// A nil v is not set.
+func NewOptPathPreviewWhatsAppFromPtr(v *PathPreviewWhatsApp) OptPathPreviewWhatsApp {
+	if v == nil {
+		return OptPathPreviewWhatsApp{}
+	}
+	return NewOptPathPreviewWhatsApp(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptPathPreviewWhatsApp) Ptr() *PathPreviewWhatsApp {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptPreviewHTTPSamples returns new OptPreviewHTTPSamples with value set to v.
 func NewOptPreviewHTTPSamples(v PreviewHTTPSamples) OptPreviewHTTPSamples {
 	return OptPreviewHTTPSamples{
@@ -64587,6 +64963,71 @@ func NewOptResultMatcherInputFromPtr(v *ResultMatcherInput) OptResultMatcherInpu
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptResultMatcherInput) Ptr() *ResultMatcherInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptReviewWarningConnection returns new OptReviewWarningConnection with value set to v.
+func NewOptReviewWarningConnection(v ReviewWarningConnection) OptReviewWarningConnection {
+	return OptReviewWarningConnection{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptReviewWarningConnection is optional ReviewWarningConnection.
+type OptReviewWarningConnection struct {
+	Value ReviewWarningConnection
+	Set   bool
+}
+
+// IsSet returns true if OptReviewWarningConnection was set.
+func (o OptReviewWarningConnection) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptReviewWarningConnection) Reset() {
+	var v ReviewWarningConnection
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptReviewWarningConnection) SetTo(v ReviewWarningConnection) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptReviewWarningConnection) Get() (v ReviewWarningConnection, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptReviewWarningConnection) Or(d ReviewWarningConnection) ReviewWarningConnection {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptReviewWarningConnectionFromPtr returns new OptReviewWarningConnection with value set to *v.
+//
+// A nil v is not set.
+func NewOptReviewWarningConnectionFromPtr(v *ReviewWarningConnection) OptReviewWarningConnection {
+	if v == nil {
+		return OptReviewWarningConnection{}
+	}
+	return NewOptReviewWarningConnection(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptReviewWarningConnection) Ptr() *ReviewWarningConnection {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -67788,7 +68229,7 @@ type PathPreviewSend struct {
 	Verdict PreviewSendVerdict `json:"verdict"`
 	// Why the send would be skipped for its recipients.
 	SkippedReason OptSkippedReason `json:"skippedReason"`
-	// Why the send would be held: its Sending setup is not ready.
+	// Why the send would be held: its Sending setup is not ready, or its WhatsApp template cannot be sent.
 	HoldReason OptHoldReason `json:"holdReason"`
 	// Why the send would wait until `deferredUntil`.
 	DeferralCause OptDeferralCause `json:"deferralCause"`
@@ -67800,6 +68241,7 @@ type PathPreviewSend struct {
 	HTML          OptString              `json:"html"`
 	ImageURL      OptString              `json:"imageUrl"`
 	Buttons       []PreviewMessageButton `json:"buttons"`
+	Whatsapp      OptPathPreviewWhatsApp `json:"whatsapp"`
 }
 
 // GetVerdict returns the value of Verdict.
@@ -67857,6 +68299,11 @@ func (s *PathPreviewSend) GetButtons() []PreviewMessageButton {
 	return s.Buttons
 }
 
+// GetWhatsapp returns the value of Whatsapp.
+func (s *PathPreviewSend) GetWhatsapp() OptPathPreviewWhatsApp {
+	return s.Whatsapp
+}
+
 // SetVerdict sets the value of Verdict.
 func (s *PathPreviewSend) SetVerdict(val PreviewSendVerdict) {
 	s.Verdict = val
@@ -67910,6 +68357,11 @@ func (s *PathPreviewSend) SetImageURL(val OptString) {
 // SetButtons sets the value of Buttons.
 func (s *PathPreviewSend) SetButtons(val []PreviewMessageButton) {
 	s.Buttons = val
+}
+
+// SetWhatsapp sets the value of Whatsapp.
+func (s *PathPreviewSend) SetWhatsapp(val OptPathPreviewWhatsApp) {
+	s.Whatsapp = val
 }
 
 // One Step on the previewed path.
@@ -68145,6 +68597,98 @@ func (s *PathPreviewVersion) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// The WhatsApp template message a send Step would send: the values rendered for the Contact. Meta
+// keeps the template's text, which the Integration's template list reads.
+// Ref: #/components/schemas/PathPreviewWhatsApp
+type PathPreviewWhatsApp struct {
+	// The Integration the message would go through, omitted when the Workspace is held or has none for
+	// WhatsApp.
+	IntegrationID OptEntityID `json:"integrationId"`
+	// The template's name.
+	TemplateName string `json:"templateName"`
+	// The template's language code, such as `en_US`.
+	TemplateLanguage string `json:"templateLanguage"`
+	// The values of the body's variables, in the content's order.
+	Body []string `json:"body"`
+	// The value of the text header's variable, empty when there is none.
+	HeaderText string `json:"headerText"`
+	// The suffixes of the URL buttons that take one, in the content's order. A full link of a button whose
+	// `tracksSuffix` is set is the page the button opens: a send puts a short link in its place.
+	Buttons []string `json:"buttons"`
+	// The media header's URL, empty when there is none.
+	HeaderMediaURL string `json:"headerMediaUrl"`
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *PathPreviewWhatsApp) GetIntegrationID() OptEntityID {
+	return s.IntegrationID
+}
+
+// GetTemplateName returns the value of TemplateName.
+func (s *PathPreviewWhatsApp) GetTemplateName() string {
+	return s.TemplateName
+}
+
+// GetTemplateLanguage returns the value of TemplateLanguage.
+func (s *PathPreviewWhatsApp) GetTemplateLanguage() string {
+	return s.TemplateLanguage
+}
+
+// GetBody returns the value of Body.
+func (s *PathPreviewWhatsApp) GetBody() []string {
+	return s.Body
+}
+
+// GetHeaderText returns the value of HeaderText.
+func (s *PathPreviewWhatsApp) GetHeaderText() string {
+	return s.HeaderText
+}
+
+// GetButtons returns the value of Buttons.
+func (s *PathPreviewWhatsApp) GetButtons() []string {
+	return s.Buttons
+}
+
+// GetHeaderMediaURL returns the value of HeaderMediaURL.
+func (s *PathPreviewWhatsApp) GetHeaderMediaURL() string {
+	return s.HeaderMediaURL
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *PathPreviewWhatsApp) SetIntegrationID(val OptEntityID) {
+	s.IntegrationID = val
+}
+
+// SetTemplateName sets the value of TemplateName.
+func (s *PathPreviewWhatsApp) SetTemplateName(val string) {
+	s.TemplateName = val
+}
+
+// SetTemplateLanguage sets the value of TemplateLanguage.
+func (s *PathPreviewWhatsApp) SetTemplateLanguage(val string) {
+	s.TemplateLanguage = val
+}
+
+// SetBody sets the value of Body.
+func (s *PathPreviewWhatsApp) SetBody(val []string) {
+	s.Body = val
+}
+
+// SetHeaderText sets the value of HeaderText.
+func (s *PathPreviewWhatsApp) SetHeaderText(val string) {
+	s.HeaderText = val
+}
+
+// SetButtons sets the value of Buttons.
+func (s *PathPreviewWhatsApp) SetButtons(val []string) {
+	s.Buttons = val
+}
+
+// SetHeaderMediaURL sets the value of HeaderMediaURL.
+func (s *PathPreviewWhatsApp) SetHeaderMediaURL(val string) {
+	s.HeaderMediaURL = val
 }
 
 // One Step of a Branch's listed path, by `type`: the arms of AutomationStep.
@@ -73949,9 +74493,10 @@ func (s *ReviewWarning) SetFigures(val ReviewWarningFigures) {
 type ReviewWarningCode string
 
 const (
-	ReviewWarningCodeContent    ReviewWarningCode = "content"
-	ReviewWarningCodeSendCap    ReviewWarningCode = "send_cap"
-	ReviewWarningCodeVolumeJump ReviewWarningCode = "volume_jump"
+	ReviewWarningCodeContent       ReviewWarningCode = "content"
+	ReviewWarningCodeSendCap       ReviewWarningCode = "send_cap"
+	ReviewWarningCodeProviderLimit ReviewWarningCode = "provider_limit"
+	ReviewWarningCodeVolumeJump    ReviewWarningCode = "volume_jump"
 )
 
 // AllValues returns all ReviewWarningCode values.
@@ -73959,6 +74504,7 @@ func (ReviewWarningCode) AllValues() []ReviewWarningCode {
 	return []ReviewWarningCode{
 		ReviewWarningCodeContent,
 		ReviewWarningCodeSendCap,
+		ReviewWarningCodeProviderLimit,
 		ReviewWarningCodeVolumeJump,
 	}
 }
@@ -73969,6 +74515,8 @@ func (s ReviewWarningCode) MarshalText() ([]byte, error) {
 	case ReviewWarningCodeContent:
 		return []byte(s), nil
 	case ReviewWarningCodeSendCap:
+		return []byte(s), nil
+	case ReviewWarningCodeProviderLimit:
 		return []byte(s), nil
 	case ReviewWarningCodeVolumeJump:
 		return []byte(s), nil
@@ -73986,6 +74534,9 @@ func (s *ReviewWarningCode) UnmarshalText(data []byte) error {
 	case ReviewWarningCodeSendCap:
 		*s = ReviewWarningCodeSendCap
 		return nil
+	case ReviewWarningCodeProviderLimit:
+		*s = ReviewWarningCodeProviderLimit
+		return nil
 	case ReviewWarningCodeVolumeJump:
 		*s = ReviewWarningCodeVolumeJump
 		return nil
@@ -73994,20 +74545,51 @@ func (s *ReviewWarningCode) UnmarshalText(data []byte) error {
 	}
 }
 
+// The Connection a review warning is about.
+// Ref: #/components/schemas/ReviewWarningConnection
+type ReviewWarningConnection struct {
+	ID EntityID `json:"id"`
+	// The Connection's name.
+	Name string `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *ReviewWarningConnection) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *ReviewWarningConnection) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *ReviewWarningConnection) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *ReviewWarningConnection) SetName(val string) {
+	s.Name = val
+}
+
 // The figures behind a warning; each is present for the warnings it is about.
 // Ref: #/components/schemas/ReviewWarningFigures
 type ReviewWarningFigures struct {
-	// The recipients the broadcast would take now (`send_cap`, `volume_jump`).
+	// The recipients the broadcast would take now (`send_cap`, `provider_limit`, `volume_jump`).
 	Recipients OptInt32 `json:"recipients"`
-	// The messages per 24 hours the send cap lets broadcasts send (`send_cap`).
+	// The messages per 24 hours the send cap or the Provider limit lets broadcasts send (`send_cap`,
+	// `provider_limit`).
 	PerDay OptInt32 `json:"perDay"`
-	// About when the broadcast would have gone out in full (`send_cap`).
+	// About when the broadcast would have gone out in full (`send_cap`, `provider_limit`).
 	FinishesAt OptTimestamp `json:"finishesAt"`
 	// The sending domain the broadcast goes out from (`volume_jump`).
 	SendingDomain OptString `json:"sendingDomain"`
 	// The most messages the sending domain sent in one day over the last 90 days, in the workspace's time
 	// zone, test sends left out; zero without history (`volume_jump`).
 	BusiestDay OptInt32 `json:"busiestDay"`
+	// The Connection whose Provider limit it is (`provider_limit`).
+	Connection OptReviewWarningConnection `json:"connection"`
 }
 
 // GetRecipients returns the value of Recipients.
@@ -74035,6 +74617,11 @@ func (s *ReviewWarningFigures) GetBusiestDay() OptInt32 {
 	return s.BusiestDay
 }
 
+// GetConnection returns the value of Connection.
+func (s *ReviewWarningFigures) GetConnection() OptReviewWarningConnection {
+	return s.Connection
+}
+
 // SetRecipients sets the value of Recipients.
 func (s *ReviewWarningFigures) SetRecipients(val OptInt32) {
 	s.Recipients = val
@@ -74058,6 +74645,11 @@ func (s *ReviewWarningFigures) SetSendingDomain(val OptString) {
 // SetBusiestDay sets the value of BusiestDay.
 func (s *ReviewWarningFigures) SetBusiestDay(val OptInt32) {
 	s.BusiestDay = val
+}
+
+// SetConnection sets the value of Connection.
+func (s *ReviewWarningFigures) SetConnection(val OptReviewWarningConnection) {
+	s.Connection = val
 }
 
 type Revision int
@@ -78808,7 +79400,7 @@ func (s *SMSEngagementTrackingGrantedWebhookEventType) UnmarshalText(data []byte
 	}
 }
 
-// The data of `sms.received`.
+// The data of `sms.received`, a message from the person to the Workspace.
 // Ref: #/components/schemas/SmsReceivedWebhookData
 type SMSReceivedWebhookData struct {
 	ContactID EntityID  `json:"contactId"`
@@ -84385,7 +84977,7 @@ const (
 	SkippedReasonUnsubscribedEverything SkippedReason = "unsubscribed_everything"
 	SkippedReasonUnsubscribedSource     SkippedReason = "unsubscribed_source"
 	SkippedReasonControlGroup           SkippedReason = "control_group"
-	SkippedReasonUnconfirmed            SkippedReason = "unconfirmed"
+	SkippedReasonNoConfirmation         SkippedReason = "no_confirmation"
 	SkippedReasonNoDestination          SkippedReason = "no_destination"
 	SkippedReasonContactErased          SkippedReason = "contact_erased"
 	SkippedReasonNoLocalTime            SkippedReason = "no_local_time"
@@ -84399,7 +84991,7 @@ func (SkippedReason) AllValues() []SkippedReason {
 		SkippedReasonUnsubscribedEverything,
 		SkippedReasonUnsubscribedSource,
 		SkippedReasonControlGroup,
-		SkippedReasonUnconfirmed,
+		SkippedReasonNoConfirmation,
 		SkippedReasonNoDestination,
 		SkippedReasonContactErased,
 		SkippedReasonNoLocalTime,
@@ -84418,7 +85010,7 @@ func (s SkippedReason) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case SkippedReasonControlGroup:
 		return []byte(s), nil
-	case SkippedReasonUnconfirmed:
+	case SkippedReasonNoConfirmation:
 		return []byte(s), nil
 	case SkippedReasonNoDestination:
 		return []byte(s), nil
@@ -84448,8 +85040,8 @@ func (s *SkippedReason) UnmarshalText(data []byte) error {
 	case SkippedReasonControlGroup:
 		*s = SkippedReasonControlGroup
 		return nil
-	case SkippedReasonUnconfirmed:
-		*s = SkippedReasonUnconfirmed
+	case SkippedReasonNoConfirmation:
+		*s = SkippedReasonNoConfirmation
 		return nil
 	case SkippedReasonNoDestination:
 		*s = SkippedReasonNoDestination
@@ -86398,7 +86990,7 @@ const (
 	StepSkipReasonUnsubscribedEverything StepSkipReason = "unsubscribed_everything"
 	StepSkipReasonUnsubscribedSource     StepSkipReason = "unsubscribed_source"
 	StepSkipReasonControlGroup           StepSkipReason = "control_group"
-	StepSkipReasonUnconfirmed            StepSkipReason = "unconfirmed"
+	StepSkipReasonNoConfirmation         StepSkipReason = "no_confirmation"
 	StepSkipReasonNoDestination          StepSkipReason = "no_destination"
 	StepSkipReasonContactErased          StepSkipReason = "contact_erased"
 	StepSkipReasonNoLocalTime            StepSkipReason = "no_local_time"
@@ -86427,7 +87019,7 @@ func (StepSkipReason) AllValues() []StepSkipReason {
 		StepSkipReasonUnsubscribedEverything,
 		StepSkipReasonUnsubscribedSource,
 		StepSkipReasonControlGroup,
-		StepSkipReasonUnconfirmed,
+		StepSkipReasonNoConfirmation,
 		StepSkipReasonNoDestination,
 		StepSkipReasonContactErased,
 		StepSkipReasonNoLocalTime,
@@ -86461,7 +87053,7 @@ func (s StepSkipReason) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case StepSkipReasonControlGroup:
 		return []byte(s), nil
-	case StepSkipReasonUnconfirmed:
+	case StepSkipReasonNoConfirmation:
 		return []byte(s), nil
 	case StepSkipReasonNoDestination:
 		return []byte(s), nil
@@ -86521,8 +87113,8 @@ func (s *StepSkipReason) UnmarshalText(data []byte) error {
 	case StepSkipReasonControlGroup:
 		*s = StepSkipReasonControlGroup
 		return nil
-	case StepSkipReasonUnconfirmed:
-		*s = StepSkipReasonUnconfirmed
+	case StepSkipReasonNoConfirmation:
+		*s = StepSkipReasonNoConfirmation
 		return nil
 	case StepSkipReasonNoDestination:
 		*s = StepSkipReasonNoDestination
@@ -88001,6 +88593,7 @@ const (
 	SyncRunErrorCodeRecordsRejected       SyncRunErrorCode = "records_rejected"
 	SyncRunErrorCodeStreamUnsupported     SyncRunErrorCode = "stream_unsupported"
 	SyncRunErrorCodeServiceUnavailable    SyncRunErrorCode = "service_unavailable"
+	SyncRunErrorCodeRequestRefused        SyncRunErrorCode = "request_refused"
 )
 
 // AllValues returns all SyncRunErrorCode values.
@@ -88013,6 +88606,7 @@ func (SyncRunErrorCode) AllValues() []SyncRunErrorCode {
 		SyncRunErrorCodeRecordsRejected,
 		SyncRunErrorCodeStreamUnsupported,
 		SyncRunErrorCodeServiceUnavailable,
+		SyncRunErrorCodeRequestRefused,
 	}
 }
 
@@ -88032,6 +88626,8 @@ func (s SyncRunErrorCode) MarshalText() ([]byte, error) {
 	case SyncRunErrorCodeStreamUnsupported:
 		return []byte(s), nil
 	case SyncRunErrorCodeServiceUnavailable:
+		return []byte(s), nil
+	case SyncRunErrorCodeRequestRefused:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -88061,6 +88657,9 @@ func (s *SyncRunErrorCode) UnmarshalText(data []byte) error {
 		return nil
 	case SyncRunErrorCodeServiceUnavailable:
 		*s = SyncRunErrorCodeServiceUnavailable
+		return nil
+	case SyncRunErrorCodeRequestRefused:
+		*s = SyncRunErrorCodeRequestRefused
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -90552,7 +91151,7 @@ func (s *TelegramEngagementTrackingGrantedWebhookEventType) UnmarshalText(data [
 	}
 }
 
-// The data of `telegram.received`.
+// The data of `telegram.received`, a message from the person to the Workspace.
 // Ref: #/components/schemas/TelegramReceivedWebhookData
 type TelegramReceivedWebhookData struct {
 	ContactID     EntityID  `json:"contactId"`
@@ -104388,6 +104987,74 @@ func (s *WorkspaceResultAction) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// A path of a Split against the first on one Result. It has no status and no direction: no Result is
+// called significant, since among many comparisons some differ by chance (ADR 0404).
+// Ref: #/components/schemas/WorkspaceResultComparison
+type WorkspaceResultComparison struct {
+	// The first path of the Split.
+	Control ComparedPath `json:"control"`
+	// The path compared with it.
+	Path ComparedPath `json:"path"`
+	// The path's share minus the control's.
+	Difference float64 `json:"difference"`
+	// The lower bound of the true difference, at the level the Split's other figures share (a Result is
+	// not one of the comparisons that level is divided over; with no other figure it is divided over the
+	// paths compared with the first); absent while the interval has no width to give.
+	Lower OptFloat64 `json:"lower"`
+	// The upper bound of the true difference, absent as `lower` is.
+	Upper OptFloat64 `json:"upper"`
+}
+
+// GetControl returns the value of Control.
+func (s *WorkspaceResultComparison) GetControl() ComparedPath {
+	return s.Control
+}
+
+// GetPath returns the value of Path.
+func (s *WorkspaceResultComparison) GetPath() ComparedPath {
+	return s.Path
+}
+
+// GetDifference returns the value of Difference.
+func (s *WorkspaceResultComparison) GetDifference() float64 {
+	return s.Difference
+}
+
+// GetLower returns the value of Lower.
+func (s *WorkspaceResultComparison) GetLower() OptFloat64 {
+	return s.Lower
+}
+
+// GetUpper returns the value of Upper.
+func (s *WorkspaceResultComparison) GetUpper() OptFloat64 {
+	return s.Upper
+}
+
+// SetControl sets the value of Control.
+func (s *WorkspaceResultComparison) SetControl(val ComparedPath) {
+	s.Control = val
+}
+
+// SetPath sets the value of Path.
+func (s *WorkspaceResultComparison) SetPath(val ComparedPath) {
+	s.Path = val
+}
+
+// SetDifference sets the value of Difference.
+func (s *WorkspaceResultComparison) SetDifference(val float64) {
+	s.Difference = val
+}
+
+// SetLower sets the value of Lower.
+func (s *WorkspaceResultComparison) SetLower(val OptFloat64) {
+	s.Lower = val
+}
+
+// SetUpper sets the value of Upper.
+func (s *WorkspaceResultComparison) SetUpper(val OptFloat64) {
+	s.Upper = val
 }
 
 // A report's figure of one Result over its messages (ADR 0404).

@@ -465,6 +465,11 @@ type EmailBroadcastsReportParams struct {
 type EmailBroadcastsReviewParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
+	// The instant the broadcast is planned to start at: the Send cap and the Provider limit are judged at
+	// it, and the scheduled broadcasts that start earlier count. Absent judges a draft now and a scheduled
+	// broadcast at its own time; a time in the past counts as now. A local-time schedule starts when its
+	// date and time come at the offset +14:00.
+	At OptTimestamp `json:",omitempty,omitzero"`
 }
 
 // EmailBroadcastsScheduleParams is parameters of EmailBroadcasts_schedule operation.
@@ -881,6 +886,11 @@ type SMSBroadcastsReportParams struct {
 type SMSBroadcastsReviewParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
+	// The instant the broadcast is planned to start at: the Send cap and the Provider limit are judged at
+	// it, and the scheduled broadcasts that start earlier count. Absent judges a draft now and a scheduled
+	// broadcast at its own time; a time in the past counts as now. A local-time schedule starts when its
+	// date and time come at the offset +14:00.
+	At OptTimestamp `json:",omitempty,omitzero"`
 }
 
 // SMSBroadcastsScheduleParams is parameters of SmsBroadcasts_schedule operation.
@@ -1244,6 +1254,11 @@ type TelegramBroadcastsReportParams struct {
 type TelegramBroadcastsReviewParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
+	// The instant the broadcast is planned to start at: the Send cap and the Provider limit are judged at
+	// it, and the scheduled broadcasts that start earlier count. Absent judges a draft now and a scheduled
+	// broadcast at its own time; a time in the past counts as now. A local-time schedule starts when its
+	// date and time come at the offset +14:00.
+	At OptTimestamp `json:",omitempty,omitzero"`
 }
 
 // TelegramBroadcastsScheduleParams is parameters of TelegramBroadcasts_schedule operation.
@@ -1600,6 +1615,11 @@ type WhatsappBroadcastsReportParams struct {
 type WhatsappBroadcastsReviewParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
+	// The instant the broadcast is planned to start at: the Send cap and the Provider limit are judged at
+	// it, and the scheduled broadcasts that start earlier count. Absent judges a draft now and a scheduled
+	// broadcast at its own time; a time in the past counts as now. A local-time schedule starts when its
+	// date and time come at the offset +14:00.
+	At OptTimestamp `json:",omitempty,omitzero"`
 }
 
 // WhatsappBroadcastsScheduleParams is parameters of WhatsappBroadcasts_schedule operation.
