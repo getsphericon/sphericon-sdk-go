@@ -740,6 +740,81 @@ type MessagesListForContactParams struct {
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
+// OrganizationPeopleChangeRoleParams is parameters of OrganizationPeople_changeRole operation.
+type OrganizationPeopleChangeRoleParams struct {
+	// The id of the Organization the token belongs to.
+	OrganizationID EntityID
+	// The id of the Workspace.
+	WorkspaceID EntityID
+	// The id of the Membership.
+	MembershipID EntityID
+}
+
+// OrganizationPeopleDeactivateParams is parameters of OrganizationPeople_deactivate operation.
+type OrganizationPeopleDeactivateParams struct {
+	// A unique value you choose, such as a UUID.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The id of the Organization the token belongs to.
+	OrganizationID EntityID
+	// The User id of the person.
+	UserID EntityID
+}
+
+// OrganizationPeopleInviteParams is parameters of OrganizationPeople_invite operation.
+type OrganizationPeopleInviteParams struct {
+	// A unique value you choose, such as a UUID.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The id of the Organization the token belongs to.
+	OrganizationID EntityID
+}
+
+// OrganizationPeopleListParams is parameters of OrganizationPeople_list operation.
+type OrganizationPeopleListParams struct {
+	// The id of the Organization the token belongs to.
+	OrganizationID EntityID
+	// From 1; a page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
+}
+
+// OrganizationWorkspacesCreateParams is parameters of OrganizationWorkspaces_create operation.
+type OrganizationWorkspacesCreateParams struct {
+	// A unique value you choose, such as a UUID.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The id of the Organization the token belongs to.
+	OrganizationID EntityID
+}
+
+// OrganizationWorkspacesGetParams is parameters of OrganizationWorkspaces_get operation.
+type OrganizationWorkspacesGetParams struct {
+	// The id of the Organization the token belongs to.
+	OrganizationID EntityID
+	// The id of the Workspace.
+	WorkspaceID EntityID
+}
+
+// OrganizationWorkspacesListParams is parameters of OrganizationWorkspaces_list operation.
+type OrganizationWorkspacesListParams struct {
+	// The id of the Organization the token belongs to.
+	OrganizationID EntityID
+	// From 1; a page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
+}
+
+// OrganizationWorkspacesUpdateParams is parameters of OrganizationWorkspaces_update operation.
+type OrganizationWorkspacesUpdateParams struct {
+	// The id of the Organization the token belongs to.
+	OrganizationID EntityID
+	// The id of the Workspace.
+	WorkspaceID EntityID
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
+	IfMatch string
+}
+
 // PreferenceLinksCreateParams is parameters of PreferenceLinks_create operation.
 type PreferenceLinksCreateParams struct {
 	// A unique value you choose, such as a UUID.

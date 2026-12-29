@@ -409,6 +409,38 @@ type MessagesListRes interface {
 	messagesListRes()
 }
 
+type OrganizationPeopleChangeRoleRes interface {
+	organizationPeopleChangeRoleRes()
+}
+
+type OrganizationPeopleDeactivateRes interface {
+	organizationPeopleDeactivateRes()
+}
+
+type OrganizationPeopleInviteRes interface {
+	organizationPeopleInviteRes()
+}
+
+type OrganizationPeopleListRes interface {
+	organizationPeopleListRes()
+}
+
+type OrganizationWorkspacesCreateRes interface {
+	organizationWorkspacesCreateRes()
+}
+
+type OrganizationWorkspacesGetRes interface {
+	organizationWorkspacesGetRes()
+}
+
+type OrganizationWorkspacesListRes interface {
+	organizationWorkspacesListRes()
+}
+
+type OrganizationWorkspacesUpdateRes interface {
+	organizationWorkspacesUpdateRes()
+}
+
 type PreferenceLinksCreateRes interface {
 	preferenceLinksCreateRes()
 }

@@ -3873,6 +3873,7 @@ const (
 	AttentionKindScheduledBroadcastOverProviderLimit AttentionKind = "scheduledBroadcastOverProviderLimit"
 	AttentionKindConnectionProviderProbation         AttentionKind = "connectionProviderProbation"
 	AttentionKindConnectionProviderSandbox           AttentionKind = "connectionProviderSandbox"
+	AttentionKindConnectionProviderSilent            AttentionKind = "connectionProviderSilent"
 	AttentionKindEnrollmentsFailed                   AttentionKind = "enrollmentsFailed"
 	AttentionKindBroadcastFailed                     AttentionKind = "broadcastFailed"
 	AttentionKindWebhookDisabled                     AttentionKind = "webhookDisabled"
@@ -3908,6 +3909,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindScheduledBroadcastOverProviderLimit,
 		AttentionKindConnectionProviderProbation,
 		AttentionKindConnectionProviderSandbox,
+		AttentionKindConnectionProviderSilent,
 		AttentionKindEnrollmentsFailed,
 		AttentionKindBroadcastFailed,
 		AttentionKindWebhookDisabled,
@@ -3960,6 +3962,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindConnectionProviderProbation:
 		return []byte(s), nil
 	case AttentionKindConnectionProviderSandbox:
+		return []byte(s), nil
+	case AttentionKindConnectionProviderSilent:
 		return []byte(s), nil
 	case AttentionKindEnrollmentsFailed:
 		return []byte(s), nil
@@ -4045,6 +4049,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindConnectionProviderSandbox:
 		*s = AttentionKindConnectionProviderSandbox
+		return nil
+	case AttentionKindConnectionProviderSilent:
+		*s = AttentionKindConnectionProviderSilent
 		return nil
 	case AttentionKindEnrollmentsFailed:
 		*s = AttentionKindEnrollmentsFailed
@@ -5460,6 +5467,10 @@ func NewPresenceTestAttributeTestSum(v PresenceTest) AttributeTestSum {
 type AuditAction string
 
 const (
+	AuditActionAdAudienceEnable                           AuditAction = "ad_audience.enable"
+	AuditActionAdAudienceTakeVersion                      AuditAction = "ad_audience.take_version"
+	AuditActionAdAudienceTurnOff                          AuditAction = "ad_audience.turn_off"
+	AuditActionAdAudienceLeave                            AuditAction = "ad_audience.leave"
 	AuditActionAPITokenBootstrap                          AuditAction = "api_token.bootstrap"
 	AuditActionConnectionConfigure                        AuditAction = "connection.configure"
 	AuditActionConnectionSetupFailed                      AuditAction = "connection.setup_failed"
@@ -5473,6 +5484,7 @@ const (
 	AuditActionMembershipUpdate                           AuditAction = "membership.update"
 	AuditActionMembershipDeactivate                       AuditAction = "membership.deactivate"
 	AuditActionMembershipReactivate                       AuditAction = "membership.reactivate"
+	AuditActionMembershipTakeOwnership                    AuditAction = "membership.take_ownership"
 	AuditActionMembershipDelete                           AuditAction = "membership.delete"
 	AuditActionMembershipDomainJoin                       AuditAction = "membership.domain_join"
 	AuditActionMembershipLinkJoin                         AuditAction = "membership.link_join"
@@ -5612,6 +5624,10 @@ const (
 // AllValues returns all AuditAction values.
 func (AuditAction) AllValues() []AuditAction {
 	return []AuditAction{
+		AuditActionAdAudienceEnable,
+		AuditActionAdAudienceTakeVersion,
+		AuditActionAdAudienceTurnOff,
+		AuditActionAdAudienceLeave,
 		AuditActionAPITokenBootstrap,
 		AuditActionConnectionConfigure,
 		AuditActionConnectionSetupFailed,
@@ -5625,6 +5641,7 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionMembershipUpdate,
 		AuditActionMembershipDeactivate,
 		AuditActionMembershipReactivate,
+		AuditActionMembershipTakeOwnership,
 		AuditActionMembershipDelete,
 		AuditActionMembershipDomainJoin,
 		AuditActionMembershipLinkJoin,
@@ -5765,6 +5782,14 @@ func (AuditAction) AllValues() []AuditAction {
 // MarshalText implements encoding.TextMarshaler.
 func (s AuditAction) MarshalText() ([]byte, error) {
 	switch s {
+	case AuditActionAdAudienceEnable:
+		return []byte(s), nil
+	case AuditActionAdAudienceTakeVersion:
+		return []byte(s), nil
+	case AuditActionAdAudienceTurnOff:
+		return []byte(s), nil
+	case AuditActionAdAudienceLeave:
+		return []byte(s), nil
 	case AuditActionAPITokenBootstrap:
 		return []byte(s), nil
 	case AuditActionConnectionConfigure:
@@ -5790,6 +5815,8 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionMembershipDeactivate:
 		return []byte(s), nil
 	case AuditActionMembershipReactivate:
+		return []byte(s), nil
+	case AuditActionMembershipTakeOwnership:
 		return []byte(s), nil
 	case AuditActionMembershipDelete:
 		return []byte(s), nil
@@ -6067,6 +6094,18 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *AuditAction) UnmarshalText(data []byte) error {
 	switch AuditAction(data) {
+	case AuditActionAdAudienceEnable:
+		*s = AuditActionAdAudienceEnable
+		return nil
+	case AuditActionAdAudienceTakeVersion:
+		*s = AuditActionAdAudienceTakeVersion
+		return nil
+	case AuditActionAdAudienceTurnOff:
+		*s = AuditActionAdAudienceTurnOff
+		return nil
+	case AuditActionAdAudienceLeave:
+		*s = AuditActionAdAudienceLeave
+		return nil
 	case AuditActionAPITokenBootstrap:
 		*s = AuditActionAPITokenBootstrap
 		return nil
@@ -6105,6 +6144,9 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionMembershipReactivate:
 		*s = AuditActionMembershipReactivate
+		return nil
+	case AuditActionMembershipTakeOwnership:
+		*s = AuditActionMembershipTakeOwnership
 		return nil
 	case AuditActionMembershipDelete:
 		*s = AuditActionMembershipDelete
@@ -6560,10 +6602,11 @@ func (s *AuditActor) SetName(val NilString) {
 type AuditActorKind string
 
 const (
-	AuditActorKindUser     AuditActorKind = "user"
-	AuditActorKindAPIToken AuditActorKind = "api_token"
-	AuditActorKindStaff    AuditActorKind = "staff"
-	AuditActorKindSystem   AuditActorKind = "system"
+	AuditActorKindUser              AuditActorKind = "user"
+	AuditActorKindAPIToken          AuditActorKind = "api_token"
+	AuditActorKindOrganizationToken AuditActorKind = "organization_token"
+	AuditActorKindStaff             AuditActorKind = "staff"
+	AuditActorKindSystem            AuditActorKind = "system"
 )
 
 // AllValues returns all AuditActorKind values.
@@ -6571,6 +6614,7 @@ func (AuditActorKind) AllValues() []AuditActorKind {
 	return []AuditActorKind{
 		AuditActorKindUser,
 		AuditActorKindAPIToken,
+		AuditActorKindOrganizationToken,
 		AuditActorKindStaff,
 		AuditActorKindSystem,
 	}
@@ -6582,6 +6626,8 @@ func (s AuditActorKind) MarshalText() ([]byte, error) {
 	case AuditActorKindUser:
 		return []byte(s), nil
 	case AuditActorKindAPIToken:
+		return []byte(s), nil
+	case AuditActorKindOrganizationToken:
 		return []byte(s), nil
 	case AuditActorKindStaff:
 		return []byte(s), nil
@@ -6600,6 +6646,9 @@ func (s *AuditActorKind) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActorKindAPIToken:
 		*s = AuditActorKindAPIToken
+		return nil
+	case AuditActorKindOrganizationToken:
+		*s = AuditActorKindOrganizationToken
 		return nil
 	case AuditActorKindStaff:
 		*s = AuditActorKindStaff
@@ -6684,10 +6733,11 @@ func (s *AuditCredential) SetClientHost(val NilString) {
 type AuditCredentialKind string
 
 const (
-	AuditCredentialKindSession         AuditCredentialKind = "session"
-	AuditCredentialKindPersonalToken   AuditCredentialKind = "personal_token"
-	AuditCredentialKindAgentConnection AuditCredentialKind = "agent_connection"
-	AuditCredentialKindAPIToken        AuditCredentialKind = "api_token"
+	AuditCredentialKindSession           AuditCredentialKind = "session"
+	AuditCredentialKindPersonalToken     AuditCredentialKind = "personal_token"
+	AuditCredentialKindAgentConnection   AuditCredentialKind = "agent_connection"
+	AuditCredentialKindAPIToken          AuditCredentialKind = "api_token"
+	AuditCredentialKindOrganizationToken AuditCredentialKind = "organization_token"
 )
 
 // AllValues returns all AuditCredentialKind values.
@@ -6697,6 +6747,7 @@ func (AuditCredentialKind) AllValues() []AuditCredentialKind {
 		AuditCredentialKindPersonalToken,
 		AuditCredentialKindAgentConnection,
 		AuditCredentialKindAPIToken,
+		AuditCredentialKindOrganizationToken,
 	}
 }
 
@@ -6710,6 +6761,8 @@ func (s AuditCredentialKind) MarshalText() ([]byte, error) {
 	case AuditCredentialKindAgentConnection:
 		return []byte(s), nil
 	case AuditCredentialKindAPIToken:
+		return []byte(s), nil
+	case AuditCredentialKindOrganizationToken:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -6730,6 +6783,9 @@ func (s *AuditCredentialKind) UnmarshalText(data []byte) error {
 		return nil
 	case AuditCredentialKindAPIToken:
 		*s = AuditCredentialKindAPIToken
+		return nil
+	case AuditCredentialKindOrganizationToken:
+		*s = AuditCredentialKindOrganizationToken
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -15726,7 +15782,9 @@ func (s *AwaitedEventKind) UnmarshalText(data []byte) error {
 // send Step was skipped and when the Enrollment never passed it, and at the timeout, instead of
 // `timedOut`, when its tracking was withdrawn during the wait. The Step must be a send Step that can
 // come before the Wait for event: an email Step for `opened`, any send Step for `clicked`. A Step it
-// names cannot be removed.
+// names cannot be removed. An exit or the goal of the version that matches the open, or the click, on
+// the Step's Channel with no filter refuses the save, naming the Step: it would end the enrollment,
+// never take `arrived`.
 // Ref: #/components/schemas/AwaitedMessage
 type AwaitedMessage struct {
 	Kind AwaitedMessageKind `json:"kind"`
@@ -15773,7 +15831,9 @@ func (s *AwaitedMessage) SetEngagement(val MessageEngagement) {
 // send Step was skipped and when the Enrollment never passed it, and at the timeout, instead of
 // `timedOut`, when its tracking was withdrawn during the wait. The Step must be a send Step that can
 // come before the Wait for event: an email Step for `opened`, any send Step for `clicked`. A Step it
-// names cannot be removed.
+// names cannot be removed. An exit or the goal of the version that matches the open, or the click, on
+// the Step's Channel with no filter refuses the save, naming the Step: it would end the enrollment,
+// never take `arrived`.
 // Ref: #/components/schemas/AwaitedMessageInput
 type AwaitedMessageInput struct {
 	Kind AwaitedMessageInputKind `json:"kind"`
@@ -30713,6 +30773,78 @@ func (s *CreateIntegrationInput) SetInbound(val OptNilInboundInput) {
 	s.Inbound = val
 }
 
+// Addresses to invite into several Workspaces of the Organization at once.
+// Ref: #/components/schemas/CreateOrganizationInvitationsInput
+type CreateOrganizationInvitationsInput struct {
+	// The addresses to invite.
+	Emails []EmailAddress `json:"emails"`
+	// The Workspaces, with a Role in each. A Workspace named twice counts once.
+	Workspaces []OrganizationInvitationWorkspaceInput `json:"workspaces"`
+}
+
+// GetEmails returns the value of Emails.
+func (s *CreateOrganizationInvitationsInput) GetEmails() []EmailAddress {
+	return s.Emails
+}
+
+// GetWorkspaces returns the value of Workspaces.
+func (s *CreateOrganizationInvitationsInput) GetWorkspaces() []OrganizationInvitationWorkspaceInput {
+	return s.Workspaces
+}
+
+// SetEmails sets the value of Emails.
+func (s *CreateOrganizationInvitationsInput) SetEmails(val []EmailAddress) {
+	s.Emails = val
+}
+
+// SetWorkspaces sets the value of Workspaces.
+func (s *CreateOrganizationInvitationsInput) SetWorkspaces(val []OrganizationInvitationWorkspaceInput) {
+	s.Workspaces = val
+}
+
+// A Workspace to create in the Organization.
+// Ref: #/components/schemas/CreateOrganizationWorkspaceInput
+type CreateOrganizationWorkspaceInput struct {
+	// The Workspace's name.
+	Name Name `json:"name"`
+	// The Organization Owner who becomes its Owner. Without one it is the person who made the token, while
+	// they are an Organization Owner, and otherwise the oldest Organization Owner.
+	OwnerEmail OptEmailAddress `json:"ownerEmail"`
+	// One API token of the new Workspace, returned in this answer alone. It may hold any scope but
+	// `mcp:persistent_approval`. No operation makes a token for a Workspace that exists.
+	APIToken OptCreateAPITokenInput `json:"apiToken"`
+}
+
+// GetName returns the value of Name.
+func (s *CreateOrganizationWorkspaceInput) GetName() Name {
+	return s.Name
+}
+
+// GetOwnerEmail returns the value of OwnerEmail.
+func (s *CreateOrganizationWorkspaceInput) GetOwnerEmail() OptEmailAddress {
+	return s.OwnerEmail
+}
+
+// GetAPIToken returns the value of APIToken.
+func (s *CreateOrganizationWorkspaceInput) GetAPIToken() OptCreateAPITokenInput {
+	return s.APIToken
+}
+
+// SetName sets the value of Name.
+func (s *CreateOrganizationWorkspaceInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetOwnerEmail sets the value of OwnerEmail.
+func (s *CreateOrganizationWorkspaceInput) SetOwnerEmail(val OptEmailAddress) {
+	s.OwnerEmail = val
+}
+
+// SetAPIToken sets the value of APIToken.
+func (s *CreateOrganizationWorkspaceInput) SetAPIToken(val OptCreateAPITokenInput) {
+	s.APIToken = val
+}
+
 // Request body for a link to a person's Preference page: the address travels in the body, never in a
 // URL.
 // Ref: #/components/schemas/CreatePreferenceLinkInput
@@ -31315,6 +31447,279 @@ func (s *CreateWorkspaceResultInput) SetName(val Name) {
 func (s *CreateWorkspaceResultInput) SetMatcher(val ResultMatcherInput) {
 	s.Matcher = val
 }
+
+// What an invite came to: one Invitation for each address invited somewhere, and each Workspace an
+// address was skipped for.
+// Ref: #/components/schemas/CreatedOrganizationInvitations
+type CreatedOrganizationInvitations struct {
+	Invitations []OrganizationInvitationResource `json:"invitations"`
+	Skipped     []OrganizationSkippedInvitation  `json:"skipped"`
+}
+
+// GetInvitations returns the value of Invitations.
+func (s *CreatedOrganizationInvitations) GetInvitations() []OrganizationInvitationResource {
+	return s.Invitations
+}
+
+// GetSkipped returns the value of Skipped.
+func (s *CreatedOrganizationInvitations) GetSkipped() []OrganizationSkippedInvitation {
+	return s.Skipped
+}
+
+// SetInvitations sets the value of Invitations.
+func (s *CreatedOrganizationInvitations) SetInvitations(val []OrganizationInvitationResource) {
+	s.Invitations = val
+}
+
+// SetSkipped sets the value of Skipped.
+func (s *CreatedOrganizationInvitations) SetSkipped(val []OrganizationSkippedInvitation) {
+	s.Skipped = val
+}
+
+// CreatedOrganizationInvitationsHeaders wraps CreatedOrganizationInvitations with response headers.
+type CreatedOrganizationInvitationsHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           CreatedOrganizationInvitations
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *CreatedOrganizationInvitationsHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *CreatedOrganizationInvitationsHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *CreatedOrganizationInvitationsHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *CreatedOrganizationInvitationsHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *CreatedOrganizationInvitationsHeaders) GetResponse() CreatedOrganizationInvitations {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *CreatedOrganizationInvitationsHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *CreatedOrganizationInvitationsHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *CreatedOrganizationInvitationsHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *CreatedOrganizationInvitationsHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *CreatedOrganizationInvitationsHeaders) SetResponse(val CreatedOrganizationInvitations) {
+	s.Response = val
+}
+
+func (*CreatedOrganizationInvitationsHeaders) organizationPeopleInviteRes() {}
+
+// The new Workspace, with the API token that was asked for.
+// Ref: #/components/schemas/CreatedOrganizationWorkspace
+type CreatedOrganizationWorkspace struct {
+	// The Workspace id.
+	ID EntityID `json:"id"`
+	// The Workspace's name.
+	Name string `json:"name"`
+	// When the Workspace was created.
+	CreatedAt Timestamp `json:"createdAt"`
+	// When it was suspended; null while it is not.
+	SuspendedAt NilTimestamp `json:"suspendedAt"`
+	// When it was deleted; null while it is live.
+	DiscardedAt NilTimestamp `json:"discardedAt"`
+	// When the data of a deleted Workspace will be erased; null while it is live.
+	EraseAt NilTimestamp `json:"eraseAt"`
+	// The revision of the Workspace this answer shows (ADR 0119): a rename names it in `If-Match`.
+	Revision Revision `json:"revision"`
+	// The API token of the new Workspace with its secret, shown once; null when none was asked for.
+	APIToken NilCreateAPITokenResponse `json:"apiToken"`
+}
+
+// GetID returns the value of ID.
+func (s *CreatedOrganizationWorkspace) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *CreatedOrganizationWorkspace) GetName() string {
+	return s.Name
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *CreatedOrganizationWorkspace) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetSuspendedAt returns the value of SuspendedAt.
+func (s *CreatedOrganizationWorkspace) GetSuspendedAt() NilTimestamp {
+	return s.SuspendedAt
+}
+
+// GetDiscardedAt returns the value of DiscardedAt.
+func (s *CreatedOrganizationWorkspace) GetDiscardedAt() NilTimestamp {
+	return s.DiscardedAt
+}
+
+// GetEraseAt returns the value of EraseAt.
+func (s *CreatedOrganizationWorkspace) GetEraseAt() NilTimestamp {
+	return s.EraseAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *CreatedOrganizationWorkspace) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetAPIToken returns the value of APIToken.
+func (s *CreatedOrganizationWorkspace) GetAPIToken() NilCreateAPITokenResponse {
+	return s.APIToken
+}
+
+// SetID sets the value of ID.
+func (s *CreatedOrganizationWorkspace) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *CreatedOrganizationWorkspace) SetName(val string) {
+	s.Name = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *CreatedOrganizationWorkspace) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetSuspendedAt sets the value of SuspendedAt.
+func (s *CreatedOrganizationWorkspace) SetSuspendedAt(val NilTimestamp) {
+	s.SuspendedAt = val
+}
+
+// SetDiscardedAt sets the value of DiscardedAt.
+func (s *CreatedOrganizationWorkspace) SetDiscardedAt(val NilTimestamp) {
+	s.DiscardedAt = val
+}
+
+// SetEraseAt sets the value of EraseAt.
+func (s *CreatedOrganizationWorkspace) SetEraseAt(val NilTimestamp) {
+	s.EraseAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *CreatedOrganizationWorkspace) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetAPIToken sets the value of APIToken.
+func (s *CreatedOrganizationWorkspace) SetAPIToken(val NilCreateAPITokenResponse) {
+	s.APIToken = val
+}
+
+// CreatedOrganizationWorkspaceHeaders wraps CreatedOrganizationWorkspace with response headers.
+type CreatedOrganizationWorkspaceHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	Location           string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           CreatedOrganizationWorkspace
+}
+
+// GetETag returns the value of ETag.
+func (s *CreatedOrganizationWorkspaceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *CreatedOrganizationWorkspaceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetLocation returns the value of Location.
+func (s *CreatedOrganizationWorkspaceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *CreatedOrganizationWorkspaceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *CreatedOrganizationWorkspaceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *CreatedOrganizationWorkspaceHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *CreatedOrganizationWorkspaceHeaders) GetResponse() CreatedOrganizationWorkspace {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *CreatedOrganizationWorkspaceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *CreatedOrganizationWorkspaceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetLocation sets the value of Location.
+func (s *CreatedOrganizationWorkspaceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *CreatedOrganizationWorkspaceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *CreatedOrganizationWorkspaceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *CreatedOrganizationWorkspaceHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *CreatedOrganizationWorkspaceHeaders) SetResponse(val CreatedOrganizationWorkspace) {
+	s.Response = val
+}
+
+func (*CreatedOrganizationWorkspaceHeaders) organizationWorkspacesCreateRes() {}
 
 type CurrencyCode string
 
@@ -39703,19 +40108,23 @@ func (s *EnrollmentFailure) SetExcerpt(val OptString) {
 }
 
 // Why an Enrollment failed. A closed set: `invalid_body` (an HTTP step's body did not render to valid
-// JSON), `timeout` (no answer in time), `blocked_address` (the URL names an address this instance does
-// not permit), `http_status` (a non-2xx answer, see `status`) and `network` (any other transport
-// failure) and `execution` (another Step execution failure).
+// JSON), `execution` (another Step execution failure) and the kinds of a failed call, as
+// WebhookErrorKind names them (`status` goes with `http_status`).
 // Ref: #/components/schemas/EnrollmentFailureKind
 type EnrollmentFailureKind string
 
 const (
-	EnrollmentFailureKindTimeout        EnrollmentFailureKind = "timeout"
-	EnrollmentFailureKindBlockedAddress EnrollmentFailureKind = "blocked_address"
-	EnrollmentFailureKindHTTPStatus     EnrollmentFailureKind = "http_status"
-	EnrollmentFailureKindNetwork        EnrollmentFailureKind = "network"
-	EnrollmentFailureKindExecution      EnrollmentFailureKind = "execution"
-	EnrollmentFailureKindInvalidBody    EnrollmentFailureKind = "invalid_body"
+	EnrollmentFailureKindTimeout           EnrollmentFailureKind = "timeout"
+	EnrollmentFailureKindBlockedAddress    EnrollmentFailureKind = "blocked_address"
+	EnrollmentFailureKindHTTPStatus        EnrollmentFailureKind = "http_status"
+	EnrollmentFailureKindDNS               EnrollmentFailureKind = "dns"
+	EnrollmentFailureKindConnectionRefused EnrollmentFailureKind = "connection_refused"
+	EnrollmentFailureKindConnectionReset   EnrollmentFailureKind = "connection_reset"
+	EnrollmentFailureKindTLS               EnrollmentFailureKind = "tls"
+	EnrollmentFailureKindProtocol          EnrollmentFailureKind = "protocol"
+	EnrollmentFailureKindNetwork           EnrollmentFailureKind = "network"
+	EnrollmentFailureKindExecution         EnrollmentFailureKind = "execution"
+	EnrollmentFailureKindInvalidBody       EnrollmentFailureKind = "invalid_body"
 )
 
 // AllValues returns all EnrollmentFailureKind values.
@@ -39724,6 +40133,11 @@ func (EnrollmentFailureKind) AllValues() []EnrollmentFailureKind {
 		EnrollmentFailureKindTimeout,
 		EnrollmentFailureKindBlockedAddress,
 		EnrollmentFailureKindHTTPStatus,
+		EnrollmentFailureKindDNS,
+		EnrollmentFailureKindConnectionRefused,
+		EnrollmentFailureKindConnectionReset,
+		EnrollmentFailureKindTLS,
+		EnrollmentFailureKindProtocol,
 		EnrollmentFailureKindNetwork,
 		EnrollmentFailureKindExecution,
 		EnrollmentFailureKindInvalidBody,
@@ -39738,6 +40152,16 @@ func (s EnrollmentFailureKind) MarshalText() ([]byte, error) {
 	case EnrollmentFailureKindBlockedAddress:
 		return []byte(s), nil
 	case EnrollmentFailureKindHTTPStatus:
+		return []byte(s), nil
+	case EnrollmentFailureKindDNS:
+		return []byte(s), nil
+	case EnrollmentFailureKindConnectionRefused:
+		return []byte(s), nil
+	case EnrollmentFailureKindConnectionReset:
+		return []byte(s), nil
+	case EnrollmentFailureKindTLS:
+		return []byte(s), nil
+	case EnrollmentFailureKindProtocol:
 		return []byte(s), nil
 	case EnrollmentFailureKindNetwork:
 		return []byte(s), nil
@@ -39761,6 +40185,21 @@ func (s *EnrollmentFailureKind) UnmarshalText(data []byte) error {
 		return nil
 	case EnrollmentFailureKindHTTPStatus:
 		*s = EnrollmentFailureKindHTTPStatus
+		return nil
+	case EnrollmentFailureKindDNS:
+		*s = EnrollmentFailureKindDNS
+		return nil
+	case EnrollmentFailureKindConnectionRefused:
+		*s = EnrollmentFailureKindConnectionRefused
+		return nil
+	case EnrollmentFailureKindConnectionReset:
+		*s = EnrollmentFailureKindConnectionReset
+		return nil
+	case EnrollmentFailureKindTLS:
+		*s = EnrollmentFailureKindTLS
+		return nil
+	case EnrollmentFailureKindProtocol:
+		*s = EnrollmentFailureKindProtocol
 		return nil
 	case EnrollmentFailureKindNetwork:
 		*s = EnrollmentFailureKindNetwork
@@ -41936,8 +42375,10 @@ type EventInput struct {
 	// cancelled once: a further Order Cancelled of it is a repeat, whatever its time. A repeated financial
 	// identity must agree on the Order, action, amount, currency, any refund_id and, when both send a
 	// products list, the products (a repeat without products agrees with any). An explicit occurredAt must
-	// match the accepted time. Omitting it on a retry reuses that time. Conflicting financial input is
-	// refused. Other Events without an ID are recorded individually.
+	// match the accepted time: a repeated Order Completed with another occurredAt is a conflict, not a
+	// duplicate. Omitting it on a retry reuses that time. Conflicting financial input is refused, naming
+	// what differs. Other live Events without an ID are recorded individually. A backfilled Event
+	// (`backfill: true`) must have one.
 	ClientEventID OptNilClientEventID `json:"clientEventId"`
 }
 
@@ -43294,6 +43735,8 @@ type EventResult struct {
 	// with: its `code`, `status`, `detail` and `errors`, whose pointers are into the request
 	// (`/events/1/action`). Null when accepted.
 	Error NilProblemDetails `json:"error"`
+	// Traits of the Event worth a look; absent when there are none or the Event failed.
+	Warnings []EventWarning `json:"warnings"`
 }
 
 // GetIndex returns the value of Index.
@@ -43311,6 +43754,11 @@ func (s *EventResult) GetError() NilProblemDetails {
 	return s.Error
 }
 
+// GetWarnings returns the value of Warnings.
+func (s *EventResult) GetWarnings() []EventWarning {
+	return s.Warnings
+}
+
 // SetIndex sets the value of Index.
 func (s *EventResult) SetIndex(val int32) {
 	s.Index = val
@@ -43324,6 +43772,11 @@ func (s *EventResult) SetStatus(val EventResultStatus) {
 // SetError sets the value of Error.
 func (s *EventResult) SetError(val NilProblemDetails) {
 	s.Error = val
+}
+
+// SetWarnings sets the value of Warnings.
+func (s *EventResult) SetWarnings(val []EventWarning) {
+	s.Warnings = val
 }
 
 // Outcome of one Event of a request.
@@ -43720,6 +44173,44 @@ func (s *EventTriggerKind) UnmarshalText(data []byte) error {
 	switch EventTriggerKind(data) {
 	case EventTriggerKindEvent:
 		*s = EventTriggerKindEvent
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A trait of an accepted Event worth the importer's attention. `contact_not_found`: the Event was
+// recorded without a Contact, because its keys name none, and it is not linked to one later. Only a
+// backfilled Event can have it: a live one creates the Contact.
+// Ref: #/components/schemas/EventWarning
+type EventWarning string
+
+const (
+	EventWarningContactNotFound EventWarning = "contact_not_found"
+)
+
+// AllValues returns all EventWarning values.
+func (EventWarning) AllValues() []EventWarning {
+	return []EventWarning{
+		EventWarningContactNotFound,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EventWarning) MarshalText() ([]byte, error) {
+	switch s {
+	case EventWarningContactNotFound:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EventWarning) UnmarshalText(data []byte) error {
+	switch EventWarning(data) {
+	case EventWarningContactNotFound:
+		*s = EventWarningContactNotFound
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -53486,6 +53977,72 @@ func (o NilCountryCode) Ptr() *CountryCode {
 	return &v
 }
 
+// NewNilCreateAPITokenResponse returns new NilCreateAPITokenResponse with value set to v.
+func NewNilCreateAPITokenResponse(v CreateAPITokenResponse) NilCreateAPITokenResponse {
+	return NilCreateAPITokenResponse{
+		Value: v,
+	}
+}
+
+// NilCreateAPITokenResponse is nullable CreateAPITokenResponse.
+type NilCreateAPITokenResponse struct {
+	Value CreateAPITokenResponse
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilCreateAPITokenResponse) SetTo(v CreateAPITokenResponse) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilCreateAPITokenResponse) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilCreateAPITokenResponse) SetToNull() {
+	o.Null = true
+	var v CreateAPITokenResponse
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilCreateAPITokenResponse) Get() (v CreateAPITokenResponse, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilCreateAPITokenResponse) Or(d CreateAPITokenResponse) CreateAPITokenResponse {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilCreateAPITokenResponseFromPtr returns new NilCreateAPITokenResponse with value set to *v.
+//
+// A nil v is null.
+func NewNilCreateAPITokenResponseFromPtr(v *CreateAPITokenResponse) NilCreateAPITokenResponse {
+	if v == nil {
+		return NilCreateAPITokenResponse{
+			Null: true,
+		}
+	}
+	return NewNilCreateAPITokenResponse(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilCreateAPITokenResponse) Ptr() *CreateAPITokenResponse {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilCurrencyCode returns new NilCurrencyCode with value set to v.
 func NewNilCurrencyCode(v CurrencyCode) NilCurrencyCode {
 	return NilCurrencyCode{
@@ -55261,6 +55818,72 @@ func NewNilOptOutViaFromPtr(v *OptOutVia) NilOptOutVia {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilOptOutVia) Ptr() *OptOutVia {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilOrganizationPersonOrganizationRole returns new NilOrganizationPersonOrganizationRole with value set to v.
+func NewNilOrganizationPersonOrganizationRole(v OrganizationPersonOrganizationRole) NilOrganizationPersonOrganizationRole {
+	return NilOrganizationPersonOrganizationRole{
+		Value: v,
+	}
+}
+
+// NilOrganizationPersonOrganizationRole is nullable OrganizationPersonOrganizationRole.
+type NilOrganizationPersonOrganizationRole struct {
+	Value OrganizationPersonOrganizationRole
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilOrganizationPersonOrganizationRole) SetTo(v OrganizationPersonOrganizationRole) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilOrganizationPersonOrganizationRole) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilOrganizationPersonOrganizationRole) SetToNull() {
+	o.Null = true
+	var v OrganizationPersonOrganizationRole
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilOrganizationPersonOrganizationRole) Get() (v OrganizationPersonOrganizationRole, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilOrganizationPersonOrganizationRole) Or(d OrganizationPersonOrganizationRole) OrganizationPersonOrganizationRole {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilOrganizationPersonOrganizationRoleFromPtr returns new NilOrganizationPersonOrganizationRole with value set to *v.
+//
+// A nil v is null.
+func NewNilOrganizationPersonOrganizationRoleFromPtr(v *OrganizationPersonOrganizationRole) NilOrganizationPersonOrganizationRole {
+	if v == nil {
+		return NilOrganizationPersonOrganizationRole{
+			Null: true,
+		}
+	}
+	return NewNilOrganizationPersonOrganizationRole(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilOrganizationPersonOrganizationRole) Ptr() *OrganizationPersonOrganizationRole {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -60021,6 +60644,71 @@ func (o OptContactFieldChangedWebhookDataNewValue) Ptr() *ContactFieldChangedWeb
 	return &v
 }
 
+// NewOptCreateAPITokenInput returns new OptCreateAPITokenInput with value set to v.
+func NewOptCreateAPITokenInput(v CreateAPITokenInput) OptCreateAPITokenInput {
+	return OptCreateAPITokenInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCreateAPITokenInput is optional CreateAPITokenInput.
+type OptCreateAPITokenInput struct {
+	Value CreateAPITokenInput
+	Set   bool
+}
+
+// IsSet returns true if OptCreateAPITokenInput was set.
+func (o OptCreateAPITokenInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptCreateAPITokenInput) Reset() {
+	var v CreateAPITokenInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCreateAPITokenInput) SetTo(v CreateAPITokenInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCreateAPITokenInput) Get() (v CreateAPITokenInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCreateAPITokenInput) Or(d CreateAPITokenInput) CreateAPITokenInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptCreateAPITokenInputFromPtr returns new OptCreateAPITokenInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptCreateAPITokenInputFromPtr(v *CreateAPITokenInput) OptCreateAPITokenInput {
+	if v == nil {
+		return OptCreateAPITokenInput{}
+	}
+	return NewOptCreateAPITokenInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptCreateAPITokenInput) Ptr() *CreateAPITokenInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptCustomFieldType returns new OptCustomFieldType with value set to v.
 func NewOptCustomFieldType(v CustomFieldType) OptCustomFieldType {
 	return OptCustomFieldType{
@@ -64515,6 +65203,71 @@ func (o OptPathPreviewWhatsApp) Ptr() *PathPreviewWhatsApp {
 	return &v
 }
 
+// NewOptPreviewAwaitedSamples returns new OptPreviewAwaitedSamples with value set to v.
+func NewOptPreviewAwaitedSamples(v PreviewAwaitedSamples) OptPreviewAwaitedSamples {
+	return OptPreviewAwaitedSamples{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPreviewAwaitedSamples is optional PreviewAwaitedSamples.
+type OptPreviewAwaitedSamples struct {
+	Value PreviewAwaitedSamples
+	Set   bool
+}
+
+// IsSet returns true if OptPreviewAwaitedSamples was set.
+func (o OptPreviewAwaitedSamples) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPreviewAwaitedSamples) Reset() {
+	var v PreviewAwaitedSamples
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPreviewAwaitedSamples) SetTo(v PreviewAwaitedSamples) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPreviewAwaitedSamples) Get() (v PreviewAwaitedSamples, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPreviewAwaitedSamples) Or(d PreviewAwaitedSamples) PreviewAwaitedSamples {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPreviewAwaitedSamplesFromPtr returns new OptPreviewAwaitedSamples with value set to *v.
+//
+// A nil v is not set.
+func NewOptPreviewAwaitedSamplesFromPtr(v *PreviewAwaitedSamples) OptPreviewAwaitedSamples {
+	if v == nil {
+		return OptPreviewAwaitedSamples{}
+	}
+	return NewOptPreviewAwaitedSamples(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptPreviewAwaitedSamples) Ptr() *PreviewAwaitedSamples {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptPreviewHTTPSamples returns new OptPreviewHTTPSamples with value set to v.
 func NewOptPreviewHTTPSamples(v PreviewHTTPSamples) OptPreviewHTTPSamples {
 	return OptPreviewHTTPSamples{
@@ -67962,6 +68715,1005 @@ func NewOrderLastTestOrderTestSum(v OrderLastTest) OrderTestSum {
 	return s
 }
 
+// A Role a person can be given from the Organization: `owner` is given in the Workspace alone.
+// Ref: #/components/schemas/OrganizationGrantedRole
+type OrganizationGrantedRole string
+
+const (
+	OrganizationGrantedRoleMember OrganizationGrantedRole = "member"
+	OrganizationGrantedRoleAdmin  OrganizationGrantedRole = "admin"
+)
+
+// AllValues returns all OrganizationGrantedRole values.
+func (OrganizationGrantedRole) AllValues() []OrganizationGrantedRole {
+	return []OrganizationGrantedRole{
+		OrganizationGrantedRoleMember,
+		OrganizationGrantedRoleAdmin,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OrganizationGrantedRole) MarshalText() ([]byte, error) {
+	switch s {
+	case OrganizationGrantedRoleMember:
+		return []byte(s), nil
+	case OrganizationGrantedRoleAdmin:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OrganizationGrantedRole) UnmarshalText(data []byte) error {
+	switch OrganizationGrantedRole(data) {
+	case OrganizationGrantedRoleMember:
+		*s = OrganizationGrantedRoleMember
+		return nil
+	case OrganizationGrantedRoleAdmin:
+		*s = OrganizationGrantedRoleAdmin
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// An Invitation created or renewed. Its link goes to the invited address alone.
+// Ref: #/components/schemas/OrganizationInvitationResource
+type OrganizationInvitationResource struct {
+	// The Invitation id.
+	ID EntityID `json:"id"`
+	// The invited address.
+	Email EmailAddress `json:"email"`
+	// When it stops working: in 7 days, or earlier when the token that sent it expires earlier.
+	ExpiresAt Timestamp `json:"expiresAt"`
+}
+
+// GetID returns the value of ID.
+func (s *OrganizationInvitationResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetEmail returns the value of Email.
+func (s *OrganizationInvitationResource) GetEmail() EmailAddress {
+	return s.Email
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *OrganizationInvitationResource) GetExpiresAt() Timestamp {
+	return s.ExpiresAt
+}
+
+// SetID sets the value of ID.
+func (s *OrganizationInvitationResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *OrganizationInvitationResource) SetEmail(val EmailAddress) {
+	s.Email = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *OrganizationInvitationResource) SetExpiresAt(val Timestamp) {
+	s.ExpiresAt = val
+}
+
+// Why an address was not invited to a Workspace.
+// Ref: #/components/schemas/OrganizationInvitationSkipReason
+type OrganizationInvitationSkipReason string
+
+const (
+	OrganizationInvitationSkipReasonAlreadyMember     OrganizationInvitationSkipReason = "already_member"
+	OrganizationInvitationSkipReasonDeactivatedMember OrganizationInvitationSkipReason = "deactivated_member"
+)
+
+// AllValues returns all OrganizationInvitationSkipReason values.
+func (OrganizationInvitationSkipReason) AllValues() []OrganizationInvitationSkipReason {
+	return []OrganizationInvitationSkipReason{
+		OrganizationInvitationSkipReasonAlreadyMember,
+		OrganizationInvitationSkipReasonDeactivatedMember,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OrganizationInvitationSkipReason) MarshalText() ([]byte, error) {
+	switch s {
+	case OrganizationInvitationSkipReasonAlreadyMember:
+		return []byte(s), nil
+	case OrganizationInvitationSkipReasonDeactivatedMember:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OrganizationInvitationSkipReason) UnmarshalText(data []byte) error {
+	switch OrganizationInvitationSkipReason(data) {
+	case OrganizationInvitationSkipReasonAlreadyMember:
+		*s = OrganizationInvitationSkipReasonAlreadyMember
+		return nil
+	case OrganizationInvitationSkipReasonDeactivatedMember:
+		*s = OrganizationInvitationSkipReasonDeactivatedMember
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Workspace to invite into, and the Role there.
+// Ref: #/components/schemas/OrganizationInvitationWorkspaceInput
+type OrganizationInvitationWorkspaceInput struct {
+	// The Workspace id.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The Role the Invitation gives there.
+	Role OrganizationGrantedRole `json:"role"`
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *OrganizationInvitationWorkspaceInput) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetRole returns the value of Role.
+func (s *OrganizationInvitationWorkspaceInput) GetRole() OrganizationGrantedRole {
+	return s.Role
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *OrganizationInvitationWorkspaceInput) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetRole sets the value of Role.
+func (s *OrganizationInvitationWorkspaceInput) SetRole(val OrganizationGrantedRole) {
+	s.Role = val
+}
+
+// A person's Membership in one Workspace of the Organization.
+// Ref: #/components/schemas/OrganizationMembershipResource
+type OrganizationMembershipResource struct {
+	// The Membership id, which a Role change names.
+	ID        EntityID                    `json:"id"`
+	Workspace OrganizationPersonWorkspace `json:"workspace"`
+	// The person's Role there.
+	Role OrganizationPersonRole `json:"role"`
+	// When the person was deactivated there; null while they have access.
+	DeactivatedAt NilTimestamp `json:"deactivatedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *OrganizationMembershipResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetWorkspace returns the value of Workspace.
+func (s *OrganizationMembershipResource) GetWorkspace() OrganizationPersonWorkspace {
+	return s.Workspace
+}
+
+// GetRole returns the value of Role.
+func (s *OrganizationMembershipResource) GetRole() OrganizationPersonRole {
+	return s.Role
+}
+
+// GetDeactivatedAt returns the value of DeactivatedAt.
+func (s *OrganizationMembershipResource) GetDeactivatedAt() NilTimestamp {
+	return s.DeactivatedAt
+}
+
+// SetID sets the value of ID.
+func (s *OrganizationMembershipResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetWorkspace sets the value of Workspace.
+func (s *OrganizationMembershipResource) SetWorkspace(val OrganizationPersonWorkspace) {
+	s.Workspace = val
+}
+
+// SetRole sets the value of Role.
+func (s *OrganizationMembershipResource) SetRole(val OrganizationPersonRole) {
+	s.Role = val
+}
+
+// SetDeactivatedAt sets the value of DeactivatedAt.
+func (s *OrganizationMembershipResource) SetDeactivatedAt(val NilTimestamp) {
+	s.DeactivatedAt = val
+}
+
+// OrganizationMembershipResourceHeaders wraps OrganizationMembershipResource with response headers.
+type OrganizationMembershipResourceHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           OrganizationMembershipResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *OrganizationMembershipResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *OrganizationMembershipResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *OrganizationMembershipResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *OrganizationMembershipResourceHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *OrganizationMembershipResourceHeaders) GetResponse() OrganizationMembershipResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *OrganizationMembershipResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *OrganizationMembershipResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *OrganizationMembershipResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *OrganizationMembershipResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *OrganizationMembershipResourceHeaders) SetResponse(val OrganizationMembershipResource) {
+	s.Response = val
+}
+
+func (*OrganizationMembershipResourceHeaders) organizationPeopleChangeRoleRes() {}
+
+// OrganizationPeopleDeactivateNoContent is response for OrganizationPeopleDeactivate operation.
+type OrganizationPeopleDeactivateNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *OrganizationPeopleDeactivateNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *OrganizationPeopleDeactivateNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *OrganizationPeopleDeactivateNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *OrganizationPeopleDeactivateNoContent) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *OrganizationPeopleDeactivateNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *OrganizationPeopleDeactivateNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *OrganizationPeopleDeactivateNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *OrganizationPeopleDeactivateNoContent) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+func (*OrganizationPeopleDeactivateNoContent) organizationPeopleDeactivateRes() {}
+
+// A pending Invitation of a person to one Workspace of the Organization.
+// Ref: #/components/schemas/OrganizationPersonInvitation
+type OrganizationPersonInvitation struct {
+	// The Invitation id.
+	ID        EntityID                    `json:"id"`
+	Workspace OrganizationPersonWorkspace `json:"workspace"`
+	// The Role the Invitation gives.
+	Role OrganizationGrantedRole `json:"role"`
+}
+
+// GetID returns the value of ID.
+func (s *OrganizationPersonInvitation) GetID() EntityID {
+	return s.ID
+}
+
+// GetWorkspace returns the value of Workspace.
+func (s *OrganizationPersonInvitation) GetWorkspace() OrganizationPersonWorkspace {
+	return s.Workspace
+}
+
+// GetRole returns the value of Role.
+func (s *OrganizationPersonInvitation) GetRole() OrganizationGrantedRole {
+	return s.Role
+}
+
+// SetID sets the value of ID.
+func (s *OrganizationPersonInvitation) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetWorkspace sets the value of Workspace.
+func (s *OrganizationPersonInvitation) SetWorkspace(val OrganizationPersonWorkspace) {
+	s.Workspace = val
+}
+
+// SetRole sets the value of Role.
+func (s *OrganizationPersonInvitation) SetRole(val OrganizationGrantedRole) {
+	s.Role = val
+}
+
+// A role in the Organization itself, which only the console gives and takes.
+// Ref: #/components/schemas/OrganizationPersonOrganizationRole
+type OrganizationPersonOrganizationRole string
+
+const (
+	OrganizationPersonOrganizationRoleOwner         OrganizationPersonOrganizationRole = "owner"
+	OrganizationPersonOrganizationRoleBillingMember OrganizationPersonOrganizationRole = "billing_member"
+)
+
+// AllValues returns all OrganizationPersonOrganizationRole values.
+func (OrganizationPersonOrganizationRole) AllValues() []OrganizationPersonOrganizationRole {
+	return []OrganizationPersonOrganizationRole{
+		OrganizationPersonOrganizationRoleOwner,
+		OrganizationPersonOrganizationRoleBillingMember,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OrganizationPersonOrganizationRole) MarshalText() ([]byte, error) {
+	switch s {
+	case OrganizationPersonOrganizationRoleOwner:
+		return []byte(s), nil
+	case OrganizationPersonOrganizationRoleBillingMember:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OrganizationPersonOrganizationRole) UnmarshalText(data []byte) error {
+	switch OrganizationPersonOrganizationRole(data) {
+	case OrganizationPersonOrganizationRoleOwner:
+		*s = OrganizationPersonOrganizationRoleOwner
+		return nil
+	case OrganizationPersonOrganizationRoleBillingMember:
+		*s = OrganizationPersonOrganizationRoleBillingMember
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A page of the Organization's people, by name, with the exact totals (ADR 0342).
+// Ref: #/components/schemas/OrganizationPersonPage
+type OrganizationPersonPage struct {
+	// The items of the page, in the order of the list.
+	Items []OrganizationPersonResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *OrganizationPersonPage) GetItems() []OrganizationPersonResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *OrganizationPersonPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *OrganizationPersonPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *OrganizationPersonPage) SetItems(val []OrganizationPersonResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *OrganizationPersonPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *OrganizationPersonPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// OrganizationPersonPageHeaders wraps OrganizationPersonPage with response headers.
+type OrganizationPersonPageHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           OrganizationPersonPage
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *OrganizationPersonPageHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *OrganizationPersonPageHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *OrganizationPersonPageHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *OrganizationPersonPageHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *OrganizationPersonPageHeaders) GetResponse() OrganizationPersonPage {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *OrganizationPersonPageHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *OrganizationPersonPageHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *OrganizationPersonPageHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *OrganizationPersonPageHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *OrganizationPersonPageHeaders) SetResponse(val OrganizationPersonPage) {
+	s.Response = val
+}
+
+func (*OrganizationPersonPageHeaders) organizationPeopleListRes() {}
+
+// One person of the Organization: everything they have in it, and nothing of another. A row with no
+// `userId`, `organizationRole`, `memberships` or `invitations` is an address invited as a Billing
+// member, a role the console alone gives.
+// Ref: #/components/schemas/OrganizationPersonResource
+type OrganizationPersonResource struct {
+	// The person's address, which tells the rows apart.
+	Email EmailAddress `json:"email"`
+	// The person's name; null for an address that is only invited.
+	Name NilString `json:"name"`
+	// The person's User id, which a Deactivation names; null for an address that is only invited.
+	UserID NilEntityID `json:"userId"`
+	// The person's role in the Organization; null for most people.
+	OrganizationRole NilOrganizationPersonOrganizationRole `json:"organizationRole"`
+	// The Workspaces the person is in, the Deactivated Memberships among them.
+	Memberships []OrganizationMembershipResource `json:"memberships"`
+	// The Workspaces the person is invited to and has not joined.
+	Invitations []OrganizationPersonInvitation `json:"invitations"`
+}
+
+// GetEmail returns the value of Email.
+func (s *OrganizationPersonResource) GetEmail() EmailAddress {
+	return s.Email
+}
+
+// GetName returns the value of Name.
+func (s *OrganizationPersonResource) GetName() NilString {
+	return s.Name
+}
+
+// GetUserID returns the value of UserID.
+func (s *OrganizationPersonResource) GetUserID() NilEntityID {
+	return s.UserID
+}
+
+// GetOrganizationRole returns the value of OrganizationRole.
+func (s *OrganizationPersonResource) GetOrganizationRole() NilOrganizationPersonOrganizationRole {
+	return s.OrganizationRole
+}
+
+// GetMemberships returns the value of Memberships.
+func (s *OrganizationPersonResource) GetMemberships() []OrganizationMembershipResource {
+	return s.Memberships
+}
+
+// GetInvitations returns the value of Invitations.
+func (s *OrganizationPersonResource) GetInvitations() []OrganizationPersonInvitation {
+	return s.Invitations
+}
+
+// SetEmail sets the value of Email.
+func (s *OrganizationPersonResource) SetEmail(val EmailAddress) {
+	s.Email = val
+}
+
+// SetName sets the value of Name.
+func (s *OrganizationPersonResource) SetName(val NilString) {
+	s.Name = val
+}
+
+// SetUserID sets the value of UserID.
+func (s *OrganizationPersonResource) SetUserID(val NilEntityID) {
+	s.UserID = val
+}
+
+// SetOrganizationRole sets the value of OrganizationRole.
+func (s *OrganizationPersonResource) SetOrganizationRole(val NilOrganizationPersonOrganizationRole) {
+	s.OrganizationRole = val
+}
+
+// SetMemberships sets the value of Memberships.
+func (s *OrganizationPersonResource) SetMemberships(val []OrganizationMembershipResource) {
+	s.Memberships = val
+}
+
+// SetInvitations sets the value of Invitations.
+func (s *OrganizationPersonResource) SetInvitations(val []OrganizationPersonInvitation) {
+	s.Invitations = val
+}
+
+// A Role in a Workspace.
+// Ref: #/components/schemas/OrganizationPersonRole
+type OrganizationPersonRole string
+
+const (
+	OrganizationPersonRoleMember OrganizationPersonRole = "member"
+	OrganizationPersonRoleAdmin  OrganizationPersonRole = "admin"
+	OrganizationPersonRoleOwner  OrganizationPersonRole = "owner"
+)
+
+// AllValues returns all OrganizationPersonRole values.
+func (OrganizationPersonRole) AllValues() []OrganizationPersonRole {
+	return []OrganizationPersonRole{
+		OrganizationPersonRoleMember,
+		OrganizationPersonRoleAdmin,
+		OrganizationPersonRoleOwner,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OrganizationPersonRole) MarshalText() ([]byte, error) {
+	switch s {
+	case OrganizationPersonRoleMember:
+		return []byte(s), nil
+	case OrganizationPersonRoleAdmin:
+		return []byte(s), nil
+	case OrganizationPersonRoleOwner:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OrganizationPersonRole) UnmarshalText(data []byte) error {
+	switch OrganizationPersonRole(data) {
+	case OrganizationPersonRoleMember:
+		*s = OrganizationPersonRoleMember
+		return nil
+	case OrganizationPersonRoleAdmin:
+		*s = OrganizationPersonRoleAdmin
+		return nil
+	case OrganizationPersonRoleOwner:
+		*s = OrganizationPersonRoleOwner
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Workspace of the Organization, as a person's place names it.
+// Ref: #/components/schemas/OrganizationPersonWorkspace
+type OrganizationPersonWorkspace struct {
+	// The Workspace id.
+	ID EntityID `json:"id"`
+	// The Workspace's name.
+	Name string `json:"name"`
+	// When the Workspace was deleted: it stays listed until it is erased; null for a live one.
+	DeletedAt NilTimestamp `json:"deletedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *OrganizationPersonWorkspace) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *OrganizationPersonWorkspace) GetName() string {
+	return s.Name
+}
+
+// GetDeletedAt returns the value of DeletedAt.
+func (s *OrganizationPersonWorkspace) GetDeletedAt() NilTimestamp {
+	return s.DeletedAt
+}
+
+// SetID sets the value of ID.
+func (s *OrganizationPersonWorkspace) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *OrganizationPersonWorkspace) SetName(val string) {
+	s.Name = val
+}
+
+// SetDeletedAt sets the value of DeletedAt.
+func (s *OrganizationPersonWorkspace) SetDeletedAt(val NilTimestamp) {
+	s.DeletedAt = val
+}
+
+// A Workspace an address was not invited to, and why.
+// Ref: #/components/schemas/OrganizationSkippedInvitation
+type OrganizationSkippedInvitation struct {
+	// The address, normalized.
+	Email EmailAddress `json:"email"`
+	// The Workspace id.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The Workspace's name.
+	WorkspaceName string                           `json:"workspaceName"`
+	Reason        OrganizationInvitationSkipReason `json:"reason"`
+}
+
+// GetEmail returns the value of Email.
+func (s *OrganizationSkippedInvitation) GetEmail() EmailAddress {
+	return s.Email
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *OrganizationSkippedInvitation) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetWorkspaceName returns the value of WorkspaceName.
+func (s *OrganizationSkippedInvitation) GetWorkspaceName() string {
+	return s.WorkspaceName
+}
+
+// GetReason returns the value of Reason.
+func (s *OrganizationSkippedInvitation) GetReason() OrganizationInvitationSkipReason {
+	return s.Reason
+}
+
+// SetEmail sets the value of Email.
+func (s *OrganizationSkippedInvitation) SetEmail(val EmailAddress) {
+	s.Email = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *OrganizationSkippedInvitation) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetWorkspaceName sets the value of WorkspaceName.
+func (s *OrganizationSkippedInvitation) SetWorkspaceName(val string) {
+	s.WorkspaceName = val
+}
+
+// SetReason sets the value of Reason.
+func (s *OrganizationSkippedInvitation) SetReason(val OrganizationInvitationSkipReason) {
+	s.Reason = val
+}
+
+// A page of the Organization's Workspaces, ascending by id, with the exact totals (ADR 0342).
+// Ref: #/components/schemas/OrganizationWorkspacePage
+type OrganizationWorkspacePage struct {
+	// The items of the page, in the order of the list.
+	Items []OrganizationWorkspaceResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *OrganizationWorkspacePage) GetItems() []OrganizationWorkspaceResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *OrganizationWorkspacePage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *OrganizationWorkspacePage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *OrganizationWorkspacePage) SetItems(val []OrganizationWorkspaceResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *OrganizationWorkspacePage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *OrganizationWorkspacePage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// OrganizationWorkspacePageHeaders wraps OrganizationWorkspacePage with response headers.
+type OrganizationWorkspacePageHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           OrganizationWorkspacePage
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *OrganizationWorkspacePageHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *OrganizationWorkspacePageHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *OrganizationWorkspacePageHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *OrganizationWorkspacePageHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *OrganizationWorkspacePageHeaders) GetResponse() OrganizationWorkspacePage {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *OrganizationWorkspacePageHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *OrganizationWorkspacePageHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *OrganizationWorkspacePageHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *OrganizationWorkspacePageHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *OrganizationWorkspacePageHeaders) SetResponse(val OrganizationWorkspacePage) {
+	s.Response = val
+}
+
+func (*OrganizationWorkspacePageHeaders) organizationWorkspacesListRes() {}
+
+// A Workspace of the Organization as an Organization token sees it (ADR 0412): its name and where it
+// stands, and none of its data.
+// Ref: #/components/schemas/OrganizationWorkspaceResource
+type OrganizationWorkspaceResource struct {
+	// The Workspace id.
+	ID EntityID `json:"id"`
+	// The Workspace's name.
+	Name string `json:"name"`
+	// When the Workspace was created.
+	CreatedAt Timestamp `json:"createdAt"`
+	// When it was suspended; null while it is not.
+	SuspendedAt NilTimestamp `json:"suspendedAt"`
+	// When it was deleted; null while it is live.
+	DiscardedAt NilTimestamp `json:"discardedAt"`
+	// When the data of a deleted Workspace will be erased; null while it is live.
+	EraseAt NilTimestamp `json:"eraseAt"`
+	// The revision of the Workspace this answer shows (ADR 0119): a rename names it in `If-Match`.
+	Revision Revision `json:"revision"`
+}
+
+// GetID returns the value of ID.
+func (s *OrganizationWorkspaceResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *OrganizationWorkspaceResource) GetName() string {
+	return s.Name
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *OrganizationWorkspaceResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetSuspendedAt returns the value of SuspendedAt.
+func (s *OrganizationWorkspaceResource) GetSuspendedAt() NilTimestamp {
+	return s.SuspendedAt
+}
+
+// GetDiscardedAt returns the value of DiscardedAt.
+func (s *OrganizationWorkspaceResource) GetDiscardedAt() NilTimestamp {
+	return s.DiscardedAt
+}
+
+// GetEraseAt returns the value of EraseAt.
+func (s *OrganizationWorkspaceResource) GetEraseAt() NilTimestamp {
+	return s.EraseAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *OrganizationWorkspaceResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// SetID sets the value of ID.
+func (s *OrganizationWorkspaceResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *OrganizationWorkspaceResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *OrganizationWorkspaceResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetSuspendedAt sets the value of SuspendedAt.
+func (s *OrganizationWorkspaceResource) SetSuspendedAt(val NilTimestamp) {
+	s.SuspendedAt = val
+}
+
+// SetDiscardedAt sets the value of DiscardedAt.
+func (s *OrganizationWorkspaceResource) SetDiscardedAt(val NilTimestamp) {
+	s.DiscardedAt = val
+}
+
+// SetEraseAt sets the value of EraseAt.
+func (s *OrganizationWorkspaceResource) SetEraseAt(val NilTimestamp) {
+	s.EraseAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *OrganizationWorkspaceResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// OrganizationWorkspaceResourceHeaders wraps OrganizationWorkspaceResource with response headers.
+type OrganizationWorkspaceResourceHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           OrganizationWorkspaceResource
+}
+
+// GetETag returns the value of ETag.
+func (s *OrganizationWorkspaceResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *OrganizationWorkspaceResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *OrganizationWorkspaceResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *OrganizationWorkspaceResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *OrganizationWorkspaceResourceHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *OrganizationWorkspaceResourceHeaders) GetResponse() OrganizationWorkspaceResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *OrganizationWorkspaceResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *OrganizationWorkspaceResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *OrganizationWorkspaceResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *OrganizationWorkspaceResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *OrganizationWorkspaceResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *OrganizationWorkspaceResourceHeaders) SetResponse(val OrganizationWorkspaceResource) {
+	s.Response = val
+}
+
+func (*OrganizationWorkspaceResourceHeaders) organizationWorkspacesGetRes()    {}
+func (*OrganizationWorkspaceResourceHeaders) organizationWorkspacesUpdateRes() {}
+
+type OrganizationWorkspacesUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*OrganizationWorkspacesUpdatePreconditionFailed) organizationWorkspacesUpdateRes() {}
+
+type OrganizationWorkspacesUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*OrganizationWorkspacesUpdatePreconditionRequired) organizationWorkspacesUpdateRes() {}
+
 // A path of a Split against the first on one figure.
 // Ref: #/components/schemas/PathComparison
 type PathComparison struct {
@@ -68071,6 +69823,9 @@ type PathPreviewInput struct {
 	WaitOutcomes OptPreviewWaitOutcomes `json:"waitOutcomes"`
 	// Sample 2xx JSON bodies by HTTP Step name.
 	HTTPSamples OptPreviewHTTPSamples `json:"httpSamples"`
+	// Sample properties of the awaited Event by Wait for event name, read by the Steps after a wait on an
+	// Event assumed `arrived`, as an Event of the first action it awaits.
+	AwaitedSamples OptPreviewAwaitedSamples `json:"awaitedSamples"`
 	// Sample Trigger Event properties, including the Enrollment key when configured.
 	EventProperties OptJSONObject `json:"eventProperties"`
 }
@@ -68093,6 +69848,11 @@ func (s *PathPreviewInput) GetWaitOutcomes() OptPreviewWaitOutcomes {
 // GetHTTPSamples returns the value of HTTPSamples.
 func (s *PathPreviewInput) GetHTTPSamples() OptPreviewHTTPSamples {
 	return s.HTTPSamples
+}
+
+// GetAwaitedSamples returns the value of AwaitedSamples.
+func (s *PathPreviewInput) GetAwaitedSamples() OptPreviewAwaitedSamples {
+	return s.AwaitedSamples
 }
 
 // GetEventProperties returns the value of EventProperties.
@@ -68118,6 +69878,11 @@ func (s *PathPreviewInput) SetWaitOutcomes(val OptPreviewWaitOutcomes) {
 // SetHTTPSamples sets the value of HTTPSamples.
 func (s *PathPreviewInput) SetHTTPSamples(val OptPreviewHTTPSamples) {
 	s.HTTPSamples = val
+}
+
+// SetAwaitedSamples sets the value of AwaitedSamples.
+func (s *PathPreviewInput) SetAwaitedSamples(val OptPreviewAwaitedSamples) {
+	s.AwaitedSamples = val
 }
 
 // SetEventProperties sets the value of EventProperties.
@@ -70011,6 +71776,18 @@ func (s *PresenceTestKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/PreviewAwaitedSamples
+type PreviewAwaitedSamples map[string]JSONObject
+
+func (s *PreviewAwaitedSamples) init() PreviewAwaitedSamples {
+	m := *s
+	if m == nil {
+		m = map[string]JSONObject{}
+		*s = m
+	}
+	return m
+}
+
 // Ref: #/components/schemas/PreviewHttpSamples
 type PreviewHTTPSamples map[string]JSONObject
 
@@ -70413,50 +72190,55 @@ func (s *PrivacyRequestInput) SetEmail(val EmailAddress) {
 type ProblemCode string
 
 const (
-	ProblemCodeInvalidRequest                  ProblemCode = "invalid_request"
-	ProblemCodeInvalidReference                ProblemCode = "invalid_reference"
-	ProblemCodeUnauthorized                    ProblemCode = "unauthorized"
-	ProblemCodeLicenseRequired                 ProblemCode = "license_required"
-	ProblemCodeForbidden                       ProblemCode = "forbidden"
-	ProblemCodeNotFound                        ProblemCode = "not_found"
-	ProblemCodeInvalidState                    ProblemCode = "invalid_state"
-	ProblemCodeAlreadyExists                   ProblemCode = "already_exists"
-	ProblemCodeArchived                        ProblemCode = "archived"
-	ProblemCodeInUse                           ProblemCode = "in_use"
-	ProblemCodeGone                            ProblemCode = "gone"
-	ProblemCodePayloadTooLarge                 ProblemCode = "payload_too_large"
-	ProblemCodeInputRequired                   ProblemCode = "input_required"
-	ProblemCodeRateLimited                     ProblemCode = "rate_limited"
-	ProblemCodeInternalError                   ProblemCode = "internal_error"
-	ProblemCodeUnavailable                     ProblemCode = "unavailable"
-	ProblemCodeRequired                        ProblemCode = "required"
-	ProblemCodeInvalidType                     ProblemCode = "invalid_type"
-	ProblemCodeInvalidValue                    ProblemCode = "invalid_value"
-	ProblemCodeUnknownProperty                 ProblemCode = "unknown_property"
-	ProblemCodeSecondFactorRequired            ProblemCode = "second_factor_required"
-	ProblemCodeEmailVerificationRequired       ProblemCode = "email_verification_required"
-	ProblemCodeStaffTotpReconfirmationRequired ProblemCode = "staff_totp_reconfirmation_required"
-	ProblemCodePermissionRequired              ProblemCode = "permission_required"
-	ProblemCodeSignupClosed                    ProblemCode = "signup_closed"
-	ProblemCodeBotCheckFailed                  ProblemCode = "bot_check_failed"
-	ProblemCodeBotCheckUnavailable             ProblemCode = "bot_check_unavailable"
-	ProblemCodeMigrationsPending               ProblemCode = "migrations_pending"
-	ProblemCodeRevisionChanged                 ProblemCode = "revision_changed"
-	ProblemCodePreconditionRequired            ProblemCode = "precondition_required"
-	ProblemCodeIdempotencyKeyReused            ProblemCode = "idempotency_key_reused"
-	ProblemCodeIdempotencyKeyInUse             ProblemCode = "idempotency_key_in_use"
-	ProblemCodeUnknownAPIVersion               ProblemCode = "unknown_api_version"
-	ProblemCodePostalAddressRequired           ProblemCode = "postal_address_required"
-	ProblemCodeConsentStatementRequired        ProblemCode = "consent_statement_required"
-	ProblemCodeLocalTimePassed                 ProblemCode = "local_time_passed"
-	ProblemCodeUnverifiedFrom                  ProblemCode = "unverified_from"
-	ProblemCodeBootstrapTokenSpent             ProblemCode = "bootstrap_token_spent"
-	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
-	ProblemCodeUnsubscribeNotLiftable          ProblemCode = "unsubscribe_not_liftable"
-	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
-	ProblemCodeTopicFixed                      ProblemCode = "topic_fixed"
-	ProblemCodeTopicArchived                   ProblemCode = "topic_archived"
-	ProblemCodeWebhookEndpointDisabled         ProblemCode = "webhook_endpoint_disabled"
+	ProblemCodeInvalidRequest                   ProblemCode = "invalid_request"
+	ProblemCodeInvalidReference                 ProblemCode = "invalid_reference"
+	ProblemCodeUnauthorized                     ProblemCode = "unauthorized"
+	ProblemCodeLicenseRequired                  ProblemCode = "license_required"
+	ProblemCodeForbidden                        ProblemCode = "forbidden"
+	ProblemCodeOrganizationTokenRequired        ProblemCode = "organization_token_required"
+	ProblemCodeAPITokenRequired                 ProblemCode = "api_token_required"
+	ProblemCodeNotFound                         ProblemCode = "not_found"
+	ProblemCodeInvalidState                     ProblemCode = "invalid_state"
+	ProblemCodeAlreadyExists                    ProblemCode = "already_exists"
+	ProblemCodeArchived                         ProblemCode = "archived"
+	ProblemCodeInUse                            ProblemCode = "in_use"
+	ProblemCodeGone                             ProblemCode = "gone"
+	ProblemCodePayloadTooLarge                  ProblemCode = "payload_too_large"
+	ProblemCodeInputRequired                    ProblemCode = "input_required"
+	ProblemCodeRateLimited                      ProblemCode = "rate_limited"
+	ProblemCodeBackfillInProgress               ProblemCode = "backfill_in_progress"
+	ProblemCodeInternalError                    ProblemCode = "internal_error"
+	ProblemCodeUnavailable                      ProblemCode = "unavailable"
+	ProblemCodeNotProcessed                     ProblemCode = "not_processed"
+	ProblemCodeRequired                         ProblemCode = "required"
+	ProblemCodeInvalidType                      ProblemCode = "invalid_type"
+	ProblemCodeInvalidValue                     ProblemCode = "invalid_value"
+	ProblemCodeUnknownProperty                  ProblemCode = "unknown_property"
+	ProblemCodeSecondFactorRequired             ProblemCode = "second_factor_required"
+	ProblemCodeEmailVerificationRequired        ProblemCode = "email_verification_required"
+	ProblemCodeStaffTotpReconfirmationRequired  ProblemCode = "staff_totp_reconfirmation_required"
+	ProblemCodePermissionRequired               ProblemCode = "permission_required"
+	ProblemCodeSignupClosed                     ProblemCode = "signup_closed"
+	ProblemCodeBotCheckFailed                   ProblemCode = "bot_check_failed"
+	ProblemCodeBotCheckUnavailable              ProblemCode = "bot_check_unavailable"
+	ProblemCodeMigrationsPending                ProblemCode = "migrations_pending"
+	ProblemCodeRevisionChanged                  ProblemCode = "revision_changed"
+	ProblemCodePreconditionRequired             ProblemCode = "precondition_required"
+	ProblemCodeIdempotencyKeyReused             ProblemCode = "idempotency_key_reused"
+	ProblemCodeIdempotencyKeyInUse              ProblemCode = "idempotency_key_in_use"
+	ProblemCodeUnknownAPIVersion                ProblemCode = "unknown_api_version"
+	ProblemCodePostalAddressRequired            ProblemCode = "postal_address_required"
+	ProblemCodeConsentStatementRequired         ProblemCode = "consent_statement_required"
+	ProblemCodeLocalTimePassed                  ProblemCode = "local_time_passed"
+	ProblemCodeUnverifiedFrom                   ProblemCode = "unverified_from"
+	ProblemCodeWorkspaceSuspendedInOrganization ProblemCode = "workspace_suspended_in_organization"
+	ProblemCodeBootstrapTokenSpent              ProblemCode = "bootstrap_token_spent"
+	ProblemCodeConfirmationEmailRequired        ProblemCode = "confirmation_email_required"
+	ProblemCodeUnsubscribeNotLiftable           ProblemCode = "unsubscribe_not_liftable"
+	ProblemCodeImageStorageNotConfigured        ProblemCode = "image_storage_not_configured"
+	ProblemCodeTopicFixed                       ProblemCode = "topic_fixed"
+	ProblemCodeTopicArchived                    ProblemCode = "topic_archived"
+	ProblemCodeWebhookEndpointDisabled          ProblemCode = "webhook_endpoint_disabled"
 )
 
 // AllValues returns all ProblemCode values.
@@ -70467,6 +72249,8 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeUnauthorized,
 		ProblemCodeLicenseRequired,
 		ProblemCodeForbidden,
+		ProblemCodeOrganizationTokenRequired,
+		ProblemCodeAPITokenRequired,
 		ProblemCodeNotFound,
 		ProblemCodeInvalidState,
 		ProblemCodeAlreadyExists,
@@ -70476,8 +72260,10 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodePayloadTooLarge,
 		ProblemCodeInputRequired,
 		ProblemCodeRateLimited,
+		ProblemCodeBackfillInProgress,
 		ProblemCodeInternalError,
 		ProblemCodeUnavailable,
+		ProblemCodeNotProcessed,
 		ProblemCodeRequired,
 		ProblemCodeInvalidType,
 		ProblemCodeInvalidValue,
@@ -70499,6 +72285,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeConsentStatementRequired,
 		ProblemCodeLocalTimePassed,
 		ProblemCodeUnverifiedFrom,
+		ProblemCodeWorkspaceSuspendedInOrganization,
 		ProblemCodeBootstrapTokenSpent,
 		ProblemCodeConfirmationEmailRequired,
 		ProblemCodeUnsubscribeNotLiftable,
@@ -70522,6 +72309,10 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ProblemCodeForbidden:
 		return []byte(s), nil
+	case ProblemCodeOrganizationTokenRequired:
+		return []byte(s), nil
+	case ProblemCodeAPITokenRequired:
+		return []byte(s), nil
 	case ProblemCodeNotFound:
 		return []byte(s), nil
 	case ProblemCodeInvalidState:
@@ -70540,9 +72331,13 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ProblemCodeRateLimited:
 		return []byte(s), nil
+	case ProblemCodeBackfillInProgress:
+		return []byte(s), nil
 	case ProblemCodeInternalError:
 		return []byte(s), nil
 	case ProblemCodeUnavailable:
+		return []byte(s), nil
+	case ProblemCodeNotProcessed:
 		return []byte(s), nil
 	case ProblemCodeRequired:
 		return []byte(s), nil
@@ -70586,6 +72381,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ProblemCodeUnverifiedFrom:
 		return []byte(s), nil
+	case ProblemCodeWorkspaceSuspendedInOrganization:
+		return []byte(s), nil
 	case ProblemCodeBootstrapTokenSpent:
 		return []byte(s), nil
 	case ProblemCodeConfirmationEmailRequired:
@@ -70623,6 +72420,12 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 	case ProblemCodeForbidden:
 		*s = ProblemCodeForbidden
 		return nil
+	case ProblemCodeOrganizationTokenRequired:
+		*s = ProblemCodeOrganizationTokenRequired
+		return nil
+	case ProblemCodeAPITokenRequired:
+		*s = ProblemCodeAPITokenRequired
+		return nil
 	case ProblemCodeNotFound:
 		*s = ProblemCodeNotFound
 		return nil
@@ -70650,11 +72453,17 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 	case ProblemCodeRateLimited:
 		*s = ProblemCodeRateLimited
 		return nil
+	case ProblemCodeBackfillInProgress:
+		*s = ProblemCodeBackfillInProgress
+		return nil
 	case ProblemCodeInternalError:
 		*s = ProblemCodeInternalError
 		return nil
 	case ProblemCodeUnavailable:
 		*s = ProblemCodeUnavailable
+		return nil
+	case ProblemCodeNotProcessed:
+		*s = ProblemCodeNotProcessed
 		return nil
 	case ProblemCodeRequired:
 		*s = ProblemCodeRequired
@@ -70718,6 +72527,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeUnverifiedFrom:
 		*s = ProblemCodeUnverifiedFrom
+		return nil
+	case ProblemCodeWorkspaceSuspendedInOrganization:
+		*s = ProblemCodeWorkspaceSuspendedInOrganization
 		return nil
 	case ProblemCodeBootstrapTokenSpent:
 		*s = ProblemCodeBootstrapTokenSpent
@@ -71210,6 +73022,14 @@ func (*ProblemDetailsStatusCodeWithHeaders) meGetRes()                          
 func (*ProblemDetailsStatusCodeWithHeaders) messagesGetRes()                        {}
 func (*ProblemDetailsStatusCodeWithHeaders) messagesListForContactRes()             {}
 func (*ProblemDetailsStatusCodeWithHeaders) messagesListRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) organizationPeopleChangeRoleRes()       {}
+func (*ProblemDetailsStatusCodeWithHeaders) organizationPeopleDeactivateRes()       {}
+func (*ProblemDetailsStatusCodeWithHeaders) organizationPeopleInviteRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) organizationPeopleListRes()             {}
+func (*ProblemDetailsStatusCodeWithHeaders) organizationWorkspacesCreateRes()       {}
+func (*ProblemDetailsStatusCodeWithHeaders) organizationWorkspacesGetRes()          {}
+func (*ProblemDetailsStatusCodeWithHeaders) organizationWorkspacesListRes()         {}
+func (*ProblemDetailsStatusCodeWithHeaders) organizationWorkspacesUpdateRes()       {}
 func (*ProblemDetailsStatusCodeWithHeaders) preferenceLinksCreateRes()              {}
 func (*ProblemDetailsStatusCodeWithHeaders) privacyDataExportsCreateRes()           {}
 func (*ProblemDetailsStatusCodeWithHeaders) privacyErasuresCreateRes()              {}
@@ -73347,7 +75167,9 @@ func (s *RecordEngagementTrackingInput) SetOccurredAt(val OptNilTimestamp) {
 type RecordEventsInput struct {
 	// Load history: the events are only recorded, so segments see them but no Automation enrolls on them
 	// and no webhook endpoint receives them. Use it to bring the events of an earlier system into a new
-	// setup. Defaults to false.
+	// setup. Each backfilled Event needs a `clientEventId`, which makes a repeated load record nothing
+	// twice. Send batches of history one after another, each when the last one is answered: by default one
+	// runs at a time in a Workspace. Defaults to false.
 	Backfill OptBool `json:"backfill"`
 	// Events to record, at most 1000.
 	Events []EventInput `json:"events"`
@@ -95773,6 +97595,40 @@ func (s *UpdateIntegrationInput) SetRetireSecrets(val OptBool) {
 	s.RetireSecrets = val
 }
 
+// The body of a Role change.
+// Ref: #/components/schemas/UpdateOrganizationMembershipInput
+type UpdateOrganizationMembershipInput struct {
+	// The new Role.
+	Role OrganizationGrantedRole `json:"role"`
+}
+
+// GetRole returns the value of Role.
+func (s *UpdateOrganizationMembershipInput) GetRole() OrganizationGrantedRole {
+	return s.Role
+}
+
+// SetRole sets the value of Role.
+func (s *UpdateOrganizationMembershipInput) SetRole(val OrganizationGrantedRole) {
+	s.Role = val
+}
+
+// The body of a rename.
+// Ref: #/components/schemas/UpdateOrganizationWorkspaceInput
+type UpdateOrganizationWorkspaceInput struct {
+	// The new name.
+	Name Name `json:"name"`
+}
+
+// GetName returns the value of Name.
+func (s *UpdateOrganizationWorkspaceInput) GetName() Name {
+	return s.Name
+}
+
+// SetName sets the value of Name.
+func (s *UpdateOrganizationWorkspaceInput) SetName(val Name) {
+	s.Name = val
+}
+
 // Request body for updating a Rule. The name is the Rule's own; the Trigger events, condition and
 // Actions write the draft, and the ones left out keep the draft's, else the live version's.
 // Ref: #/components/schemas/UpdateRuleInput
@@ -96784,7 +98640,8 @@ type UpsertContactsInput struct {
 	// Load history: the contacts, their tags and their consent are written as in any other call, but the
 	// events this records are history, so segments see them and no Automation, Rule or webhook endpoint
 	// reacts to them. Use it to bring the contacts of an earlier system into a new setup, then their
-	// events with `backfill` on `POST /events`. Defaults to false.
+	// events with `backfill` on `POST /events`. Send batches of history one after another, each when the
+	// last one is answered: by default one runs at a time in a Workspace. Defaults to false.
 	Backfill OptBool `json:"backfill"`
 	// Contacts to upsert, at most 1000.
 	Contacts []UpsertContactInput `json:"contacts"`
@@ -100063,15 +101920,23 @@ func (s *WebhookDisabledReason) UnmarshalText(data []byte) error {
 
 // Why a delivery to a webhook endpoint failed. A closed set: `timeout` (no answer in time),
 // `blocked_address` (the URL names an address this instance does not permit), `http_status` (a non-2xx
-// answer, see `status`) and `network` (any other transport failure).
+// answer, see `status`), `dns` (the host name did not resolve), `connection_refused` (nothing accepts
+// connections on the port), `connection_reset` (the connection was reset or closed before an answer),
+// `tls` (the handshake failed or the certificate was not accepted), `protocol` (the answer is not
+// HTTP) and `network` (any other transport failure).
 // Ref: #/components/schemas/WebhookErrorKind
 type WebhookErrorKind string
 
 const (
-	WebhookErrorKindTimeout        WebhookErrorKind = "timeout"
-	WebhookErrorKindBlockedAddress WebhookErrorKind = "blocked_address"
-	WebhookErrorKindHTTPStatus     WebhookErrorKind = "http_status"
-	WebhookErrorKindNetwork        WebhookErrorKind = "network"
+	WebhookErrorKindTimeout           WebhookErrorKind = "timeout"
+	WebhookErrorKindBlockedAddress    WebhookErrorKind = "blocked_address"
+	WebhookErrorKindHTTPStatus        WebhookErrorKind = "http_status"
+	WebhookErrorKindDNS               WebhookErrorKind = "dns"
+	WebhookErrorKindConnectionRefused WebhookErrorKind = "connection_refused"
+	WebhookErrorKindConnectionReset   WebhookErrorKind = "connection_reset"
+	WebhookErrorKindTLS               WebhookErrorKind = "tls"
+	WebhookErrorKindProtocol          WebhookErrorKind = "protocol"
+	WebhookErrorKindNetwork           WebhookErrorKind = "network"
 )
 
 // AllValues returns all WebhookErrorKind values.
@@ -100080,6 +101945,11 @@ func (WebhookErrorKind) AllValues() []WebhookErrorKind {
 		WebhookErrorKindTimeout,
 		WebhookErrorKindBlockedAddress,
 		WebhookErrorKindHTTPStatus,
+		WebhookErrorKindDNS,
+		WebhookErrorKindConnectionRefused,
+		WebhookErrorKindConnectionReset,
+		WebhookErrorKindTLS,
+		WebhookErrorKindProtocol,
 		WebhookErrorKindNetwork,
 	}
 }
@@ -100092,6 +101962,16 @@ func (s WebhookErrorKind) MarshalText() ([]byte, error) {
 	case WebhookErrorKindBlockedAddress:
 		return []byte(s), nil
 	case WebhookErrorKindHTTPStatus:
+		return []byte(s), nil
+	case WebhookErrorKindDNS:
+		return []byte(s), nil
+	case WebhookErrorKindConnectionRefused:
+		return []byte(s), nil
+	case WebhookErrorKindConnectionReset:
+		return []byte(s), nil
+	case WebhookErrorKindTLS:
+		return []byte(s), nil
+	case WebhookErrorKindProtocol:
 		return []byte(s), nil
 	case WebhookErrorKindNetwork:
 		return []byte(s), nil
@@ -100111,6 +101991,21 @@ func (s *WebhookErrorKind) UnmarshalText(data []byte) error {
 		return nil
 	case WebhookErrorKindHTTPStatus:
 		*s = WebhookErrorKindHTTPStatus
+		return nil
+	case WebhookErrorKindDNS:
+		*s = WebhookErrorKindDNS
+		return nil
+	case WebhookErrorKindConnectionRefused:
+		*s = WebhookErrorKindConnectionRefused
+		return nil
+	case WebhookErrorKindConnectionReset:
+		*s = WebhookErrorKindConnectionReset
+		return nil
+	case WebhookErrorKindTLS:
+		*s = WebhookErrorKindTLS
+		return nil
+	case WebhookErrorKindProtocol:
+		*s = WebhookErrorKindProtocol
 		return nil
 	case WebhookErrorKindNetwork:
 		*s = WebhookErrorKindNetwork
