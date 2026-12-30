@@ -1,11 +1,13 @@
 min_version = "2026.12.19"
 
 [tools]
+arbitre = "3.2.0"
 go = "1.27.5"
 
 [tasks.test]
-description = "Formatting, vet and the tests"
+description = "Check the workflows, formatting, vet and the tests"
 run = [
+  "arbitre",
   "test -z \"$(gofmt -l *.go)\" || { gofmt -l *.go; exit 1; }",
   "go vet ./...",
   "go test ./...",
