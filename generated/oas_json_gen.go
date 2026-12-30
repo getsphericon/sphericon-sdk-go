@@ -7238,6 +7238,8 @@ func (s *AttentionKind) Decode(d *jx.Decoder) error {
 		*s = AttentionKindBroadcastFailed
 	case AttentionKindWebhookDisabled:
 		*s = AttentionKindWebhookDisabled
+	case AttentionKindWebhookDeliveriesLate:
+		*s = AttentionKindWebhookDeliveriesLate
 	case AttentionKindSendingDomainNotBulkReady:
 		*s = AttentionKindSendingDomainNotBulkReady
 	case AttentionKindIntegrationNoInboundAdapter:
@@ -7688,19 +7690,24 @@ func (s *AttentionOpenedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfAttentionOpenedWebhookEvent = [7]string{
+var jsonFieldsNameOfAttentionOpenedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes AttentionOpenedWebhookEvent from json.
@@ -7774,8 +7781,18 @@ func (s *AttentionOpenedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -7794,7 +7811,7 @@ func (s *AttentionOpenedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -8040,19 +8057,24 @@ func (s *AttentionResolvedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfAttentionResolvedWebhookEvent = [7]string{
+var jsonFieldsNameOfAttentionResolvedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes AttentionResolvedWebhookEvent from json.
@@ -8126,8 +8148,18 @@ func (s *AttentionResolvedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -8146,7 +8178,7 @@ func (s *AttentionResolvedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -10983,19 +11015,24 @@ func (s *AuditEntryWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfAuditEntryWebhookEvent = [7]string{
+var jsonFieldsNameOfAuditEntryWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes AuditEntryWebhookEvent from json.
@@ -11069,8 +11106,18 @@ func (s *AuditEntryWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -11089,7 +11136,7 @@ func (s *AuditEntryWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -12316,19 +12363,24 @@ func (s *AutomationCompletedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfAutomationCompletedWebhookEvent = [7]string{
+var jsonFieldsNameOfAutomationCompletedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes AutomationCompletedWebhookEvent from json.
@@ -12402,8 +12454,18 @@ func (s *AutomationCompletedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -12422,7 +12484,7 @@ func (s *AutomationCompletedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -13339,19 +13401,24 @@ func (s *AutomationEnrolledWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfAutomationEnrolledWebhookEvent = [7]string{
+var jsonFieldsNameOfAutomationEnrolledWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes AutomationEnrolledWebhookEvent from json.
@@ -13425,8 +13492,18 @@ func (s *AutomationEnrolledWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -13445,7 +13522,7 @@ func (s *AutomationEnrolledWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -14631,19 +14708,24 @@ func (s *AutomationExitedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfAutomationExitedWebhookEvent = [7]string{
+var jsonFieldsNameOfAutomationExitedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes AutomationExitedWebhookEvent from json.
@@ -14717,8 +14799,18 @@ func (s *AutomationExitedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -14737,7 +14829,7 @@ func (s *AutomationExitedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -14855,19 +14947,24 @@ func (s *AutomationFailedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfAutomationFailedWebhookEvent = [7]string{
+var jsonFieldsNameOfAutomationFailedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes AutomationFailedWebhookEvent from json.
@@ -14941,8 +15038,18 @@ func (s *AutomationFailedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -14961,7 +15068,7 @@ func (s *AutomationFailedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -15183,19 +15290,24 @@ func (s *AutomationGoalReachedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfAutomationGoalReachedWebhookEvent = [7]string{
+var jsonFieldsNameOfAutomationGoalReachedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes AutomationGoalReachedWebhookEvent from json.
@@ -15269,8 +15381,18 @@ func (s *AutomationGoalReachedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -15289,7 +15411,7 @@ func (s *AutomationGoalReachedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -33116,13 +33238,24 @@ func (s *BusinessOperation) encodeFields(e *jx.Encoder) {
 			s.PropertiesAsOf.Encode(e)
 		}
 	}
+	{
+		if s.LeftOut != nil {
+			e.FieldStart("leftOut")
+			e.ArrStart()
+			for _, elem := range s.LeftOut {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
 }
 
-var jsonFieldsNameOfBusinessOperation = [4]string{
+var jsonFieldsNameOfBusinessOperation = [5]string{
 	0: "kind",
 	1: "outcome",
 	2: "reason",
 	3: "propertiesAsOf",
+	4: "leftOut",
 }
 
 // Decode decodes BusinessOperation from json.
@@ -33173,6 +33306,23 @@ func (s *BusinessOperation) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"propertiesAsOf\"")
+			}
+		case "leftOut":
+			if err := func() error {
+				s.LeftOut = make([]BusinessOperationLeftOut, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem BusinessOperationLeftOut
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.LeftOut = append(s.LeftOut, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"leftOut\"")
 			}
 		default:
 			return d.Skip()
@@ -33270,6 +33420,60 @@ func (s BusinessOperationKind) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *BusinessOperationKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes BusinessOperationLeftOut as json.
+func (s BusinessOperationLeftOut) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes BusinessOperationLeftOut from json.
+func (s *BusinessOperationLeftOut) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode BusinessOperationLeftOut to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch BusinessOperationLeftOut(v) {
+	case BusinessOperationLeftOutPhone:
+		*s = BusinessOperationLeftOutPhone
+	case BusinessOperationLeftOutFirstName:
+		*s = BusinessOperationLeftOutFirstName
+	case BusinessOperationLeftOutLastName:
+		*s = BusinessOperationLeftOutLastName
+	case BusinessOperationLeftOutTimeZone:
+		*s = BusinessOperationLeftOutTimeZone
+	case BusinessOperationLeftOutCountry:
+		*s = BusinessOperationLeftOutCountry
+	case BusinessOperationLeftOutLocale:
+		*s = BusinessOperationLeftOutLocale
+	case BusinessOperationLeftOutBirthday:
+		*s = BusinessOperationLeftOutBirthday
+	case BusinessOperationLeftOutCity:
+		*s = BusinessOperationLeftOutCity
+	case BusinessOperationLeftOutAvatar:
+		*s = BusinessOperationLeftOutAvatar
+	default:
+		*s = BusinessOperationLeftOut(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s BusinessOperationLeftOut) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *BusinessOperationLeftOut) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -36701,11 +36905,16 @@ func (s *ConnectionDependencies) encodeFields(e *jx.Encoder) {
 		e.FieldStart("topicSubscriptions")
 		e.Bool(s.TopicSubscriptions)
 	}
+	{
+		e.FieldStart("adAudiences")
+		e.Bool(s.AdAudiences)
+	}
 }
 
-var jsonFieldsNameOfConnectionDependencies = [2]string{
+var jsonFieldsNameOfConnectionDependencies = [3]string{
 	0: "senders",
 	1: "topicSubscriptions",
+	2: "adAudiences",
 }
 
 // Decode decodes ConnectionDependencies from json.
@@ -36747,6 +36956,18 @@ func (s *ConnectionDependencies) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"topicSubscriptions\"")
 			}
+		case "adAudiences":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Bool()
+				s.AdAudiences = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"adAudiences\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -36757,7 +36978,7 @@ func (s *ConnectionDependencies) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -37699,8 +37920,8 @@ func (s *ConnectionResource) encodeFields(e *jx.Encoder) {
 		s.Standing.Encode(e)
 	}
 	{
-		e.FieldStart("needsAttention")
-		e.Bool(s.NeedsAttention)
+		e.FieldStart("status")
+		s.Status.Encode(e)
 	}
 	{
 		e.FieldStart("revision")
@@ -37722,7 +37943,7 @@ var jsonFieldsNameOfConnectionResource = [15]string{
 	10: "maxPerDay",
 	11: "providerLimit",
 	12: "standing",
-	13: "needsAttention",
+	13: "status",
 	14: "revision",
 }
 
@@ -37879,17 +38100,15 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"standing\"")
 			}
-		case "needsAttention":
+		case "status":
 			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
-				v, err := d.Bool()
-				s.NeedsAttention = bool(v)
-				if err != nil {
+				if err := s.Status.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"needsAttention\"")
+				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "revision":
 			requiredBitSet[1] |= 1 << 6
@@ -38638,6 +38857,8 @@ func (s *ConnectionStandingWarning) Decode(d *jx.Decoder) error {
 		*s = ConnectionStandingWarningProviderProbation
 	case ConnectionStandingWarningProviderSandbox:
 		*s = ConnectionStandingWarningProviderSandbox
+	case ConnectionStandingWarningProviderSilent:
+		*s = ConnectionStandingWarningProviderSilent
 	default:
 		*s = ConnectionStandingWarning(v)
 	}
@@ -38654,6 +38875,54 @@ func (s ConnectionStandingWarning) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ConnectionStandingWarning) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ConnectionStatus as json.
+func (s ConnectionStatus) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ConnectionStatus from json.
+func (s *ConnectionStatus) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ConnectionStatus to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ConnectionStatus(v) {
+	case ConnectionStatusPaused:
+		*s = ConnectionStatusPaused
+	case ConnectionStatusSettingsUnusable:
+		*s = ConnectionStatusSettingsUnusable
+	case ConnectionStatusProviderStopped:
+		*s = ConnectionStatusProviderStopped
+	case ConnectionStatusProviderRefused:
+		*s = ConnectionStatusProviderRefused
+	case ConnectionStatusNeedsAttention:
+		*s = ConnectionStatusNeedsAttention
+	case ConnectionStatusWorking:
+		*s = ConnectionStatusWorking
+	default:
+		*s = ConnectionStatus(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ConnectionStatus) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ConnectionStatus) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -40347,19 +40616,24 @@ func (s *ContactConsentSupersededWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfContactConsentSupersededWebhookEvent = [7]string{
+var jsonFieldsNameOfContactConsentSupersededWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes ContactConsentSupersededWebhookEvent from json.
@@ -40433,8 +40707,18 @@ func (s *ContactConsentSupersededWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -40453,7 +40737,7 @@ func (s *ContactConsentSupersededWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -40749,19 +41033,24 @@ func (s *ContactCreatedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfContactCreatedWebhookEvent = [7]string{
+var jsonFieldsNameOfContactCreatedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes ContactCreatedWebhookEvent from json.
@@ -40835,8 +41124,18 @@ func (s *ContactCreatedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -40855,7 +41154,7 @@ func (s *ContactCreatedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -41283,19 +41582,24 @@ func (s *ContactErasedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfContactErasedWebhookEvent = [7]string{
+var jsonFieldsNameOfContactErasedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes ContactErasedWebhookEvent from json.
@@ -41369,8 +41673,18 @@ func (s *ContactErasedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -41389,7 +41703,7 @@ func (s *ContactErasedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -44524,19 +44838,24 @@ func (s *ContactFieldChangedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfContactFieldChangedWebhookEvent = [7]string{
+var jsonFieldsNameOfContactFieldChangedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes ContactFieldChangedWebhookEvent from json.
@@ -44610,8 +44929,18 @@ func (s *ContactFieldChangedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -44630,7 +44959,7 @@ func (s *ContactFieldChangedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -44828,19 +45157,24 @@ func (s *ContactOptOutsCarriedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfContactOptOutsCarriedWebhookEvent = [7]string{
+var jsonFieldsNameOfContactOptOutsCarriedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes ContactOptOutsCarriedWebhookEvent from json.
@@ -44914,8 +45248,18 @@ func (s *ContactOptOutsCarriedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -44934,7 +45278,7 @@ func (s *ContactOptOutsCarriedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -45778,19 +46122,24 @@ func (s *ContactTaggedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfContactTaggedWebhookEvent = [7]string{
+var jsonFieldsNameOfContactTaggedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes ContactTaggedWebhookEvent from json.
@@ -45864,8 +46213,18 @@ func (s *ContactTaggedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -45884,7 +46243,7 @@ func (s *ContactTaggedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -46002,19 +46361,24 @@ func (s *ContactUntaggedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfContactUntaggedWebhookEvent = [7]string{
+var jsonFieldsNameOfContactUntaggedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes ContactUntaggedWebhookEvent from json.
@@ -46088,8 +46452,18 @@ func (s *ContactUntaggedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -46108,7 +46482,7 @@ func (s *ContactUntaggedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -50730,12 +51104,23 @@ func (s *CreateWebhookInput) encodeFields(e *jx.Encoder) {
 			s.Enabled.Encode(e)
 		}
 	}
+	{
+		if s.ExcludedAPITokenIds != nil {
+			e.FieldStart("excludedApiTokenIds")
+			e.ArrStart()
+			for _, elem := range s.ExcludedAPITokenIds {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
 }
 
-var jsonFieldsNameOfCreateWebhookInput = [3]string{
+var jsonFieldsNameOfCreateWebhookInput = [4]string{
 	0: "url",
 	1: "eventTypes",
 	2: "enabled",
+	3: "excludedApiTokenIds",
 }
 
 // Decode decodes CreateWebhookInput from json.
@@ -50785,6 +51170,23 @@ func (s *CreateWebhookInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"enabled\"")
+			}
+		case "excludedApiTokenIds":
+			if err := func() error {
+				s.ExcludedAPITokenIds = make([]EntityID, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem EntityID
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.ExcludedAPITokenIds = append(s.ExcludedAPITokenIds, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"excludedApiTokenIds\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -54163,19 +54565,24 @@ func (s *CustomerWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfCustomerWebhookEvent = [7]string{
+var jsonFieldsNameOfCustomerWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes CustomerWebhookEvent from json.
@@ -54251,8 +54658,18 @@ func (s *CustomerWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -54271,7 +54688,7 @@ func (s *CustomerWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -57764,19 +58181,24 @@ func (s *EmailBouncedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfEmailBouncedWebhookEvent = [7]string{
+var jsonFieldsNameOfEmailBouncedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes EmailBouncedWebhookEvent from json.
@@ -57850,8 +58272,18 @@ func (s *EmailBouncedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -57870,7 +58302,7 @@ func (s *EmailBouncedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -58855,19 +59287,24 @@ func (s *EmailComplainedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfEmailComplainedWebhookEvent = [7]string{
+var jsonFieldsNameOfEmailComplainedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes EmailComplainedWebhookEvent from json.
@@ -58941,8 +59378,18 @@ func (s *EmailComplainedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -58961,7 +59408,7 @@ func (s *EmailComplainedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -59265,19 +59712,24 @@ func (s *EmailConfirmedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfEmailConfirmedWebhookEvent = [7]string{
+var jsonFieldsNameOfEmailConfirmedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes EmailConfirmedWebhookEvent from json.
@@ -59351,8 +59803,18 @@ func (s *EmailConfirmedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -59371,7 +59833,7 @@ func (s *EmailConfirmedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -59489,19 +59951,24 @@ func (s *EmailDelayedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfEmailDelayedWebhookEvent = [7]string{
+var jsonFieldsNameOfEmailDelayedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes EmailDelayedWebhookEvent from json.
@@ -59575,8 +60042,18 @@ func (s *EmailDelayedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -59595,7 +60072,7 @@ func (s *EmailDelayedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -60022,19 +60499,24 @@ func (s *EmailDroppedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfEmailDroppedWebhookEvent = [7]string{
+var jsonFieldsNameOfEmailDroppedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes EmailDroppedWebhookEvent from json.
@@ -60108,8 +60590,18 @@ func (s *EmailDroppedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -60128,7 +60620,7 @@ func (s *EmailDroppedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -60246,19 +60738,24 @@ func (s *EmailEngagementTrackingDeniedWebhookEvent) encodeFields(e *jx.Encoder) 
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfEmailEngagementTrackingDeniedWebhookEvent = [7]string{
+var jsonFieldsNameOfEmailEngagementTrackingDeniedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes EmailEngagementTrackingDeniedWebhookEvent from json.
@@ -60332,8 +60829,18 @@ func (s *EmailEngagementTrackingDeniedWebhookEvent) Decode(d *jx.Decoder) error 
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -60352,7 +60859,7 @@ func (s *EmailEngagementTrackingDeniedWebhookEvent) Decode(d *jx.Decoder) error 
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -60470,19 +60977,24 @@ func (s *EmailEngagementTrackingGrantedWebhookEvent) encodeFields(e *jx.Encoder)
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfEmailEngagementTrackingGrantedWebhookEvent = [7]string{
+var jsonFieldsNameOfEmailEngagementTrackingGrantedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes EmailEngagementTrackingGrantedWebhookEvent from json.
@@ -60556,8 +61068,18 @@ func (s *EmailEngagementTrackingGrantedWebhookEvent) Decode(d *jx.Decoder) error
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -60576,7 +61098,7 @@ func (s *EmailEngagementTrackingGrantedWebhookEvent) Decode(d *jx.Decoder) error
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -61005,19 +61527,24 @@ func (s *EmailOpenedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfEmailOpenedWebhookEvent = [7]string{
+var jsonFieldsNameOfEmailOpenedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes EmailOpenedWebhookEvent from json.
@@ -61091,8 +61618,18 @@ func (s *EmailOpenedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -61111,7 +61648,7 @@ func (s *EmailOpenedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -61415,19 +61952,24 @@ func (s *EmailResubscribedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfEmailResubscribedWebhookEvent = [7]string{
+var jsonFieldsNameOfEmailResubscribedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes EmailResubscribedWebhookEvent from json.
@@ -61501,8 +62043,18 @@ func (s *EmailResubscribedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -61521,7 +62073,7 @@ func (s *EmailResubscribedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -62631,19 +63183,24 @@ func (s *EmailUnsubscribedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfEmailUnsubscribedWebhookEvent = [7]string{
+var jsonFieldsNameOfEmailUnsubscribedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes EmailUnsubscribedWebhookEvent from json.
@@ -62717,8 +63274,18 @@ func (s *EmailUnsubscribedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -62737,7 +63304,7 @@ func (s *EmailUnsubscribedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -83187,19 +83754,24 @@ func (s *MessageClickedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfMessageClickedWebhookEvent = [7]string{
+var jsonFieldsNameOfMessageClickedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes MessageClickedWebhookEvent from json.
@@ -83273,8 +83845,18 @@ func (s *MessageClickedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -83293,7 +83875,7 @@ func (s *MessageClickedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -83411,19 +83993,24 @@ func (s *MessageDeliveredWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfMessageDeliveredWebhookEvent = [7]string{
+var jsonFieldsNameOfMessageDeliveredWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes MessageDeliveredWebhookEvent from json.
@@ -83497,8 +84084,18 @@ func (s *MessageDeliveredWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -83517,7 +84114,7 @@ func (s *MessageDeliveredWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -84122,19 +84719,24 @@ func (s *MessageFailedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfMessageFailedWebhookEvent = [7]string{
+var jsonFieldsNameOfMessageFailedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes MessageFailedWebhookEvent from json.
@@ -84208,8 +84810,18 @@ func (s *MessageFailedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -84228,7 +84840,7 @@ func (s *MessageFailedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -85551,19 +86163,24 @@ func (s *MessageSentWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfMessageSentWebhookEvent = [7]string{
+var jsonFieldsNameOfMessageSentWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes MessageSentWebhookEvent from json.
@@ -85637,8 +86254,18 @@ func (s *MessageSentWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -85657,7 +86284,7 @@ func (s *MessageSentWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -85775,19 +86402,24 @@ func (s *MessageSkippedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfMessageSkippedWebhookEvent = [7]string{
+var jsonFieldsNameOfMessageSkippedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes MessageSkippedWebhookEvent from json.
@@ -85861,8 +86493,18 @@ func (s *MessageSkippedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -85881,7 +86523,7 @@ func (s *MessageSkippedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -86419,19 +87061,24 @@ func (s *MessageUnconfirmedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfMessageUnconfirmedWebhookEvent = [7]string{
+var jsonFieldsNameOfMessageUnconfirmedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes MessageUnconfirmedWebhookEvent from json.
@@ -86505,8 +87152,18 @@ func (s *MessageUnconfirmedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -86525,7 +87182,7 @@ func (s *MessageUnconfirmedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -86643,19 +87300,24 @@ func (s *MessageUndeliveredWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfMessageUndeliveredWebhookEvent = [7]string{
+var jsonFieldsNameOfMessageUndeliveredWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes MessageUndeliveredWebhookEvent from json.
@@ -86729,8 +87391,18 @@ func (s *MessageUndeliveredWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -86749,7 +87421,7 @@ func (s *MessageUndeliveredWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -92156,19 +92828,24 @@ func (s *OnsiteFormClickedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfOnsiteFormClickedWebhookEvent = [7]string{
+var jsonFieldsNameOfOnsiteFormClickedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes OnsiteFormClickedWebhookEvent from json.
@@ -92242,8 +92919,18 @@ func (s *OnsiteFormClickedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -92262,7 +92949,7 @@ func (s *OnsiteFormClickedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -92380,19 +93067,24 @@ func (s *OnsiteFormClosedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfOnsiteFormClosedWebhookEvent = [7]string{
+var jsonFieldsNameOfOnsiteFormClosedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes OnsiteFormClosedWebhookEvent from json.
@@ -92466,8 +93158,18 @@ func (s *OnsiteFormClosedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -92486,7 +93188,7 @@ func (s *OnsiteFormClosedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -92604,19 +93306,24 @@ func (s *OnsiteFormShownWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfOnsiteFormShownWebhookEvent = [7]string{
+var jsonFieldsNameOfOnsiteFormShownWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes OnsiteFormShownWebhookEvent from json.
@@ -92690,8 +93397,18 @@ func (s *OnsiteFormShownWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -92710,7 +93427,7 @@ func (s *OnsiteFormShownWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -92828,19 +93545,24 @@ func (s *OnsiteFormSubmittedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfOnsiteFormSubmittedWebhookEvent = [7]string{
+var jsonFieldsNameOfOnsiteFormSubmittedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes OnsiteFormSubmittedWebhookEvent from json.
@@ -92914,8 +93636,18 @@ func (s *OnsiteFormSubmittedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -92934,7 +93666,7 @@ func (s *OnsiteFormSubmittedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -118725,19 +119457,24 @@ func (s *SMSConfirmedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfSMSConfirmedWebhookEvent = [7]string{
+var jsonFieldsNameOfSMSConfirmedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes SMSConfirmedWebhookEvent from json.
@@ -118811,8 +119548,18 @@ func (s *SMSConfirmedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -118831,7 +119578,7 @@ func (s *SMSConfirmedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -118949,19 +119696,24 @@ func (s *SMSEngagementTrackingDeniedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfSMSEngagementTrackingDeniedWebhookEvent = [7]string{
+var jsonFieldsNameOfSMSEngagementTrackingDeniedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes SMSEngagementTrackingDeniedWebhookEvent from json.
@@ -119035,8 +119787,18 @@ func (s *SMSEngagementTrackingDeniedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -119055,7 +119817,7 @@ func (s *SMSEngagementTrackingDeniedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -119173,19 +119935,24 @@ func (s *SMSEngagementTrackingGrantedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfSMSEngagementTrackingGrantedWebhookEvent = [7]string{
+var jsonFieldsNameOfSMSEngagementTrackingGrantedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes SMSEngagementTrackingGrantedWebhookEvent from json.
@@ -119259,8 +120026,18 @@ func (s *SMSEngagementTrackingGrantedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -119279,7 +120056,7 @@ func (s *SMSEngagementTrackingGrantedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -119555,19 +120332,24 @@ func (s *SMSReceivedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfSMSReceivedWebhookEvent = [7]string{
+var jsonFieldsNameOfSMSReceivedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes SMSReceivedWebhookEvent from json.
@@ -119641,8 +120423,18 @@ func (s *SMSReceivedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -119661,7 +120453,7 @@ func (s *SMSReceivedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -120346,19 +121138,24 @@ func (s *SMSUnsubscribedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfSMSUnsubscribedWebhookEvent = [7]string{
+var jsonFieldsNameOfSMSUnsubscribedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes SMSUnsubscribedWebhookEvent from json.
@@ -120432,8 +121229,18 @@ func (s *SMSUnsubscribedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -120452,7 +121259,7 @@ func (s *SMSUnsubscribedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -133412,19 +134219,24 @@ func (s *SuppressionAddedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfSuppressionAddedWebhookEvent = [7]string{
+var jsonFieldsNameOfSuppressionAddedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes SuppressionAddedWebhookEvent from json.
@@ -133498,8 +134310,18 @@ func (s *SuppressionAddedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -133518,7 +134340,7 @@ func (s *SuppressionAddedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -133680,19 +134502,24 @@ func (s *SuppressionLiftedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfSuppressionLiftedWebhookEvent = [7]string{
+var jsonFieldsNameOfSuppressionLiftedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes SuppressionLiftedWebhookEvent from json.
@@ -133766,8 +134593,18 @@ func (s *SuppressionLiftedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -133786,7 +134623,7 @@ func (s *SuppressionLiftedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -136426,19 +137263,24 @@ func (s *TelegramBoundWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfTelegramBoundWebhookEvent = [7]string{
+var jsonFieldsNameOfTelegramBoundWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes TelegramBoundWebhookEvent from json.
@@ -136512,8 +137354,18 @@ func (s *TelegramBoundWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -136532,7 +137384,7 @@ func (s *TelegramBoundWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -137699,19 +138551,24 @@ func (s *TelegramEngagementTrackingDeniedWebhookEvent) encodeFields(e *jx.Encode
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfTelegramEngagementTrackingDeniedWebhookEvent = [7]string{
+var jsonFieldsNameOfTelegramEngagementTrackingDeniedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes TelegramEngagementTrackingDeniedWebhookEvent from json.
@@ -137785,8 +138642,18 @@ func (s *TelegramEngagementTrackingDeniedWebhookEvent) Decode(d *jx.Decoder) err
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -137805,7 +138672,7 @@ func (s *TelegramEngagementTrackingDeniedWebhookEvent) Decode(d *jx.Decoder) err
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -137923,19 +138790,24 @@ func (s *TelegramEngagementTrackingGrantedWebhookEvent) encodeFields(e *jx.Encod
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfTelegramEngagementTrackingGrantedWebhookEvent = [7]string{
+var jsonFieldsNameOfTelegramEngagementTrackingGrantedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes TelegramEngagementTrackingGrantedWebhookEvent from json.
@@ -138009,8 +138881,18 @@ func (s *TelegramEngagementTrackingGrantedWebhookEvent) Decode(d *jx.Decoder) er
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -138029,7 +138911,7 @@ func (s *TelegramEngagementTrackingGrantedWebhookEvent) Decode(d *jx.Decoder) er
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -138288,19 +139170,24 @@ func (s *TelegramReceivedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfTelegramReceivedWebhookEvent = [7]string{
+var jsonFieldsNameOfTelegramReceivedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes TelegramReceivedWebhookEvent from json.
@@ -138374,8 +139261,18 @@ func (s *TelegramReceivedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -138394,7 +139291,7 @@ func (s *TelegramReceivedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -138713,19 +139610,24 @@ func (s *TelegramResubscribedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfTelegramResubscribedWebhookEvent = [7]string{
+var jsonFieldsNameOfTelegramResubscribedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes TelegramResubscribedWebhookEvent from json.
@@ -138799,8 +139701,18 @@ func (s *TelegramResubscribedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -138819,7 +139731,7 @@ func (s *TelegramResubscribedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -139763,19 +140675,24 @@ func (s *TelegramUnboundWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfTelegramUnboundWebhookEvent = [7]string{
+var jsonFieldsNameOfTelegramUnboundWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes TelegramUnboundWebhookEvent from json.
@@ -139849,8 +140766,18 @@ func (s *TelegramUnboundWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -139869,7 +140796,7 @@ func (s *TelegramUnboundWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -140171,19 +141098,24 @@ func (s *TelegramUnsubscribedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfTelegramUnsubscribedWebhookEvent = [7]string{
+var jsonFieldsNameOfTelegramUnsubscribedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes TelegramUnsubscribedWebhookEvent from json.
@@ -140257,8 +141189,18 @@ func (s *TelegramUnsubscribedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -140277,7 +141219,7 @@ func (s *TelegramUnsubscribedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -146630,12 +147572,23 @@ func (s *UpdateWebhookInput) encodeFields(e *jx.Encoder) {
 			s.Enabled.Encode(e)
 		}
 	}
+	{
+		if s.ExcludedAPITokenIds != nil {
+			e.FieldStart("excludedApiTokenIds")
+			e.ArrStart()
+			for _, elem := range s.ExcludedAPITokenIds {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
 }
 
-var jsonFieldsNameOfUpdateWebhookInput = [3]string{
+var jsonFieldsNameOfUpdateWebhookInput = [4]string{
 	0: "url",
 	1: "eventTypes",
 	2: "enabled",
+	3: "excludedApiTokenIds",
 }
 
 // Decode decodes UpdateWebhookInput from json.
@@ -146682,6 +147635,23 @@ func (s *UpdateWebhookInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"enabled\"")
+			}
+		case "excludedApiTokenIds":
+			if err := func() error {
+				s.ExcludedAPITokenIds = make([]EntityID, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem EntityID
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.ExcludedAPITokenIds = append(s.ExcludedAPITokenIds, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"excludedApiTokenIds\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -153028,6 +153998,117 @@ func (s *WebhookAutomationStep) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode implements json.Marshaler.
+func (s *WebhookChangeSource) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WebhookChangeSource) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		e.Str(s.Kind)
+	}
+	{
+		e.FieldStart("apiTokenId")
+		s.APITokenID.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfWebhookChangeSource = [2]string{
+	0: "kind",
+	1: "apiTokenId",
+}
+
+// Decode decodes WebhookChangeSource from json.
+func (s *WebhookChangeSource) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WebhookChangeSource to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Kind = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "apiTokenId":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.APITokenID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"apiTokenId\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WebhookChangeSource")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWebhookChangeSource) {
+					name = jsonFieldsNameOfWebhookChangeSource[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WebhookChangeSource) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WebhookChangeSource) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes WebhookDisabledReason as json.
 func (s WebhookDisabledReason) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -153104,6 +154185,8 @@ func (s *WebhookErrorKind) Decode(d *jx.Decoder) error {
 		*s = WebhookErrorKindProtocol
 	case WebhookErrorKindNetwork:
 		*s = WebhookErrorKindNetwork
+	case WebhookErrorKindExpired:
+		*s = WebhookErrorKindExpired
 	default:
 		*s = WebhookErrorKind(v)
 	}
@@ -153986,6 +155069,14 @@ func (s *WebhookResource) encodeFields(e *jx.Encoder) {
 		e.Bool(s.Enabled)
 	}
 	{
+		e.FieldStart("excludedApiTokenIds")
+		e.ArrStart()
+		for _, elem := range s.ExcludedAPITokenIds {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
 		e.FieldStart("apiVersion")
 		s.APIVersion.Encode(e)
 	}
@@ -154008,6 +155099,10 @@ func (s *WebhookResource) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		e.FieldStart("pausedUntil")
+		s.PausedUntil.Encode(e)
+	}
+	{
 		e.FieldStart("revision")
 		s.Revision.Encode(e)
 	}
@@ -154019,20 +155114,29 @@ func (s *WebhookResource) encodeFields(e *jx.Encoder) {
 		e.FieldStart("updatedAt")
 		s.UpdatedAt.Encode(e)
 	}
+	{
+		if s.WaitingDeliveries.Set {
+			e.FieldStart("waitingDeliveries")
+			s.WaitingDeliveries.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfWebhookResource = [11]string{
+var jsonFieldsNameOfWebhookResource = [14]string{
 	0:  "id",
 	1:  "url",
 	2:  "eventTypes",
 	3:  "enabled",
-	4:  "apiVersion",
-	5:  "disabledAt",
-	6:  "disabledReason",
-	7:  "failure",
-	8:  "revision",
-	9:  "createdAt",
-	10: "updatedAt",
+	4:  "excludedApiTokenIds",
+	5:  "apiVersion",
+	6:  "disabledAt",
+	7:  "disabledReason",
+	8:  "failure",
+	9:  "pausedUntil",
+	10: "revision",
+	11: "createdAt",
+	12: "updatedAt",
+	13: "waitingDeliveries",
 }
 
 // Decode decodes WebhookResource from json.
@@ -154096,8 +155200,26 @@ func (s *WebhookResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"enabled\"")
 			}
-		case "apiVersion":
+		case "excludedApiTokenIds":
 			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				s.ExcludedAPITokenIds = make([]EntityID, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem EntityID
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.ExcludedAPITokenIds = append(s.ExcludedAPITokenIds, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"excludedApiTokenIds\"")
+			}
+		case "apiVersion":
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.APIVersion.Decode(d); err != nil {
 					return err
@@ -154136,8 +155258,18 @@ func (s *WebhookResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"failure\"")
 			}
+		case "pausedUntil":
+			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				if err := s.PausedUntil.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"pausedUntil\"")
+			}
 		case "revision":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -154147,7 +155279,7 @@ func (s *WebhookResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -154157,7 +155289,7 @@ func (s *WebhookResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -154165,6 +155297,16 @@ func (s *WebhookResource) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"updatedAt\"")
+			}
+		case "waitingDeliveries":
+			if err := func() error {
+				s.WaitingDeliveries.Reset()
+				if err := s.WaitingDeliveries.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"waitingDeliveries\"")
 			}
 		default:
 			return d.Skip()
@@ -154176,8 +155318,8 @@ func (s *WebhookResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b00011111,
-		0b00000111,
+		0b00111111,
+		0b00011110,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -157488,19 +158630,24 @@ func (s *WhatsappConfirmedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfWhatsappConfirmedWebhookEvent = [7]string{
+var jsonFieldsNameOfWhatsappConfirmedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes WhatsappConfirmedWebhookEvent from json.
@@ -157574,8 +158721,18 @@ func (s *WhatsappConfirmedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -157594,7 +158751,7 @@ func (s *WhatsappConfirmedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -157712,19 +158869,24 @@ func (s *WhatsappEngagementTrackingDeniedWebhookEvent) encodeFields(e *jx.Encode
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfWhatsappEngagementTrackingDeniedWebhookEvent = [7]string{
+var jsonFieldsNameOfWhatsappEngagementTrackingDeniedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes WhatsappEngagementTrackingDeniedWebhookEvent from json.
@@ -157798,8 +158960,18 @@ func (s *WhatsappEngagementTrackingDeniedWebhookEvent) Decode(d *jx.Decoder) err
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -157818,7 +158990,7 @@ func (s *WhatsappEngagementTrackingDeniedWebhookEvent) Decode(d *jx.Decoder) err
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -157936,19 +159108,24 @@ func (s *WhatsappEngagementTrackingGrantedWebhookEvent) encodeFields(e *jx.Encod
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfWhatsappEngagementTrackingGrantedWebhookEvent = [7]string{
+var jsonFieldsNameOfWhatsappEngagementTrackingGrantedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes WhatsappEngagementTrackingGrantedWebhookEvent from json.
@@ -158022,8 +159199,18 @@ func (s *WhatsappEngagementTrackingGrantedWebhookEvent) Decode(d *jx.Decoder) er
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -158042,7 +159229,7 @@ func (s *WhatsappEngagementTrackingGrantedWebhookEvent) Decode(d *jx.Decoder) er
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -158316,19 +159503,24 @@ func (s *WhatsappNumberChangedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfWhatsappNumberChangedWebhookEvent = [7]string{
+var jsonFieldsNameOfWhatsappNumberChangedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes WhatsappNumberChangedWebhookEvent from json.
@@ -158402,8 +159594,18 @@ func (s *WhatsappNumberChangedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -158422,7 +159624,7 @@ func (s *WhatsappNumberChangedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -158815,19 +160017,24 @@ func (s *WhatsappReadWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfWhatsappReadWebhookEvent = [7]string{
+var jsonFieldsNameOfWhatsappReadWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes WhatsappReadWebhookEvent from json.
@@ -158901,8 +160108,18 @@ func (s *WhatsappReadWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -158921,7 +160138,7 @@ func (s *WhatsappReadWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -159197,19 +160414,24 @@ func (s *WhatsappReceivedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfWhatsappReceivedWebhookEvent = [7]string{
+var jsonFieldsNameOfWhatsappReceivedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes WhatsappReceivedWebhookEvent from json.
@@ -159283,8 +160505,18 @@ func (s *WhatsappReceivedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -159303,7 +160535,7 @@ func (s *WhatsappReceivedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -159579,19 +160811,24 @@ func (s *WhatsappResubscribedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfWhatsappResubscribedWebhookEvent = [7]string{
+var jsonFieldsNameOfWhatsappResubscribedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes WhatsappResubscribedWebhookEvent from json.
@@ -159665,8 +160902,18 @@ func (s *WhatsappResubscribedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -159685,7 +160932,7 @@ func (s *WhatsappResubscribedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -159989,19 +161236,24 @@ func (s *WhatsappUnsubscribedWebhookEvent) encodeFields(e *jx.Encoder) {
 		s.ContactID.Encode(e)
 	}
 	{
+		e.FieldStart("changeSource")
+		s.ChangeSource.Encode(e)
+	}
+	{
 		e.FieldStart("data")
 		s.Data.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfWhatsappUnsubscribedWebhookEvent = [7]string{
+var jsonFieldsNameOfWhatsappUnsubscribedWebhookEvent = [8]string{
 	0: "id",
 	1: "type",
 	2: "occurredAt",
 	3: "workspaceId",
 	4: "subject",
 	5: "contactId",
-	6: "data",
+	6: "changeSource",
+	7: "data",
 }
 
 // Decode decodes WhatsappUnsubscribedWebhookEvent from json.
@@ -160075,8 +161327,18 @@ func (s *WhatsappUnsubscribedWebhookEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "data":
+		case "changeSource":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ChangeSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"changeSource\"")
+			}
+		case "data":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Data.Decode(d); err != nil {
 					return err
@@ -160095,7 +161357,7 @@ func (s *WhatsappUnsubscribedWebhookEvent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

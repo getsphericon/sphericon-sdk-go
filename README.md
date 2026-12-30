@@ -3,7 +3,7 @@
 A Go client of Sphericon's external API (`/api`), generated from its OpenAPI document with ogen in
 client-only mode.
 
-Generated from Sphericon v0.29.1.
+Generated from Sphericon v0.30.0.
 
 ## Install
 

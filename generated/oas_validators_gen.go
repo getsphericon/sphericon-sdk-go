@@ -2029,6 +2029,8 @@ func (s AttentionKind) Validate() error {
 		return nil
 	case "webhookDisabled":
 		return nil
+	case "webhookDeliveriesLate":
+		return nil
 	case "sendingDomainNotBulkReady":
 		return nil
 	case "integrationNoInboundAdapter":
@@ -2252,6 +2254,17 @@ func (s *AttentionOpenedWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -2343,6 +2356,17 @@ func (s *AttentionResolvedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -3407,6 +3431,17 @@ func (s *AuditEntryWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -3724,6 +3759,17 @@ func (s *AutomationCompletedWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -3991,6 +4037,17 @@ func (s *AutomationEnrolledWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -4450,6 +4507,17 @@ func (s *AutomationExitedWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -4518,6 +4586,17 @@ func (s *AutomationFailedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -4665,6 +4744,17 @@ func (s *AutomationGoalReachedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -10368,6 +10458,31 @@ func (s *BusinessOperation) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		var failures []validate.FieldError
+		for i, elem := range s.LeftOut {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "leftOut",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -10383,6 +10498,31 @@ func (s BusinessOperationKind) Validate() error {
 	case "order":
 		return nil
 	case "other":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s BusinessOperationLeftOut) Validate() error {
+	switch s {
+	case "phone":
+		return nil
+	case "firstName":
+		return nil
+	case "lastName":
+		return nil
+	case "timeZone":
+		return nil
+	case "country":
+		return nil
+	case "locale":
+		return nil
+	case "birthday":
+		return nil
+	case "city":
+		return nil
+	case "avatar":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -12426,6 +12566,17 @@ func (s *ConnectionResource) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.Status.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "status",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Revision.Validate(); err != nil {
 			return err
 		}
@@ -12685,6 +12836,27 @@ func (s ConnectionStandingWarning) Validate() error {
 	case "providerProbation":
 		return nil
 	case "providerSandbox":
+		return nil
+	case "providerSilent":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s ConnectionStatus) Validate() error {
+	switch s {
+	case "paused":
+		return nil
+	case "settings_unusable":
+		return nil
+	case "provider_stopped":
+		return nil
+	case "provider_refused":
+		return nil
+	case "needs_attention":
+		return nil
+	case "working":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -13572,6 +13744,17 @@ func (s *ContactConsentSupersededWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -13697,6 +13880,17 @@ func (s *ContactCreatedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -13909,6 +14103,17 @@ func (s *ContactErasedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -14803,6 +15008,17 @@ func (s *ContactFieldChangedWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -14902,6 +15118,17 @@ func (s *ContactOptOutsCarriedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -15364,6 +15591,17 @@ func (s *ContactTaggedWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -15432,6 +15670,17 @@ func (s *ContactUntaggedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -17734,6 +17983,31 @@ func (s *CreateWebhookInput) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		var failures []validate.FieldError
+		for i, elem := range s.ExcludedAPITokenIds {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "excludedApiTokenIds",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -18935,6 +19209,17 @@ func (s *CustomerWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -20164,6 +20449,17 @@ func (s *EmailBouncedWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -20707,6 +21003,17 @@ func (s *EmailComplainedWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -20820,6 +21127,17 @@ func (s *EmailConfirmedWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -20888,6 +21206,17 @@ func (s *EmailDelayedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -21102,6 +21431,17 @@ func (s *EmailDroppedWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -21174,6 +21514,17 @@ func (s *EmailEngagementTrackingDeniedWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -21242,6 +21593,17 @@ func (s *EmailEngagementTrackingGrantedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -21456,6 +21818,17 @@ func (s *EmailOpenedWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -21605,6 +21978,17 @@ func (s *EmailResubscribedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -22073,6 +22457,17 @@ func (s *EmailUnsubscribedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -29297,6 +29692,17 @@ func (s *MessageClickedWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -29365,6 +29771,17 @@ func (s *MessageDeliveredWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -29651,6 +30068,17 @@ func (s *MessageFailedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -30263,6 +30691,17 @@ func (s *MessageSentWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -30331,6 +30770,17 @@ func (s *MessageSkippedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -30624,6 +31074,17 @@ func (s *MessageUnconfirmedWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -30692,6 +31153,17 @@ func (s *MessageUndeliveredWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -31455,6 +31927,17 @@ func (s *OnsiteFormClickedWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -31523,6 +32006,17 @@ func (s *OnsiteFormClosedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -31599,6 +32093,17 @@ func (s *OnsiteFormShownWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -31667,6 +32172,17 @@ func (s *OnsiteFormSubmittedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -39106,6 +39622,17 @@ func (s *SMSConfirmedWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -39178,6 +39705,17 @@ func (s *SMSEngagementTrackingDeniedWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -39246,6 +39784,17 @@ func (s *SMSEngagementTrackingGrantedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -39352,6 +39901,17 @@ func (s *SMSReceivedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -39594,6 +40154,17 @@ func (s *SMSUnsubscribedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -43918,6 +44489,17 @@ func (s *SuppressionAddedWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -44001,6 +44583,17 @@ func (s *SuppressionLiftedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -45243,6 +45836,17 @@ func (s *TelegramBoundWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -45781,6 +46385,17 @@ func (s *TelegramEngagementTrackingDeniedWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -45849,6 +46464,17 @@ func (s *TelegramEngagementTrackingGrantedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -45955,6 +46581,17 @@ func (s *TelegramReceivedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -46133,6 +46770,17 @@ func (s *TelegramResubscribedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -46455,6 +47103,17 @@ func (s *TelegramUnboundWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -46622,6 +47281,17 @@ func (s *TelegramUnsubscribedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -49701,6 +50371,31 @@ func (s *UpdateWebhookInput) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		var failures []validate.FieldError
+		for i, elem := range s.ExcludedAPITokenIds {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "excludedApiTokenIds",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -52028,6 +52723,36 @@ func (s *WebhookAttemptResourceHeaders) Validate() error {
 	return nil
 }
 
+func (s *WebhookChangeSource) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.APITokenID.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "apiTokenId",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s WebhookDisabledReason) Validate() error {
 	switch s {
 	case "owner":
@@ -52060,6 +52785,8 @@ func (s WebhookErrorKind) Validate() error {
 	case "protocol":
 		return nil
 	case "network":
+		return nil
+	case "expired":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -52359,6 +53086,34 @@ func (s *WebhookResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "eventTypes",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.ExcludedAPITokenIds == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.ExcludedAPITokenIds {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "excludedApiTokenIds",
 			Error: err,
 		})
 	}
@@ -53723,6 +54478,17 @@ func (s *WhatsappConfirmedWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -53795,6 +54561,17 @@ func (s *WhatsappEngagementTrackingDeniedWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -53863,6 +54640,17 @@ func (s *WhatsappEngagementTrackingGrantedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -53958,6 +54746,17 @@ func (s *WhatsappNumberChangedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -54176,6 +54975,17 @@ func (s *WhatsappReadWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -54282,6 +55092,17 @@ func (s *WhatsappReceivedWebhookEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Data.Validate(); err != nil {
 			return err
 		}
@@ -54373,6 +55194,17 @@ func (s *WhatsappResubscribedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}
@@ -54526,6 +55358,17 @@ func (s *WhatsappUnsubscribedWebhookEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contactId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ChangeSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "changeSource",
 			Error: err,
 		})
 	}

@@ -615,10 +615,14 @@ type EventsListParams struct {
 	AutomationID OptEntityID `json:",omitempty,omitzero"`
 	// True lists the opens and clicks made by software too; the default leaves them out.
 	IncludeMachine OptBool `json:",omitempty,omitzero"`
-	// Only the Events recorded at or after this time (`createdAt`, not when they happened).
-	CreatedAfter OptTimestamp `json:",omitempty,omitzero"`
-	// Only the Events recorded strictly before this time (`createdAt`, not when they happened).
-	CreatedBefore OptTimestamp `json:",omitempty,omitzero"`
+	// Only the Events that happened at or after this time (`occurredAt`, not when they were recorded): an
+	// Event loaded as history is found at the time it happened. To follow new Events, use Webhook
+	// endpoints rather than this filter; history is not delivered to them.
+	OccurredAfter OptTimestamp `json:",omitempty,omitzero"`
+	// Only the Events that happened strictly before this time (`occurredAt`, not when they were recorded):
+	// an Event loaded as history is found at the time it happened. To follow new Events, use Webhook
+	// endpoints rather than this filter; history is not delivered to them.
+	OccurredBefore OptTimestamp `json:",omitempty,omitzero"`
 }
 
 // FiringPreviewsCreateParams is parameters of FiringPreviews_create operation.

@@ -3877,6 +3877,7 @@ const (
 	AttentionKindEnrollmentsFailed                   AttentionKind = "enrollmentsFailed"
 	AttentionKindBroadcastFailed                     AttentionKind = "broadcastFailed"
 	AttentionKindWebhookDisabled                     AttentionKind = "webhookDisabled"
+	AttentionKindWebhookDeliveriesLate               AttentionKind = "webhookDeliveriesLate"
 	AttentionKindSendingDomainNotBulkReady           AttentionKind = "sendingDomainNotBulkReady"
 	AttentionKindIntegrationNoInboundAdapter         AttentionKind = "integrationNoInboundAdapter"
 	AttentionKindIntegrationSilentIngestHook         AttentionKind = "integrationSilentIngestHook"
@@ -3913,6 +3914,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindEnrollmentsFailed,
 		AttentionKindBroadcastFailed,
 		AttentionKindWebhookDisabled,
+		AttentionKindWebhookDeliveriesLate,
 		AttentionKindSendingDomainNotBulkReady,
 		AttentionKindIntegrationNoInboundAdapter,
 		AttentionKindIntegrationSilentIngestHook,
@@ -3970,6 +3972,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindBroadcastFailed:
 		return []byte(s), nil
 	case AttentionKindWebhookDisabled:
+		return []byte(s), nil
+	case AttentionKindWebhookDeliveriesLate:
 		return []byte(s), nil
 	case AttentionKindSendingDomainNotBulkReady:
 		return []byte(s), nil
@@ -4061,6 +4065,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindWebhookDisabled:
 		*s = AttentionKindWebhookDisabled
+		return nil
+	case AttentionKindWebhookDeliveriesLate:
+		*s = AttentionKindWebhookDeliveriesLate
 		return nil
 	case AttentionKindSendingDomainNotBulkReady:
 		*s = AttentionKindSendingDomainNotBulkReady
@@ -4445,6 +4452,8 @@ type AttentionOpenedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data AttentionWebhookData `json:"data"`
 }
@@ -4477,6 +4486,11 @@ func (s *AttentionOpenedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *AttentionOpenedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *AttentionOpenedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -4512,6 +4526,11 @@ func (s *AttentionOpenedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *AttentionOpenedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *AttentionOpenedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -4614,6 +4633,8 @@ type AttentionResolvedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data AttentionWebhookData `json:"data"`
 }
@@ -4646,6 +4667,11 @@ func (s *AttentionResolvedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *AttentionResolvedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *AttentionResolvedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -4681,6 +4707,11 @@ func (s *AttentionResolvedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *AttentionResolvedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *AttentionResolvedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -7134,6 +7165,8 @@ type AuditEntryWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data AuditEntryWebhookData `json:"data"`
 }
@@ -7166,6 +7199,11 @@ func (s *AuditEntryWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *AuditEntryWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *AuditEntryWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -7201,6 +7239,11 @@ func (s *AuditEntryWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *AuditEntryWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *AuditEntryWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -7758,6 +7801,8 @@ type AutomationCompletedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data EnrollmentCompletedWebhookData `json:"data"`
 }
@@ -7790,6 +7835,11 @@ func (s *AutomationCompletedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *AutomationCompletedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *AutomationCompletedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -7825,6 +7875,11 @@ func (s *AutomationCompletedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *AutomationCompletedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *AutomationCompletedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -8311,6 +8366,8 @@ type AutomationEnrolledWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data EnrollmentWebhookData `json:"data"`
 }
@@ -8343,6 +8400,11 @@ func (s *AutomationEnrolledWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *AutomationEnrolledWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *AutomationEnrolledWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -8378,6 +8440,11 @@ func (s *AutomationEnrolledWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *AutomationEnrolledWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *AutomationEnrolledWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -9151,6 +9218,8 @@ type AutomationExitedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data EnrollmentExitWebhookData `json:"data"`
 }
@@ -9183,6 +9252,11 @@ func (s *AutomationExitedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *AutomationExitedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *AutomationExitedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -9218,6 +9292,11 @@ func (s *AutomationExitedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *AutomationExitedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *AutomationExitedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -9279,6 +9358,8 @@ type AutomationFailedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data EnrollmentFailedWebhookData `json:"data"`
 }
@@ -9311,6 +9392,11 @@ func (s *AutomationFailedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *AutomationFailedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *AutomationFailedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -9346,6 +9432,11 @@ func (s *AutomationFailedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *AutomationFailedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *AutomationFailedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -9674,6 +9765,8 @@ type AutomationGoalReachedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data EnrollmentGoalWebhookData `json:"data"`
 }
@@ -9706,6 +9799,11 @@ func (s *AutomationGoalReachedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *AutomationGoalReachedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *AutomationGoalReachedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -9741,6 +9839,11 @@ func (s *AutomationGoalReachedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *AutomationGoalReachedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *AutomationGoalReachedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -20464,6 +20567,9 @@ type BusinessOperation struct {
 	Reason OptString `json:"reason"`
 	// When the current object properties were read. Absent for stored occurrence facts.
 	PropertiesAsOf OptTimestamp `json:"propertiesAsOf"`
+	// The names of what the claim of a person left out, never their values; only an accepted operation
+	// that left something out has them.
+	LeftOut []BusinessOperationLeftOut `json:"leftOut"`
 }
 
 // GetKind returns the value of Kind.
@@ -20486,6 +20592,11 @@ func (s *BusinessOperation) GetPropertiesAsOf() OptTimestamp {
 	return s.PropertiesAsOf
 }
 
+// GetLeftOut returns the value of LeftOut.
+func (s *BusinessOperation) GetLeftOut() []BusinessOperationLeftOut {
+	return s.LeftOut
+}
+
 // SetKind sets the value of Kind.
 func (s *BusinessOperation) SetKind(val BusinessOperationKind) {
 	s.Kind = val
@@ -20504,6 +20615,11 @@ func (s *BusinessOperation) SetReason(val OptString) {
 // SetPropertiesAsOf sets the value of PropertiesAsOf.
 func (s *BusinessOperation) SetPropertiesAsOf(val OptTimestamp) {
 	s.PropertiesAsOf = val
+}
+
+// SetLeftOut sets the value of LeftOut.
+func (s *BusinessOperation) SetLeftOut(val []BusinessOperationLeftOut) {
+	s.LeftOut = val
 }
 
 // Ref: #/components/schemas/BusinessOperationKind
@@ -20556,6 +20672,99 @@ func (s *BusinessOperationKind) UnmarshalText(data []byte) error {
 		return nil
 	case BusinessOperationKindOther:
 		*s = BusinessOperationKindOther
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What the claim of a person was written without: a core attribute whose trait was no valid value of
+// it, or a phone that cannot be read.
+// Ref: #/components/schemas/BusinessOperationLeftOut
+type BusinessOperationLeftOut string
+
+const (
+	BusinessOperationLeftOutPhone     BusinessOperationLeftOut = "phone"
+	BusinessOperationLeftOutFirstName BusinessOperationLeftOut = "firstName"
+	BusinessOperationLeftOutLastName  BusinessOperationLeftOut = "lastName"
+	BusinessOperationLeftOutTimeZone  BusinessOperationLeftOut = "timeZone"
+	BusinessOperationLeftOutCountry   BusinessOperationLeftOut = "country"
+	BusinessOperationLeftOutLocale    BusinessOperationLeftOut = "locale"
+	BusinessOperationLeftOutBirthday  BusinessOperationLeftOut = "birthday"
+	BusinessOperationLeftOutCity      BusinessOperationLeftOut = "city"
+	BusinessOperationLeftOutAvatar    BusinessOperationLeftOut = "avatar"
+)
+
+// AllValues returns all BusinessOperationLeftOut values.
+func (BusinessOperationLeftOut) AllValues() []BusinessOperationLeftOut {
+	return []BusinessOperationLeftOut{
+		BusinessOperationLeftOutPhone,
+		BusinessOperationLeftOutFirstName,
+		BusinessOperationLeftOutLastName,
+		BusinessOperationLeftOutTimeZone,
+		BusinessOperationLeftOutCountry,
+		BusinessOperationLeftOutLocale,
+		BusinessOperationLeftOutBirthday,
+		BusinessOperationLeftOutCity,
+		BusinessOperationLeftOutAvatar,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s BusinessOperationLeftOut) MarshalText() ([]byte, error) {
+	switch s {
+	case BusinessOperationLeftOutPhone:
+		return []byte(s), nil
+	case BusinessOperationLeftOutFirstName:
+		return []byte(s), nil
+	case BusinessOperationLeftOutLastName:
+		return []byte(s), nil
+	case BusinessOperationLeftOutTimeZone:
+		return []byte(s), nil
+	case BusinessOperationLeftOutCountry:
+		return []byte(s), nil
+	case BusinessOperationLeftOutLocale:
+		return []byte(s), nil
+	case BusinessOperationLeftOutBirthday:
+		return []byte(s), nil
+	case BusinessOperationLeftOutCity:
+		return []byte(s), nil
+	case BusinessOperationLeftOutAvatar:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *BusinessOperationLeftOut) UnmarshalText(data []byte) error {
+	switch BusinessOperationLeftOut(data) {
+	case BusinessOperationLeftOutPhone:
+		*s = BusinessOperationLeftOutPhone
+		return nil
+	case BusinessOperationLeftOutFirstName:
+		*s = BusinessOperationLeftOutFirstName
+		return nil
+	case BusinessOperationLeftOutLastName:
+		*s = BusinessOperationLeftOutLastName
+		return nil
+	case BusinessOperationLeftOutTimeZone:
+		*s = BusinessOperationLeftOutTimeZone
+		return nil
+	case BusinessOperationLeftOutCountry:
+		*s = BusinessOperationLeftOutCountry
+		return nil
+	case BusinessOperationLeftOutLocale:
+		*s = BusinessOperationLeftOutLocale
+		return nil
+	case BusinessOperationLeftOutBirthday:
+		*s = BusinessOperationLeftOutBirthday
+		return nil
+	case BusinessOperationLeftOutCity:
+		*s = BusinessOperationLeftOutCity
+		return nil
+	case BusinessOperationLeftOutAvatar:
+		*s = BusinessOperationLeftOutAvatar
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -23093,6 +23302,9 @@ type ConnectionDependencies struct {
 	Senders []ConnectionSender `json:"senders"`
 	// Topic subscriptions must be released before the Connection can be removed.
 	TopicSubscriptions bool `json:"topicSubscriptions"`
+	// An Ad audience uses the Connection: it must be turned off or left before the Connection can be
+	// removed.
+	AdAudiences bool `json:"adAudiences"`
 }
 
 // GetSenders returns the value of Senders.
@@ -23105,6 +23317,11 @@ func (s *ConnectionDependencies) GetTopicSubscriptions() bool {
 	return s.TopicSubscriptions
 }
 
+// GetAdAudiences returns the value of AdAudiences.
+func (s *ConnectionDependencies) GetAdAudiences() bool {
+	return s.AdAudiences
+}
+
 // SetSenders sets the value of Senders.
 func (s *ConnectionDependencies) SetSenders(val []ConnectionSender) {
 	s.Senders = val
@@ -23113,6 +23330,11 @@ func (s *ConnectionDependencies) SetSenders(val []ConnectionSender) {
 // SetTopicSubscriptions sets the value of TopicSubscriptions.
 func (s *ConnectionDependencies) SetTopicSubscriptions(val bool) {
 	s.TopicSubscriptions = val
+}
+
+// SetAdAudiences sets the value of AdAudiences.
+func (s *ConnectionDependencies) SetAdAudiences(val bool) {
+	s.AdAudiences = val
 }
 
 // ConnectionDependenciesHeaders wraps ConnectionDependencies with response headers.
@@ -23612,10 +23834,9 @@ type ConnectionResource struct {
 	// What the provider says about this Connection's account (ADR 0327): read once for every Integration
 	// through it, never per Integration.
 	Standing ConnectionStanding `json:"standing"`
-	// Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its
-	// Integrations, or its provider has put it on probation or in its sandbox. What one Integration
-	// through it needs is not counted, nor is a quota that could not be read.
-	NeedsAttention bool `json:"needsAttention"`
+	// The one status of the Connection (ADR 0327): the first of its values that holds, in their order.
+	// `standing` says why the account is held or warned.
+	Status ConnectionStatus `json:"status"`
 	// The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an
 	// update names it in `If-Match`. What the provider says of the account does not move it, nor does a
 	// token refresh or a store synchronization.
@@ -23687,9 +23908,9 @@ func (s *ConnectionResource) GetStanding() ConnectionStanding {
 	return s.Standing
 }
 
-// GetNeedsAttention returns the value of NeedsAttention.
-func (s *ConnectionResource) GetNeedsAttention() bool {
-	return s.NeedsAttention
+// GetStatus returns the value of Status.
+func (s *ConnectionResource) GetStatus() ConnectionStatus {
+	return s.Status
 }
 
 // GetRevision returns the value of Revision.
@@ -23762,9 +23983,9 @@ func (s *ConnectionResource) SetStanding(val ConnectionStanding) {
 	s.Standing = val
 }
 
-// SetNeedsAttention sets the value of NeedsAttention.
-func (s *ConnectionResource) SetNeedsAttention(val bool) {
-	s.NeedsAttention = val
+// SetStatus sets the value of Status.
+func (s *ConnectionResource) SetStatus(val ConnectionStatus) {
+	s.Status = val
 }
 
 // SetRevision sets the value of Revision.
@@ -24188,6 +24409,7 @@ const (
 	ConnectionStandingWarningProviderStopped          ConnectionStandingWarning = "providerStopped"
 	ConnectionStandingWarningProviderProbation        ConnectionStandingWarning = "providerProbation"
 	ConnectionStandingWarningProviderSandbox          ConnectionStandingWarning = "providerSandbox"
+	ConnectionStandingWarningProviderSilent           ConnectionStandingWarning = "providerSilent"
 )
 
 // AllValues returns all ConnectionStandingWarning values.
@@ -24197,6 +24419,7 @@ func (ConnectionStandingWarning) AllValues() []ConnectionStandingWarning {
 		ConnectionStandingWarningProviderStopped,
 		ConnectionStandingWarningProviderProbation,
 		ConnectionStandingWarningProviderSandbox,
+		ConnectionStandingWarningProviderSilent,
 	}
 }
 
@@ -24210,6 +24433,8 @@ func (s ConnectionStandingWarning) MarshalText() ([]byte, error) {
 	case ConnectionStandingWarningProviderProbation:
 		return []byte(s), nil
 	case ConnectionStandingWarningProviderSandbox:
+		return []byte(s), nil
+	case ConnectionStandingWarningProviderSilent:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -24230,6 +24455,80 @@ func (s *ConnectionStandingWarning) UnmarshalText(data []byte) error {
 		return nil
 	case ConnectionStandingWarningProviderSandbox:
 		*s = ConnectionStandingWarningProviderSandbox
+		return nil
+	case ConnectionStandingWarningProviderSilent:
+		*s = ConnectionStandingWarningProviderSilent
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The one status of a Connection, in the order it is decided: the first that holds (ADR 0327).
+// Ref: #/components/schemas/ConnectionStatus
+type ConnectionStatus string
+
+const (
+	ConnectionStatusPaused           ConnectionStatus = "paused"
+	ConnectionStatusSettingsUnusable ConnectionStatus = "settings_unusable"
+	ConnectionStatusProviderStopped  ConnectionStatus = "provider_stopped"
+	ConnectionStatusProviderRefused  ConnectionStatus = "provider_refused"
+	ConnectionStatusNeedsAttention   ConnectionStatus = "needs_attention"
+	ConnectionStatusWorking          ConnectionStatus = "working"
+)
+
+// AllValues returns all ConnectionStatus values.
+func (ConnectionStatus) AllValues() []ConnectionStatus {
+	return []ConnectionStatus{
+		ConnectionStatusPaused,
+		ConnectionStatusSettingsUnusable,
+		ConnectionStatusProviderStopped,
+		ConnectionStatusProviderRefused,
+		ConnectionStatusNeedsAttention,
+		ConnectionStatusWorking,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ConnectionStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case ConnectionStatusPaused:
+		return []byte(s), nil
+	case ConnectionStatusSettingsUnusable:
+		return []byte(s), nil
+	case ConnectionStatusProviderStopped:
+		return []byte(s), nil
+	case ConnectionStatusProviderRefused:
+		return []byte(s), nil
+	case ConnectionStatusNeedsAttention:
+		return []byte(s), nil
+	case ConnectionStatusWorking:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ConnectionStatus) UnmarshalText(data []byte) error {
+	switch ConnectionStatus(data) {
+	case ConnectionStatusPaused:
+		*s = ConnectionStatusPaused
+		return nil
+	case ConnectionStatusSettingsUnusable:
+		*s = ConnectionStatusSettingsUnusable
+		return nil
+	case ConnectionStatusProviderStopped:
+		*s = ConnectionStatusProviderStopped
+		return nil
+	case ConnectionStatusProviderRefused:
+		*s = ConnectionStatusProviderRefused
+		return nil
+	case ConnectionStatusNeedsAttention:
+		*s = ConnectionStatusNeedsAttention
+		return nil
+	case ConnectionStatusWorking:
+		*s = ConnectionStatusWorking
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -25565,6 +25864,8 @@ type ContactConsentSupersededWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data ConsentSupersededWebhookData `json:"data"`
 }
@@ -25597,6 +25898,11 @@ func (s *ContactConsentSupersededWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *ContactConsentSupersededWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *ContactConsentSupersededWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -25632,6 +25938,11 @@ func (s *ContactConsentSupersededWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *ContactConsentSupersededWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *ContactConsentSupersededWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -25817,6 +26128,8 @@ type ContactCreatedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data ContactCreatedWebhookData `json:"data"`
 }
@@ -25849,6 +26162,11 @@ func (s *ContactCreatedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *ContactCreatedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *ContactCreatedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -25884,6 +26202,11 @@ func (s *ContactCreatedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *ContactCreatedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *ContactCreatedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -26087,6 +26410,8 @@ type ContactErasedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data ContactErasedWebhookData `json:"data"`
 }
@@ -26119,6 +26444,11 @@ func (s *ContactErasedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *ContactErasedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *ContactErasedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -26154,6 +26484,11 @@ func (s *ContactErasedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *ContactErasedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *ContactErasedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -27947,6 +28282,8 @@ type ContactFieldChangedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data ContactFieldChangedWebhookData `json:"data"`
 }
@@ -27979,6 +28316,11 @@ func (s *ContactFieldChangedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *ContactFieldChangedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *ContactFieldChangedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -28014,6 +28356,11 @@ func (s *ContactFieldChangedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *ContactFieldChangedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *ContactFieldChangedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -28119,6 +28466,8 @@ type ContactOptOutsCarriedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data OptOutsCarriedWebhookData `json:"data"`
 }
@@ -28151,6 +28500,11 @@ func (s *ContactOptOutsCarriedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *ContactOptOutsCarriedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *ContactOptOutsCarriedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -28186,6 +28540,11 @@ func (s *ContactOptOutsCarriedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *ContactOptOutsCarriedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *ContactOptOutsCarriedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -28773,6 +29132,8 @@ type ContactTaggedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data ContactTagWebhookData `json:"data"`
 }
@@ -28805,6 +29166,11 @@ func (s *ContactTaggedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *ContactTaggedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *ContactTaggedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -28840,6 +29206,11 @@ func (s *ContactTaggedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *ContactTaggedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *ContactTaggedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -28901,6 +29272,8 @@ type ContactUntaggedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data ContactTagWebhookData `json:"data"`
 }
@@ -28933,6 +29306,11 @@ func (s *ContactUntaggedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *ContactUntaggedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *ContactUntaggedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -28968,6 +29346,11 @@ func (s *ContactUntaggedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *ContactUntaggedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *ContactUntaggedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -31313,6 +31696,13 @@ type CreateWebhookInput struct {
 	EventTypes []WebhookEventSelectionInput `json:"eventTypes"`
 	// Whether the endpoint receives deliveries (default true).
 	Enabled OptBool `json:"enabled"`
+	// The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them
+	// publishes is not sent here, whatever the Event selections. What the app does later in answer, such
+	// as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What
+	// the change does at once is part of it: an Enrollment that an opt-out ends is not sent. Empty by
+	// default, which leaves nothing out. Each is an API token of this Workspace that is not revoked: not a
+	// Personal token, an Agent connection or an Organization token.
+	ExcludedAPITokenIds []EntityID `json:"excludedApiTokenIds"`
 }
 
 // GetURL returns the value of URL.
@@ -31330,6 +31720,11 @@ func (s *CreateWebhookInput) GetEnabled() OptBool {
 	return s.Enabled
 }
 
+// GetExcludedAPITokenIds returns the value of ExcludedAPITokenIds.
+func (s *CreateWebhookInput) GetExcludedAPITokenIds() []EntityID {
+	return s.ExcludedAPITokenIds
+}
+
 // SetURL sets the value of URL.
 func (s *CreateWebhookInput) SetURL(val string) {
 	s.URL = val
@@ -31343,6 +31738,11 @@ func (s *CreateWebhookInput) SetEventTypes(val []WebhookEventSelectionInput) {
 // SetEnabled sets the value of Enabled.
 func (s *CreateWebhookInput) SetEnabled(val OptBool) {
 	s.Enabled = val
+}
+
+// SetExcludedAPITokenIds sets the value of ExcludedAPITokenIds.
+func (s *CreateWebhookInput) SetExcludedAPITokenIds(val []EntityID) {
+	s.ExcludedAPITokenIds = val
 }
 
 // Request body for creating a WhatsApp broadcast: an omitted field takes its default. A Workspace with
@@ -33248,6 +33648,8 @@ type CustomerWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data CustomerEventWebhookData `json:"data"`
 }
@@ -33280,6 +33682,11 @@ func (s *CustomerWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *CustomerWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *CustomerWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -33315,6 +33722,11 @@ func (s *CustomerWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *CustomerWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *CustomerWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -34987,6 +35399,8 @@ type EmailBouncedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data EmailDeliveryWebhookData `json:"data"`
 }
@@ -35019,6 +35433,11 @@ func (s *EmailBouncedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *EmailBouncedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *EmailBouncedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -35054,6 +35473,11 @@ func (s *EmailBouncedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *EmailBouncedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *EmailBouncedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -35850,6 +36274,8 @@ type EmailComplainedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data EmailDeliveryWebhookData `json:"data"`
 }
@@ -35882,6 +36308,11 @@ func (s *EmailComplainedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *EmailComplainedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *EmailComplainedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -35917,6 +36348,11 @@ func (s *EmailComplainedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *EmailComplainedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *EmailComplainedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -36065,6 +36501,8 @@ type EmailConfirmedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data EmailConfirmedWebhookData `json:"data"`
 }
@@ -36097,6 +36535,11 @@ func (s *EmailConfirmedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *EmailConfirmedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *EmailConfirmedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -36132,6 +36575,11 @@ func (s *EmailConfirmedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *EmailConfirmedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *EmailConfirmedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -36193,6 +36641,8 @@ type EmailDelayedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data EmailDeliveryWebhookData `json:"data"`
 }
@@ -36225,6 +36675,11 @@ func (s *EmailDelayedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *EmailDelayedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *EmailDelayedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -36260,6 +36715,11 @@ func (s *EmailDelayedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *EmailDelayedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *EmailDelayedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -36506,6 +36966,8 @@ type EmailDroppedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data EmailDeliveryWebhookData `json:"data"`
 }
@@ -36538,6 +37000,11 @@ func (s *EmailDroppedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *EmailDroppedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *EmailDroppedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -36573,6 +37040,11 @@ func (s *EmailDroppedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *EmailDroppedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *EmailDroppedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -36634,6 +37106,8 @@ type EmailEngagementTrackingDeniedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data EngagementTrackingWebhookData `json:"data"`
 }
@@ -36666,6 +37140,11 @@ func (s *EmailEngagementTrackingDeniedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *EmailEngagementTrackingDeniedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *EmailEngagementTrackingDeniedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -36701,6 +37180,11 @@ func (s *EmailEngagementTrackingDeniedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *EmailEngagementTrackingDeniedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *EmailEngagementTrackingDeniedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -36762,6 +37246,8 @@ type EmailEngagementTrackingGrantedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data EngagementTrackingWebhookData `json:"data"`
 }
@@ -36794,6 +37280,11 @@ func (s *EmailEngagementTrackingGrantedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *EmailEngagementTrackingGrantedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *EmailEngagementTrackingGrantedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -36829,6 +37320,11 @@ func (s *EmailEngagementTrackingGrantedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *EmailEngagementTrackingGrantedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *EmailEngagementTrackingGrantedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -37074,6 +37570,8 @@ type EmailOpenedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data EmailEngagementWebhookData `json:"data"`
 }
@@ -37106,6 +37604,11 @@ func (s *EmailOpenedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *EmailOpenedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *EmailOpenedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -37141,6 +37644,11 @@ func (s *EmailOpenedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *EmailOpenedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *EmailOpenedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -37289,6 +37797,8 @@ type EmailResubscribedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data EmailResubscribedWebhookData `json:"data"`
 }
@@ -37321,6 +37831,11 @@ func (s *EmailResubscribedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *EmailResubscribedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *EmailResubscribedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -37356,6 +37871,11 @@ func (s *EmailResubscribedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *EmailResubscribedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *EmailResubscribedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -37997,6 +38517,8 @@ type EmailUnsubscribedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data EmailUnsubscribedWebhookData `json:"data"`
 }
@@ -38029,6 +38551,11 @@ func (s *EmailUnsubscribedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *EmailUnsubscribedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *EmailUnsubscribedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -38064,6 +38591,11 @@ func (s *EmailUnsubscribedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *EmailUnsubscribedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *EmailUnsubscribedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -42739,8 +43271,8 @@ func (s *EventMatcherInput) SetFilter(val OptEventFilterInput) {
 	s.Filter = val
 }
 
-// A page of the Workspace's Events, the last recorded first, with the exact totals of the list (ADR
-// 0342).
+// A page of the Workspace's Events, the newest first by `occurredAt`, with the exact totals of the
+// list (ADR 0342).
 // Ref: #/components/schemas/EventPage
 type EventPage struct {
 	// The items of the page, in the order of the list.
@@ -49820,6 +50352,8 @@ type MessageClickedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data MessageClickWebhookData `json:"data"`
 }
@@ -49852,6 +50386,11 @@ func (s *MessageClickedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *MessageClickedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *MessageClickedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -49887,6 +50426,11 @@ func (s *MessageClickedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *MessageClickedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *MessageClickedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -49948,6 +50492,8 @@ type MessageDeliveredWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data MessageDeliveryWebhookData `json:"data"`
 }
@@ -49980,6 +50526,11 @@ func (s *MessageDeliveredWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *MessageDeliveredWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *MessageDeliveredWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -50015,6 +50566,11 @@ func (s *MessageDeliveredWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *MessageDeliveredWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *MessageDeliveredWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -50464,6 +51020,8 @@ type MessageFailedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data MessageOutcomeWebhookData `json:"data"`
 }
@@ -50496,6 +51054,11 @@ func (s *MessageFailedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *MessageFailedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *MessageFailedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -50531,6 +51094,11 @@ func (s *MessageFailedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *MessageFailedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *MessageFailedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -51541,6 +52109,8 @@ type MessageSentWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data MessageOutcomeWebhookData `json:"data"`
 }
@@ -51573,6 +52143,11 @@ func (s *MessageSentWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *MessageSentWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *MessageSentWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -51608,6 +52183,11 @@ func (s *MessageSentWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *MessageSentWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *MessageSentWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -51669,6 +52249,8 @@ type MessageSkippedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data MessageOutcomeWebhookData `json:"data"`
 }
@@ -51701,6 +52283,11 @@ func (s *MessageSkippedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *MessageSkippedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *MessageSkippedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -51736,6 +52323,11 @@ func (s *MessageSkippedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *MessageSkippedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *MessageSkippedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -52049,6 +52641,8 @@ type MessageUnconfirmedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data MessageOutcomeWebhookData `json:"data"`
 }
@@ -52081,6 +52675,11 @@ func (s *MessageUnconfirmedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *MessageUnconfirmedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *MessageUnconfirmedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -52116,6 +52715,11 @@ func (s *MessageUnconfirmedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *MessageUnconfirmedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *MessageUnconfirmedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -52177,6 +52781,8 @@ type MessageUndeliveredWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data MessageDeliveryWebhookData `json:"data"`
 }
@@ -52209,6 +52815,11 @@ func (s *MessageUndeliveredWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *MessageUndeliveredWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *MessageUndeliveredWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -52244,6 +52855,11 @@ func (s *MessageUndeliveredWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *MessageUndeliveredWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *MessageUndeliveredWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -58092,6 +58708,8 @@ type OnsiteFormClickedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data CustomerEventWebhookData `json:"data"`
 }
@@ -58124,6 +58742,11 @@ func (s *OnsiteFormClickedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *OnsiteFormClickedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *OnsiteFormClickedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -58159,6 +58782,11 @@ func (s *OnsiteFormClickedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *OnsiteFormClickedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *OnsiteFormClickedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -58220,6 +58848,8 @@ type OnsiteFormClosedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data CustomerEventWebhookData `json:"data"`
 }
@@ -58252,6 +58882,11 @@ func (s *OnsiteFormClosedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *OnsiteFormClosedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *OnsiteFormClosedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -58287,6 +58922,11 @@ func (s *OnsiteFormClosedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *OnsiteFormClosedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *OnsiteFormClosedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -58348,6 +58988,8 @@ type OnsiteFormShownWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data CustomerEventWebhookData `json:"data"`
 }
@@ -58380,6 +59022,11 @@ func (s *OnsiteFormShownWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *OnsiteFormShownWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *OnsiteFormShownWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -58415,6 +59062,11 @@ func (s *OnsiteFormShownWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *OnsiteFormShownWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *OnsiteFormShownWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -58476,6 +59128,8 @@ type OnsiteFormSubmittedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data CustomerEventWebhookData `json:"data"`
 }
@@ -58508,6 +59162,11 @@ func (s *OnsiteFormSubmittedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *OnsiteFormSubmittedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *OnsiteFormSubmittedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -58543,6 +59202,11 @@ func (s *OnsiteFormSubmittedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *OnsiteFormSubmittedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *OnsiteFormSubmittedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -80857,6 +81521,8 @@ type SMSConfirmedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data SMSConfirmedWebhookData `json:"data"`
 }
@@ -80889,6 +81555,11 @@ func (s *SMSConfirmedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *SMSConfirmedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *SMSConfirmedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -80924,6 +81595,11 @@ func (s *SMSConfirmedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *SMSConfirmedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *SMSConfirmedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -80985,6 +81661,8 @@ type SMSEngagementTrackingDeniedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data EngagementTrackingWebhookData `json:"data"`
 }
@@ -81017,6 +81695,11 @@ func (s *SMSEngagementTrackingDeniedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *SMSEngagementTrackingDeniedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *SMSEngagementTrackingDeniedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -81052,6 +81735,11 @@ func (s *SMSEngagementTrackingDeniedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *SMSEngagementTrackingDeniedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *SMSEngagementTrackingDeniedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -81113,6 +81801,8 @@ type SMSEngagementTrackingGrantedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data EngagementTrackingWebhookData `json:"data"`
 }
@@ -81145,6 +81835,11 @@ func (s *SMSEngagementTrackingGrantedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *SMSEngagementTrackingGrantedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *SMSEngagementTrackingGrantedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -81180,6 +81875,11 @@ func (s *SMSEngagementTrackingGrantedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *SMSEngagementTrackingGrantedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *SMSEngagementTrackingGrantedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -81303,6 +82003,8 @@ type SMSReceivedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data SMSReceivedWebhookData `json:"data"`
 }
@@ -81335,6 +82037,11 @@ func (s *SMSReceivedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *SMSReceivedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *SMSReceivedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -81370,6 +82077,11 @@ func (s *SMSReceivedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *SMSReceivedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *SMSReceivedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -81704,6 +82416,8 @@ type SMSUnsubscribedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data SMSUnsubscribedWebhookData `json:"data"`
 }
@@ -81736,6 +82450,11 @@ func (s *SMSUnsubscribedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *SMSUnsubscribedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *SMSUnsubscribedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -81771,6 +82490,11 @@ func (s *SMSUnsubscribedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *SMSUnsubscribedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *SMSUnsubscribedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -89476,6 +90200,8 @@ type SuppressionAddedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data SuppressionWebhookData `json:"data"`
 }
@@ -89508,6 +90234,11 @@ func (s *SuppressionAddedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *SuppressionAddedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *SuppressionAddedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -89543,6 +90274,11 @@ func (s *SuppressionAddedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *SuppressionAddedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *SuppressionAddedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -89661,6 +90397,8 @@ type SuppressionLiftedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data SuppressionWebhookData `json:"data"`
 }
@@ -89693,6 +90431,11 @@ func (s *SuppressionLiftedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *SuppressionLiftedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *SuppressionLiftedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -89728,6 +90471,11 @@ func (s *SuppressionLiftedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *SuppressionLiftedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *SuppressionLiftedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -91841,6 +92589,8 @@ type TelegramBoundWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data TelegramBindingWebhookData `json:"data"`
 }
@@ -91873,6 +92623,11 @@ func (s *TelegramBoundWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *TelegramBoundWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *TelegramBoundWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -91908,6 +92663,11 @@ func (s *TelegramBoundWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *TelegramBoundWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *TelegramBoundWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -92736,6 +93496,8 @@ type TelegramEngagementTrackingDeniedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data EngagementTrackingWebhookData `json:"data"`
 }
@@ -92768,6 +93530,11 @@ func (s *TelegramEngagementTrackingDeniedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *TelegramEngagementTrackingDeniedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *TelegramEngagementTrackingDeniedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -92803,6 +93570,11 @@ func (s *TelegramEngagementTrackingDeniedWebhookEvent) SetSubject(val NilString)
 // SetContactID sets the value of ContactID.
 func (s *TelegramEngagementTrackingDeniedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *TelegramEngagementTrackingDeniedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -92864,6 +93636,8 @@ type TelegramEngagementTrackingGrantedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data EngagementTrackingWebhookData `json:"data"`
 }
@@ -92896,6 +93670,11 @@ func (s *TelegramEngagementTrackingGrantedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *TelegramEngagementTrackingGrantedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *TelegramEngagementTrackingGrantedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -92931,6 +93710,11 @@ func (s *TelegramEngagementTrackingGrantedWebhookEvent) SetSubject(val NilString
 // SetContactID sets the value of ContactID.
 func (s *TelegramEngagementTrackingGrantedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *TelegramEngagementTrackingGrantedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -93042,6 +93826,8 @@ type TelegramReceivedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data TelegramReceivedWebhookData `json:"data"`
 }
@@ -93074,6 +93860,11 @@ func (s *TelegramReceivedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *TelegramReceivedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *TelegramReceivedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -93109,6 +93900,11 @@ func (s *TelegramReceivedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *TelegramReceivedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *TelegramReceivedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -93265,6 +94061,8 @@ type TelegramResubscribedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data TelegramResubscribedWebhookData `json:"data"`
 }
@@ -93297,6 +94095,11 @@ func (s *TelegramResubscribedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *TelegramResubscribedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *TelegramResubscribedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -93332,6 +94135,11 @@ func (s *TelegramResubscribedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *TelegramResubscribedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *TelegramResubscribedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -93867,6 +94675,8 @@ type TelegramUnboundWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data TelegramUnboundWebhookData `json:"data"`
 }
@@ -93899,6 +94709,11 @@ func (s *TelegramUnboundWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *TelegramUnboundWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *TelegramUnboundWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -93934,6 +94749,11 @@ func (s *TelegramUnboundWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *TelegramUnboundWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *TelegramUnboundWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -94077,6 +94897,8 @@ type TelegramUnsubscribedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data TelegramUnsubscribedWebhookData `json:"data"`
 }
@@ -94109,6 +94931,11 @@ func (s *TelegramUnsubscribedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *TelegramUnsubscribedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *TelegramUnsubscribedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -94144,6 +94971,11 @@ func (s *TelegramUnsubscribedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *TelegramUnsubscribedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *TelegramUnsubscribedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -98195,8 +99027,18 @@ type UpdateWebhookInput struct {
 	// Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events
 	// always require explicit selection.
 	EventTypes []WebhookEventSelectionInput `json:"eventTypes"`
-	// Whether the endpoint receives deliveries.
+	// Whether the endpoint receives deliveries. Those queued before it is turned off wait, and go out once
+	// it is turned on, the oldest first, unless they are more than 72 hours old. Events that happen while
+	// it is off are not sent later.
 	Enabled OptBool `json:"enabled"`
+	// The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them
+	// publishes is not sent here, whatever the Event selections. What the app does later in answer, such
+	// as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What
+	// the change does at once is part of it: an Enrollment that an opt-out ends is not sent. The list
+	// replaces the current one, and an empty list leaves nothing out. A token added is an API token of
+	// this Workspace that is not revoked: not a Personal token, an Agent connection or an Organization
+	// token. A revoked one already in the list may stay.
+	ExcludedAPITokenIds []EntityID `json:"excludedApiTokenIds"`
 }
 
 // GetURL returns the value of URL.
@@ -98214,6 +99056,11 @@ func (s *UpdateWebhookInput) GetEnabled() OptBool {
 	return s.Enabled
 }
 
+// GetExcludedAPITokenIds returns the value of ExcludedAPITokenIds.
+func (s *UpdateWebhookInput) GetExcludedAPITokenIds() []EntityID {
+	return s.ExcludedAPITokenIds
+}
+
 // SetURL sets the value of URL.
 func (s *UpdateWebhookInput) SetURL(val OptString) {
 	s.URL = val
@@ -98227,6 +99074,11 @@ func (s *UpdateWebhookInput) SetEventTypes(val []WebhookEventSelectionInput) {
 // SetEnabled sets the value of Enabled.
 func (s *UpdateWebhookInput) SetEnabled(val OptBool) {
 	s.Enabled = val
+}
+
+// SetExcludedAPITokenIds sets the value of ExcludedAPITokenIds.
+func (s *UpdateWebhookInput) SetExcludedAPITokenIds(val []EntityID) {
+	s.ExcludedAPITokenIds = val
 }
 
 // Request body for updating a draft WhatsApp broadcast.
@@ -101866,6 +102718,45 @@ func (s *WebhookAutomationStep) SetStepID(val string) {
 	s.StepID = val
 }
 
+// What made the change a delivery tells of: whose request, page or message published the event. An
+// event published later in answer to a change, by a Rule, an Automation or a background job, says
+// `system` and not the source of the change it answers. A User or a staff member is never identified
+// here.
+// Ref: #/components/schemas/WebhookChangeSource
+type WebhookChangeSource struct {
+	// The kind, an open enum (ADR 0345): `WebhookChangeSourceKind` lists the kinds known today, and a
+	// later release may add one, so a receiver accepts a string it does not know. `contact`: the person
+	// themselves, known or not, by a page, a link, a form or a message to a bot. `user`: a User in the
+	// console. `api_token`: a request with an API token of the Workspace. `organization_token`: a request
+	// with an Organization token. `personal_token`: a request with a Personal token. `agent_connection`: a
+	// request through an Agent connection. `staff`: the platform's own staff. `system`: the app (a Rule,
+	// an Automation, a background job), or a provider or another connected service that reported it.
+	Kind string `json:"kind"`
+	// The API token of an `api_token` change, by its id: a receiver that writes with the token knows its
+	// own changes by it. Null for every other kind.
+	APITokenID NilEntityID `json:"apiTokenId"`
+}
+
+// GetKind returns the value of Kind.
+func (s *WebhookChangeSource) GetKind() string {
+	return s.Kind
+}
+
+// GetAPITokenID returns the value of APITokenID.
+func (s *WebhookChangeSource) GetAPITokenID() NilEntityID {
+	return s.APITokenID
+}
+
+// SetKind sets the value of Kind.
+func (s *WebhookChangeSource) SetKind(val string) {
+	s.Kind = val
+}
+
+// SetAPITokenID sets the value of APITokenID.
+func (s *WebhookChangeSource) SetAPITokenID(val NilEntityID) {
+	s.APITokenID = val
+}
+
 // Why an endpoint is off. A closed set: `owner` (a member turned it off), `gone` (the receiver
 // answered 410 Gone) and `persistent_failure` (deliveries failed for longer than the window). Absent
 // while the endpoint is enabled.
@@ -101923,7 +102814,9 @@ func (s *WebhookDisabledReason) UnmarshalText(data []byte) error {
 // answer, see `status`), `dns` (the host name did not resolve), `connection_refused` (nothing accepts
 // connections on the port), `connection_reset` (the connection was reset or closed before an answer),
 // `tls` (the handshake failed or the certificate was not accepted), `protocol` (the answer is not
-// HTTP) and `network` (any other transport failure).
+// HTTP), `network` (any other transport failure) and `expired` (no request was made: the delivery had
+// waited for 72 hours, for example while its endpoint was disabled, and was given up; it can be
+// redelivered).
 // Ref: #/components/schemas/WebhookErrorKind
 type WebhookErrorKind string
 
@@ -101937,6 +102830,7 @@ const (
 	WebhookErrorKindTLS               WebhookErrorKind = "tls"
 	WebhookErrorKindProtocol          WebhookErrorKind = "protocol"
 	WebhookErrorKindNetwork           WebhookErrorKind = "network"
+	WebhookErrorKindExpired           WebhookErrorKind = "expired"
 )
 
 // AllValues returns all WebhookErrorKind values.
@@ -101951,6 +102845,7 @@ func (WebhookErrorKind) AllValues() []WebhookErrorKind {
 		WebhookErrorKindTLS,
 		WebhookErrorKindProtocol,
 		WebhookErrorKindNetwork,
+		WebhookErrorKindExpired,
 	}
 }
 
@@ -101974,6 +102869,8 @@ func (s WebhookErrorKind) MarshalText() ([]byte, error) {
 	case WebhookErrorKindProtocol:
 		return []byte(s), nil
 	case WebhookErrorKindNetwork:
+		return []byte(s), nil
+	case WebhookErrorKindExpired:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -102009,6 +102906,9 @@ func (s *WebhookErrorKind) UnmarshalText(data []byte) error {
 		return nil
 	case WebhookErrorKindNetwork:
 		*s = WebhookErrorKindNetwork
+		return nil
+	case WebhookErrorKindExpired:
+		*s = WebhookErrorKindExpired
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -102618,6 +103518,12 @@ type WebhookResource struct {
 	EventTypes []WebhookEventSelection `json:"eventTypes"`
 	// Whether the endpoint receives deliveries: true while it has no `disabledAt`.
 	Enabled bool `json:"enabled"`
+	// The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them
+	// publishes is not sent here, whatever the Event selections. What the app does later in answer, such
+	// as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What
+	// the change does at once is part of it: an Enrollment that an opt-out ends is not sent. Empty when it
+	// leaves nothing out. A revoked token stays in the list until it is taken out.
+	ExcludedAPITokenIds []EntityID `json:"excludedApiTokenIds"`
 	// The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it in
 	// its `Sphericon-Version` header. Only one version exists, so the payload does not depend on it yet:
 	// once a second version exists, the payload is shaped by it.
@@ -102628,6 +103534,10 @@ type WebhookResource struct {
 	DisabledReason OptWebhookDisabledReason `json:"disabledReason"`
 	// Present while deliveries are failing; cleared by the next 2xx.
 	Failure OptWebhookFailure `json:"failure"`
+	// Until when the receiver is paused: it answered a delivery with `429`, or `503` with `Retry-After`,
+	// so queued deliveries wait until then. `null` with no pause, or once the time has passed. Disabling
+	// and enabling the endpoint, or changing its URL, ends the pause.
+	PausedUntil NilTimestamp `json:"pausedUntil"`
 	// The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an
 	// update names it in `If-Match`.
 	Revision Revision `json:"revision"`
@@ -102635,6 +103545,10 @@ type WebhookResource struct {
 	CreatedAt Timestamp `json:"createdAt"`
 	// Last update timestamp.
 	UpdatedAt Timestamp `json:"updatedAt"`
+	// How many deliveries wait: those that have not had their turn, and those a disabled endpoint keeps. A
+	// retry after a failure is not counted. Set where the endpoint is answered on its own, absent in a
+	// list (ADR 0418).
+	WaitingDeliveries OptInt32 `json:"waitingDeliveries"`
 }
 
 // GetID returns the value of ID.
@@ -102657,6 +103571,11 @@ func (s *WebhookResource) GetEnabled() bool {
 	return s.Enabled
 }
 
+// GetExcludedAPITokenIds returns the value of ExcludedAPITokenIds.
+func (s *WebhookResource) GetExcludedAPITokenIds() []EntityID {
+	return s.ExcludedAPITokenIds
+}
+
 // GetAPIVersion returns the value of APIVersion.
 func (s *WebhookResource) GetAPIVersion() PinnedAPIVersion {
 	return s.APIVersion
@@ -102677,6 +103596,11 @@ func (s *WebhookResource) GetFailure() OptWebhookFailure {
 	return s.Failure
 }
 
+// GetPausedUntil returns the value of PausedUntil.
+func (s *WebhookResource) GetPausedUntil() NilTimestamp {
+	return s.PausedUntil
+}
+
 // GetRevision returns the value of Revision.
 func (s *WebhookResource) GetRevision() Revision {
 	return s.Revision
@@ -102690,6 +103614,11 @@ func (s *WebhookResource) GetCreatedAt() Timestamp {
 // GetUpdatedAt returns the value of UpdatedAt.
 func (s *WebhookResource) GetUpdatedAt() Timestamp {
 	return s.UpdatedAt
+}
+
+// GetWaitingDeliveries returns the value of WaitingDeliveries.
+func (s *WebhookResource) GetWaitingDeliveries() OptInt32 {
+	return s.WaitingDeliveries
 }
 
 // SetID sets the value of ID.
@@ -102712,6 +103641,11 @@ func (s *WebhookResource) SetEnabled(val bool) {
 	s.Enabled = val
 }
 
+// SetExcludedAPITokenIds sets the value of ExcludedAPITokenIds.
+func (s *WebhookResource) SetExcludedAPITokenIds(val []EntityID) {
+	s.ExcludedAPITokenIds = val
+}
+
 // SetAPIVersion sets the value of APIVersion.
 func (s *WebhookResource) SetAPIVersion(val PinnedAPIVersion) {
 	s.APIVersion = val
@@ -102732,6 +103666,11 @@ func (s *WebhookResource) SetFailure(val OptWebhookFailure) {
 	s.Failure = val
 }
 
+// SetPausedUntil sets the value of PausedUntil.
+func (s *WebhookResource) SetPausedUntil(val NilTimestamp) {
+	s.PausedUntil = val
+}
+
 // SetRevision sets the value of Revision.
 func (s *WebhookResource) SetRevision(val Revision) {
 	s.Revision = val
@@ -102745,6 +103684,11 @@ func (s *WebhookResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *WebhookResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
+}
+
+// SetWaitingDeliveries sets the value of WaitingDeliveries.
+func (s *WebhookResource) SetWaitingDeliveries(val OptInt32) {
+	s.WaitingDeliveries = val
 }
 
 // WebhookResourceHeaders wraps WebhookResource with response headers.
@@ -104920,6 +105864,8 @@ type WhatsappConfirmedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data WhatsappConfirmedWebhookData `json:"data"`
 }
@@ -104952,6 +105898,11 @@ func (s *WhatsappConfirmedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *WhatsappConfirmedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *WhatsappConfirmedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -104987,6 +105938,11 @@ func (s *WhatsappConfirmedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *WhatsappConfirmedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *WhatsappConfirmedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -105048,6 +106004,8 @@ type WhatsappEngagementTrackingDeniedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data EngagementTrackingWebhookData `json:"data"`
 }
@@ -105080,6 +106038,11 @@ func (s *WhatsappEngagementTrackingDeniedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *WhatsappEngagementTrackingDeniedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *WhatsappEngagementTrackingDeniedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -105115,6 +106078,11 @@ func (s *WhatsappEngagementTrackingDeniedWebhookEvent) SetSubject(val NilString)
 // SetContactID sets the value of ContactID.
 func (s *WhatsappEngagementTrackingDeniedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *WhatsappEngagementTrackingDeniedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -105176,6 +106144,8 @@ type WhatsappEngagementTrackingGrantedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data EngagementTrackingWebhookData `json:"data"`
 }
@@ -105208,6 +106178,11 @@ func (s *WhatsappEngagementTrackingGrantedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *WhatsappEngagementTrackingGrantedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *WhatsappEngagementTrackingGrantedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -105243,6 +106218,11 @@ func (s *WhatsappEngagementTrackingGrantedWebhookEvent) SetSubject(val NilString
 // SetContactID sets the value of ContactID.
 func (s *WhatsappEngagementTrackingGrantedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *WhatsappEngagementTrackingGrantedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -105366,6 +106346,8 @@ type WhatsappNumberChangedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data WhatsappNumberChangedWebhookData `json:"data"`
 }
@@ -105398,6 +106380,11 @@ func (s *WhatsappNumberChangedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *WhatsappNumberChangedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *WhatsappNumberChangedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -105433,6 +106420,11 @@ func (s *WhatsappNumberChangedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *WhatsappNumberChangedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *WhatsappNumberChangedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -105642,6 +106634,8 @@ type WhatsappReadWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data WhatsappReadWebhookData `json:"data"`
 }
@@ -105674,6 +106668,11 @@ func (s *WhatsappReadWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *WhatsappReadWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *WhatsappReadWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -105709,6 +106708,11 @@ func (s *WhatsappReadWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *WhatsappReadWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *WhatsappReadWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -105832,6 +106836,8 @@ type WhatsappReceivedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data WhatsappReceivedWebhookData `json:"data"`
 }
@@ -105864,6 +106870,11 @@ func (s *WhatsappReceivedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *WhatsappReceivedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *WhatsappReceivedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -105899,6 +106910,11 @@ func (s *WhatsappReceivedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *WhatsappReceivedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *WhatsappReceivedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -106022,6 +107038,8 @@ type WhatsappResubscribedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data WhatsappResubscribedWebhookData `json:"data"`
 }
@@ -106054,6 +107072,11 @@ func (s *WhatsappResubscribedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *WhatsappResubscribedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *WhatsappResubscribedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -106089,6 +107112,11 @@ func (s *WhatsappResubscribedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *WhatsappResubscribedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *WhatsappResubscribedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
@@ -106235,6 +107263,8 @@ type WhatsappUnsubscribedWebhookEvent struct {
 	Subject NilString `json:"subject"`
 	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
 	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
 	// What happened, shaped by `type`.
 	Data WhatsappUnsubscribedWebhookData `json:"data"`
 }
@@ -106267,6 +107297,11 @@ func (s *WhatsappUnsubscribedWebhookEvent) GetSubject() NilString {
 // GetContactID returns the value of ContactID.
 func (s *WhatsappUnsubscribedWebhookEvent) GetContactID() NilEntityID {
 	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *WhatsappUnsubscribedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
 }
 
 // GetData returns the value of Data.
@@ -106302,6 +107337,11 @@ func (s *WhatsappUnsubscribedWebhookEvent) SetSubject(val NilString) {
 // SetContactID sets the value of ContactID.
 func (s *WhatsappUnsubscribedWebhookEvent) SetContactID(val NilEntityID) {
 	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *WhatsappUnsubscribedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
 }
 
 // SetData sets the value of Data.
