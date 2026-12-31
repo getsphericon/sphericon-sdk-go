@@ -2,6 +2,30 @@
 
 package generated
 
+// AdSpendBatchUpsertParams is parameters of AdSpendBatch_upsert operation.
+type AdSpendBatchUpsertParams struct {
+	// A unique value you choose, such as a UUID.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
+// AdSpendDeleteParams is parameters of AdSpend_delete operation.
+type AdSpendDeleteParams struct {
+	// Unique identifier: it stays when the row is sent again.
+	AdSpendID EntityID
+}
+
+// AdSpendListParams is parameters of AdSpend_list operation.
+type AdSpendListParams struct {
+	// From 1; a page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
+	// The first day to list.
+	From OptDate `json:",omitempty,omitzero"`
+	// The last day to list.
+	To OptDate `json:",omitempty,omitzero"`
+}
+
 // AnalyticsOverviewGetParams is parameters of AnalyticsOverview_get operation.
 type AnalyticsOverviewGetParams struct {
 	// The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`.
@@ -451,6 +475,14 @@ type EmailBroadcastsGetParams struct {
 
 // EmailBroadcastsGetSegmentParams is parameters of EmailBroadcasts_getSegment operation.
 type EmailBroadcastsGetSegmentParams struct {
+	// Unique identifier.
+	BroadcastID EntityID
+}
+
+// EmailBroadcastsPickWinnerParams is parameters of EmailBroadcasts_pickWinner operation.
+type EmailBroadcastsPickWinnerParams struct {
+	// A unique value you choose, such as a UUID.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
 }
@@ -955,6 +987,14 @@ type SMSBroadcastsGetSegmentParams struct {
 	BroadcastID EntityID
 }
 
+// SMSBroadcastsPickWinnerParams is parameters of SmsBroadcasts_pickWinner operation.
+type SMSBroadcastsPickWinnerParams struct {
+	// A unique value you choose, such as a UUID.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// Unique identifier.
+	BroadcastID EntityID
+}
+
 // SMSBroadcastsReportParams is parameters of SmsBroadcasts_report operation.
 type SMSBroadcastsReportParams struct {
 	// Unique identifier.
@@ -1323,6 +1363,14 @@ type TelegramBroadcastsGetSegmentParams struct {
 	BroadcastID EntityID
 }
 
+// TelegramBroadcastsPickWinnerParams is parameters of TelegramBroadcasts_pickWinner operation.
+type TelegramBroadcastsPickWinnerParams struct {
+	// A unique value you choose, such as a UUID.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// Unique identifier.
+	BroadcastID EntityID
+}
+
 // TelegramBroadcastsReportParams is parameters of TelegramBroadcasts_report operation.
 type TelegramBroadcastsReportParams struct {
 	// Unique identifier.
@@ -1564,6 +1612,78 @@ type VisitorsDeleteParams struct {
 	VisitorNamespace OptString `json:",omitempty,omitzero"`
 }
 
+// WarehouseFeedsGetParams is parameters of WarehouseFeeds_get operation.
+type WarehouseFeedsGetParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+}
+
+// WarehouseFeedsListSyncRunsParams is parameters of WarehouseFeeds_listSyncRuns operation.
+type WarehouseFeedsListSyncRunsParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+	// The table that was loaded.
+	Table WarehouseFeedTableName
+	// From 1; a page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
+}
+
+// WarehouseFeedsLoadParams is parameters of WarehouseFeeds_load operation.
+type WarehouseFeedsLoadParams struct {
+	// A unique value you choose, such as a UUID.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ConnectionID EntityID
+}
+
+// WarehouseFeedsPauseParams is parameters of WarehouseFeeds_pause operation.
+type WarehouseFeedsPauseParams struct {
+	// A unique value you choose, such as a UUID.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ConnectionID EntityID
+}
+
+// WarehouseFeedsResumeParams is parameters of WarehouseFeeds_resume operation.
+type WarehouseFeedsResumeParams struct {
+	// A unique value you choose, such as a UUID.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ConnectionID EntityID
+}
+
+// WarehouseFeedsStartOverParams is parameters of WarehouseFeeds_startOver operation.
+type WarehouseFeedsStartOverParams struct {
+	// A unique value you choose, such as a UUID.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ConnectionID EntityID
+}
+
+// WarehouseFeedsTurnOffParams is parameters of WarehouseFeeds_turnOff operation.
+type WarehouseFeedsTurnOffParams struct {
+	// A unique value you choose, such as a UUID.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ConnectionID EntityID
+}
+
+// WarehouseFeedsTurnOnParams is parameters of WarehouseFeeds_turnOn operation.
+type WarehouseFeedsTurnOnParams struct {
+	// A unique value you choose, such as a UUID.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ConnectionID EntityID
+}
+
+// WarehouseFeedsUpdateParams is parameters of WarehouseFeeds_update operation.
+type WarehouseFeedsUpdateParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+}
+
 // WebhookAttemptsGetParams is parameters of WebhookAttempts_get operation.
 type WebhookAttemptsGetParams struct {
 	// Unique identifier.
@@ -1680,6 +1800,14 @@ type WhatsappBroadcastsGetParams struct {
 
 // WhatsappBroadcastsGetSegmentParams is parameters of WhatsappBroadcasts_getSegment operation.
 type WhatsappBroadcastsGetSegmentParams struct {
+	// Unique identifier.
+	BroadcastID EntityID
+}
+
+// WhatsappBroadcastsPickWinnerParams is parameters of WhatsappBroadcasts_pickWinner operation.
+type WhatsappBroadcastsPickWinnerParams struct {
+	// A unique value you choose, such as a UUID.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
 }

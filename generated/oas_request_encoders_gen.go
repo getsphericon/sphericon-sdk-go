@@ -10,6 +10,20 @@ import (
 	ht "github.com/ogen-go/ogen/http"
 )
 
+func encodeAdSpendBatchUpsertRequest(
+	req *UpsertAdSpendInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeAutomationPathPreviewsPreviewRequest(
 	req *PathPreviewInput,
 	r *http.Request,
@@ -208,6 +222,20 @@ func encodeDestinationLookupsCreateRequest(
 
 func encodeEmailBroadcastsCreateRequest(
 	req *CreateEmailBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeEmailBroadcastsPickWinnerRequest(
+	req *PickBroadcastWinnerInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -580,6 +608,20 @@ func encodeSMSBroadcastsCreateRequest(
 	return nil
 }
 
+func encodeSMSBroadcastsPickWinnerRequest(
+	req *PickBroadcastWinnerInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSMSBroadcastsScheduleRequest(
 	req *ScheduleBroadcastInput,
 	r *http.Request,
@@ -776,6 +818,20 @@ func encodeTelegramBroadcastsCreateRequest(
 	return nil
 }
 
+func encodeTelegramBroadcastsPickWinnerRequest(
+	req *PickBroadcastWinnerInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeTelegramBroadcastsScheduleRequest(
 	req *ScheduleBroadcastInput,
 	r *http.Request,
@@ -944,6 +1000,34 @@ func encodeUnsubscribesCreateRequest(
 	return nil
 }
 
+func encodeWarehouseFeedsTurnOnRequest(
+	req *TurnOnWarehouseFeedInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeWarehouseFeedsUpdateRequest(
+	req *UpdateWarehouseFeedInput,
+	r *http.Request,
+) error {
+	const contentType = "application/merge-patch+json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeWebhookRedeliveriesCreateRequest(
 	req *RedeliverWebhookInput,
 	r *http.Request,
@@ -1002,6 +1086,20 @@ func encodeWebhooksUpdateRequest(
 
 func encodeWhatsappBroadcastsCreateRequest(
 	req *CreateWhatsAppBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeWhatsappBroadcastsPickWinnerRequest(
+	req *PickBroadcastWinnerInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
