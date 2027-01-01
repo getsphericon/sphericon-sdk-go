@@ -20,9 +20,17 @@ type SecuritySource interface {
 
 // operationRolesBearerAuth is a private map storing roles per operation.
 var operationRolesBearerAuth = map[string][]string{
+	AdLinksGetOperation:                               []string{},
 	AdSpendBatchUpsertOperation:                       []string{},
 	AdSpendDeleteOperation:                            []string{},
 	AdSpendListOperation:                              []string{},
+	AdSpendReadingsGetOperation:                       []string{},
+	AdSpendReadingsListSyncRunsOperation:              []string{},
+	AdSpendReadingsReadOperation:                      []string{},
+	AdSpendReadingsSettleOverlapOperation:             []string{},
+	AdSpendReadingsTurnOffOperation:                   []string{},
+	AdSpendReadingsTurnOnOperation:                    []string{},
+	AnalyticsCampaignsListOperation:                   []string{},
 	AnalyticsOverviewGetOperation:                     []string{},
 	AttentionGetOperation:                             []string{},
 	AuditEntriesListOperation:                         []string{},
@@ -147,6 +155,7 @@ var operationRolesBearerAuth = map[string][]string{
 	ReceiveContactCreatedOperation:                    []string{},
 	ReceiveContactErasedOperation:                     []string{},
 	ReceiveContactFieldChangedOperation:               []string{},
+	ReceiveContactMergedOperation:                     []string{},
 	ReceiveContactOptOutsCarriedOperation:             []string{},
 	ReceiveContactTaggedOperation:                     []string{},
 	ReceiveContactUntaggedOperation:                   []string{},

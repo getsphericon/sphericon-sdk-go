@@ -6,9 +6,17 @@ package generated
 type OperationName = string
 
 const (
+	AdLinksGetOperation                               OperationName = "AdLinksGet"
 	AdSpendBatchUpsertOperation                       OperationName = "AdSpendBatchUpsert"
 	AdSpendDeleteOperation                            OperationName = "AdSpendDelete"
 	AdSpendListOperation                              OperationName = "AdSpendList"
+	AdSpendReadingsGetOperation                       OperationName = "AdSpendReadingsGet"
+	AdSpendReadingsListSyncRunsOperation              OperationName = "AdSpendReadingsListSyncRuns"
+	AdSpendReadingsReadOperation                      OperationName = "AdSpendReadingsRead"
+	AdSpendReadingsSettleOverlapOperation             OperationName = "AdSpendReadingsSettleOverlap"
+	AdSpendReadingsTurnOffOperation                   OperationName = "AdSpendReadingsTurnOff"
+	AdSpendReadingsTurnOnOperation                    OperationName = "AdSpendReadingsTurnOn"
+	AnalyticsCampaignsListOperation                   OperationName = "AnalyticsCampaignsList"
 	AnalyticsOverviewGetOperation                     OperationName = "AnalyticsOverviewGet"
 	AttentionGetOperation                             OperationName = "AttentionGet"
 	AuditEntriesListOperation                         OperationName = "AuditEntriesList"
@@ -276,6 +284,7 @@ const (
 	ReceiveContactCreatedOperation                    OperationName = "ReceiveContactCreated"
 	ReceiveContactErasedOperation                     OperationName = "ReceiveContactErased"
 	ReceiveContactFieldChangedOperation               OperationName = "ReceiveContactFieldChanged"
+	ReceiveContactMergedOperation                     OperationName = "ReceiveContactMerged"
 	ReceiveContactOptOutsCarriedOperation             OperationName = "ReceiveContactOptOutsCarried"
 	ReceiveContactTaggedOperation                     OperationName = "ReceiveContactTagged"
 	ReceiveContactUntaggedOperation                   OperationName = "ReceiveContactUntagged"

@@ -26,6 +26,66 @@ type AdSpendListParams struct {
 	To OptDate `json:",omitempty,omitzero"`
 }
 
+// AdSpendReadingsGetParams is parameters of AdSpendReadings_get operation.
+type AdSpendReadingsGetParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+}
+
+// AdSpendReadingsListSyncRunsParams is parameters of AdSpendReadings_listSyncRuns operation.
+type AdSpendReadingsListSyncRunsParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+	// From 1; a page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
+}
+
+// AdSpendReadingsReadParams is parameters of AdSpendReadings_read operation.
+type AdSpendReadingsReadParams struct {
+	// A unique value you choose, such as a UUID.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ConnectionID EntityID
+}
+
+// AdSpendReadingsSettleOverlapParams is parameters of AdSpendReadings_settleOverlap operation.
+type AdSpendReadingsSettleOverlapParams struct {
+	// A unique value you choose, such as a UUID.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ConnectionID EntityID
+}
+
+// AdSpendReadingsTurnOffParams is parameters of AdSpendReadings_turnOff operation.
+type AdSpendReadingsTurnOffParams struct {
+	// A unique value you choose, such as a UUID.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ConnectionID EntityID
+}
+
+// AdSpendReadingsTurnOnParams is parameters of AdSpendReadings_turnOn operation.
+type AdSpendReadingsTurnOnParams struct {
+	// A unique value you choose, such as a UUID.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ConnectionID EntityID
+}
+
+// AnalyticsCampaignsListParams is parameters of AnalyticsCampaigns_list operation.
+type AnalyticsCampaignsListParams struct {
+	// From 1; a page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
+	// The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`.
+	From OptDate `json:",omitempty,omitzero"`
+	// The last Report day, included, at most 366 days from `from`. Not after today, and today without it.
+	To OptDate `json:",omitempty,omitzero"`
+}
+
 // AnalyticsOverviewGetParams is parameters of AnalyticsOverview_get operation.
 type AnalyticsOverviewGetParams struct {
 	// The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`.

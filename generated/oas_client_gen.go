@@ -88,21 +88,30 @@ func trimTrailingSlashes(u *url.URL) {
 
 // Invoker invokes operations described by OpenAPI v3 specification.
 type Invoker interface {
+	// AdLinksGet invokes AdLinks_get operation.
+	//
+	// Read the query parameters to paste into each ad platform, and whether visits tagged by them have
+	// arrived in the last 30 days. Needs the analytics:read scope.
+	//
+	// GET /analytics/ad-links
+	AdLinksGet(ctx context.Context, options ...RequestOption) (AdLinksGetRes, error)
 	// AdSpendBatchUpsert invokes AdSpendBatch_upsert operation.
 	//
 	// Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you send again
 	// replaces the one before, so send the last days again whenever the platform corrects them. A day the
-	// platform no longer reports is sent as a row that spent `0`.
+	// platform no longer reports is sent as a row that spent `0`. A Connection that reads the same
+	// campaigns and days deletes your rows when a member chose so, and else both are added up.
 	//
-	// A row that is refused does not stop the others. Two rows of one request for the same account,
-	// campaign and day are both refused: add up what they spent first.
+	// A row that breaks this schema, such as negative `clicks` or a too long `campaignId`, refuses the
+	// whole request. A row refused for another reason does not stop the others. Two rows of one request
+	// for the same account, campaign and day are both refused: add up what they spent first.
 	//
 	// POST /ad-spend/batch
 	AdSpendBatchUpsert(ctx context.Context, request *UpsertAdSpendInput, params AdSpendBatchUpsertParams, options ...RequestOption) (AdSpendBatchUpsertRes, error)
 	// AdSpendDelete invokes AdSpend_delete operation.
 	//
 	// Delete one row of ad spend. A row of an entry made by hand is refused with 409: a member changes the
-	// entry in the console.
+	// entry in the app.
 	//
 	// DELETE /ad-spend/{adSpendId}
 	AdSpendDelete(ctx context.Context, params AdSpendDeleteParams, options ...RequestOption) (AdSpendDeleteRes, error)
@@ -112,6 +121,55 @@ type Invoker interface {
 	//
 	// GET /ad-spend
 	AdSpendList(ctx context.Context, params AdSpendListParams, options ...RequestOption) (AdSpendListRes, error)
+	// AdSpendReadingsGet invokes AdSpendReadings_get operation.
+	//
+	// Read whether and how the Connection's ad spend is read.
+	//
+	// GET /connections/{connectionId}/ad-spend-reading
+	AdSpendReadingsGet(ctx context.Context, params AdSpendReadingsGetParams, options ...RequestOption) (AdSpendReadingsGetRes, error)
+	// AdSpendReadingsListSyncRuns invokes AdSpendReadings_listSyncRuns operation.
+	//
+	// List the reads of the Connection's ad spend, newest first. A run is removed 30 days after it
+	// finished.
+	//
+	// GET /connections/{connectionId}/ad-spend-reading/sync-runs
+	AdSpendReadingsListSyncRuns(ctx context.Context, params AdSpendReadingsListSyncRunsParams, options ...RequestOption) (AdSpendReadingsListSyncRunsRes, error)
+	// AdSpendReadingsRead invokes AdSpendReadings_read operation.
+	//
+	// Read now, beside the daily read. Refused with `409` in the states `overlap` and `paused`.
+	//
+	// POST /connections/{connectionId}/ad-spend-reading/read
+	AdSpendReadingsRead(ctx context.Context, params AdSpendReadingsReadParams, options ...RequestOption) (AdSpendReadingsReadRes, error)
+	// AdSpendReadingsSettleOverlap invokes AdSpendReadings_settleOverlap operation.
+	//
+	// Go on with a reading that waits for a choice, and say what becomes of the spend given in the places
+	// of `overlap`, now and in later reads. Refused with `409` when none waits, or when other places wait
+	// than `places` names: read them again. A paused reading takes the choice too.
+	//
+	// POST /connections/{connectionId}/ad-spend-reading/settle-overlap
+	AdSpendReadingsSettleOverlap(ctx context.Context, request *SettleAdSpendOverlapInput, params AdSpendReadingsSettleOverlapParams, options ...RequestOption) (AdSpendReadingsSettleOverlapRes, error)
+	// AdSpendReadingsTurnOff invokes AdSpendReadings_turnOff operation.
+	//
+	// Read no more. The spend that was read stays.
+	//
+	// POST /connections/{connectionId}/ad-spend-reading/turn-off
+	AdSpendReadingsTurnOff(ctx context.Context, params AdSpendReadingsTurnOffParams, options ...RequestOption) (AdSpendReadingsTurnOffRes, error)
+	// AdSpendReadingsTurnOn invokes AdSpendReadings_turnOn operation.
+	//
+	// Read the Connection's ad spend from now on: the history first, then the last 30 days anew each day.
+	// Refused with `409` when the provider tells none.
+	//
+	// POST /connections/{connectionId}/ad-spend-reading/turn-on
+	AdSpendReadingsTurnOn(ctx context.Context, params AdSpendReadingsTurnOnParams, options ...RequestOption) (AdSpendReadingsTurnOnRes, error)
+	// AnalyticsCampaignsList invokes AnalyticsCampaigns_list operation.
+	//
+	// Read what each campaign cost and brought over a period, the last 30 days without dates. An Order
+	// belongs to the last source before it that is not direct, within the Ad window. This is another rule
+	// than that of `attributedRevenue`, the credit of messages: an Order may stand in both, so never add
+	// the two up. Never add up amounts of two currencies.
+	//
+	// GET /analytics/campaigns
+	AnalyticsCampaignsList(ctx context.Context, params AnalyticsCampaignsListParams, options ...RequestOption) (AnalyticsCampaignsListRes, error)
 	// AnalyticsOverviewGet invokes AnalyticsOverview_get operation.
 	//
 	// Read how the Workspace did over a period and over as many days just before it: Contacts, revenue,
@@ -184,11 +242,11 @@ type Invoker interface {
 	// for the step's channel): only publishing is refused. So is a WhatsApp step whose template Meta does
 	// not offer as written. 409 for an archived automation too, and 409 postal_address_required when the
 	// version has an email send step and the Workspace has no postal address (`postalAddress` of
-	// `GET /workspace`, set only in the console, ADR 0156), and 409 consent_statement_required when the
+	// `GET /workspace`, set only in the app, ADR 0156), and 409 consent_statement_required when the
 	// version has an email send step and `consentStatementRequired` of `GET /workspace` is true (stated
-	// only in the console, ADR 0268). 409 unverified_from when a send step sends from a From on no
-	// verified sending domain (ADR 0233): the From being the integration's, which the detail names; a step
-	// through a test inbox is never refused. Needs the automations:publish scope.
+	// only in the app, ADR 0268). 409 unverified_from when a send step sends from a From on no verified
+	// sending domain (ADR 0233): the From being the integration's, which the detail names; a step through
+	// a test inbox is never refused. Needs the automations:publish scope.
 	//
 	// POST /automations/{automationId}/publish
 	AutomationsPublish(ctx context.Context, params AutomationsPublishParams, options ...RequestOption) (AutomationsPublishRes, error)
@@ -300,16 +358,15 @@ type Invoker interface {
 	//
 	// Ask for a double opt-in confirmation email to the contact's email address (ADR 0013): it is sent by
 	// a job through the Workspace's confirmation email, whose link records a Confirmation with provenance
-	// `double_opt_in` when the person presses Confirm. An address that already holds a Confirmation gets
-	// no mail and the outcome is `alreadyConfirmed`; the answer is a 200 either way, with the outcome
-	// `sent` when the email is on its way. 409 `confirmation_email_required` while the Workspace has no
-	// confirmation email set up; 409 when the address opted out of everything or is suppressed, naming
-	// which: soliciting a person who left is itself a violation, and only the person returns, through a
-	// form or the Preference page. 400 when the contact has no email address. At most 3 confirmation
-	// emails reach an address in 24 hours, whoever asks: a fourth is a 429 with `Retry-After`, and so is
-	// one past the higher cap the Instance keeps for an address across all its Workspaces. It works
-	// whether or not the Workspace requires confirmed opt-in. Send-class: needs the confirmations:send
-	// scope, and mcp:send over MCP.
+	// `double_opt_in` and verifies the address when the person presses Confirm. A verified address that
+	// holds a Confirmation gets no mail: a 200 with the outcome `alreadyConfirmed`, where the others are
+	// `sent`. 409 `confirmation_email_required` while the Workspace has no confirmation email set up; 409
+	// when the address opted out of everything or is suppressed, naming which: soliciting a person who
+	// left is itself a violation, and only the person returns, through a form or the Preference page. 400
+	// when the contact has no email address. At most 3 confirmation emails reach an address in 24 hours,
+	// whoever asks: a fourth is a 429 with `Retry-After`, and so is one past the higher cap the Instance
+	// keeps for an address across all its Workspaces. It works whether or not the Workspace requires a
+	// Verified address. Send-class: needs the confirmations:send scope, and mcp:send over MCP.
 	//
 	// POST /contacts/{contactId}/confirmation-requests
 	ConfirmationRequestsCreate(ctx context.Context, params ConfirmationRequestsCreateParams, options ...RequestOption) (ConfirmationRequestsCreateRes, error)
@@ -629,10 +686,10 @@ type Invoker interface {
 	// (disabled or archived, or no default): a draft may name such an integration, only scheduling it is
 	// refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a
 	// 409 postal_address_required while the Workspace has no postal address (`postalAddress` of
-	// `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
-	// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
-	// email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
-	// 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
+	// `GET /workspace`, set only in the app, ADR 0156) and a 409 consent_statement_required while
+	// `consentStatementRequired` of `GET /workspace` is true (stated only in the app, ADR 0268). An email
+	// broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400
+	// naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
 	// reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts
 	// when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time
 	// in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already
@@ -881,8 +938,8 @@ type Invoker interface {
 	// Create the first API token of a Workspace from the Instance's bootstrap token, without any other
 	// credential. The bootstrap token works once: after the call that mints, every call that presents it
 	// is refused with 409 `bootstrap_token_spent`, also once the minted token is revoked, and further
-	// tokens are created by an Owner or Admin in the console. A refused input does not spend it. It takes
-	// no `Idempotency-Key`: keys are kept per API token, and this call is made with none.
+	// tokens are created by an Owner or Admin in the app. A refused input does not spend it. It takes no
+	// `Idempotency-Key`: keys are kept per API token, and this call is made with none.
 	//
 	// POST /initial-tokens
 	InitialTokensCreate(ctx context.Context, request *CreateAPITokenInput, options ...RequestOption) (InitialTokensCreateRes, error)
@@ -1011,7 +1068,7 @@ type Invoker interface {
 	OrganizationPeopleList(ctx context.Context, params OrganizationPeopleListParams, options ...RequestOption) (OrganizationPeopleListRes, error)
 	// OrganizationWorkspacesCreate invokes OrganizationWorkspaces_create operation.
 	//
-	// Create a Workspace in the Organization, by the rules of the console. It needs an Owner, who is an
+	// Create a Workspace in the Organization, by the rules of the app. It needs an Owner, who is an
 	// Organization Owner. It may answer with one API token of the new Workspace. A token's secret is
 	// answered once: when the answer of a request with an `Idempotency-Key` was lost on the server, a
 	// repeat answers the Workspace that request made, with a null `apiToken`.
@@ -1071,7 +1128,7 @@ type Invoker interface {
 	//
 	// Discover the effective Provider implementations on this Instance, every one in one response: a
 	// bounded set, with no cursor and no total. Connections that require browser authorization are set up
-	// in the console.
+	// in the app.
 	//
 	// GET /providers
 	ProvidersList(ctx context.Context, options ...RequestOption) (ProvidersListRes, error)
@@ -1224,10 +1281,10 @@ type Invoker interface {
 	// (disabled or archived, or no default): a draft may name such an integration, only scheduling it is
 	// refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a
 	// 409 postal_address_required while the Workspace has no postal address (`postalAddress` of
-	// `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
-	// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
-	// email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
-	// 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
+	// `GET /workspace`, set only in the app, ADR 0156) and a 409 consent_statement_required while
+	// `consentStatementRequired` of `GET /workspace` is true (stated only in the app, ADR 0268). An email
+	// broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400
+	// naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
 	// reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts
 	// when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time
 	// in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already
@@ -1581,10 +1638,10 @@ type Invoker interface {
 	// (disabled or archived, or no default): a draft may name such an integration, only scheduling it is
 	// refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a
 	// 409 postal_address_required while the Workspace has no postal address (`postalAddress` of
-	// `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
-	// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
-	// email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
-	// 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
+	// `GET /workspace`, set only in the app, ADR 0156) and a 409 consent_statement_required while
+	// `consentStatementRequired` of `GET /workspace` is true (stated only in the app, ADR 0268). An email
+	// broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400
+	// naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
 	// reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts
 	// when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time
 	// in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already
@@ -1770,10 +1827,10 @@ type Invoker interface {
 	// `everything` opt-out standing. It lifts an opt-out whose `via` is `api` only: one with another `via`
 	// is a 409 `unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a
 	// success that lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and
-	// records no Confirmation: a Workspace that requires confirmed opt-in still needs one for an address
-	// that left everything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and
-	// leaves a Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the
-	// order of consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
+	// records no Confirmation: a contact whose consent is required still needs one for an address that
+	// left everything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and leaves a
+	// Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the order of
+	// consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
 	//
 	// POST /unsubscribe-lifts
 	UnsubscribeLiftsCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribeLiftsCreateParams, options ...RequestOption) (UnsubscribeLiftsCreateRes, error)
@@ -2029,10 +2086,10 @@ type Invoker interface {
 	// (disabled or archived, or no default): a draft may name such an integration, only scheduling it is
 	// refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a
 	// 409 postal_address_required while the Workspace has no postal address (`postalAddress` of
-	// `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
-	// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
-	// email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
-	// 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
+	// `GET /workspace`, set only in the app, ADR 0156) and a 409 consent_statement_required while
+	// `consentStatementRequired` of `GET /workspace` is true (stated only in the app, ADR 0268). An email
+	// broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400
+	// naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
 	// reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts
 	// when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time
 	// in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already
@@ -2085,22 +2142,22 @@ type Invoker interface {
 	// (the rest's minus the Control group's) and its 95% confidence interval. Use it, not credited
 	// figures, to tell what the marketing adds: a credited Order or Result may have come anyway. Empty
 	// while the Control group was never on; only a person turns it on, resets it or changes its share, in
-	// the console.
+	// the app.
 	//
 	// GET /workspace/control-group-report
 	WorkspaceControlGroupReport(ctx context.Context, options ...RequestOption) (WorkspaceControlGroupReportRes, error)
 	// WorkspaceGet invokes Workspace_get operation.
 	//
-	// Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement
-	// tracking default, Link identity token settings, time zone and Send cap. Read the postal address
-	// before arming marketing email: an empty one refuses it, and only a person can set it. Read
-	// `consentStatementRequired` too: while true, marketing email is refused until a person states the
-	// Consent statement in the console. Read the Send cap to explain a slow send or to plan one: a send
-	// larger than what remains of it in the last 24 hours goes out over more than a day. Read confirmed
-	// opt-in to know whether a Contact needs a Confirmation before email reaches it. Read the Engagement
-	// tracking default to know whether a Destination with no consent recorded is tracked. Read-only: no
-	// operation changes the Send cap, the postal address, confirmed opt-in or the Engagement tracking
-	// default.
+	// Read the Workspace the token acts in: its name, postal address, whether marketing email needs a
+	// Verified address, Engagement tracking default, Link identity token settings, time zone and Send cap.
+	// Read the postal address before arming marketing email: an empty one refuses it, and only a person
+	// can set it. Read `consentStatementRequired` too: while true, marketing email is refused until a
+	// person states the Consent statement in the app. Read the Send cap to explain a slow send or to plan
+	// one: a send larger than what remains of it in the last 24 hours goes out over more than a day. Read
+	// `requireVerifiedAddress` to know whether a contact needs `emailVerified` before marketing email
+	// reaches it. Read the Engagement tracking default to know whether a Destination with no consent
+	// recorded is tracked. Read-only: no operation changes the Send cap, the postal address,
+	// `requireVerifiedAddress` or the Engagement tracking default.
 	//
 	// GET /workspace
 	WorkspaceGet(ctx context.Context, options ...RequestOption) (WorkspaceGetRes, error)
@@ -2158,7 +2215,7 @@ type Invoker interface {
 	// Read the Workspace's sending rules (ADR 0134, ADR 0137), to explain a marketing message that waits
 	// or is skipped: a Frequency cap limits the marketing messages one Destination receives per period,
 	// and a Sending window the hours a marketing text goes out in the recipient's local time. Read-only:
-	// only a person changes them, in the console's Workspace settings.
+	// only a person changes them, in the app's Workspace settings.
 	//
 	// GET /workspace/sending-rules
 	WorkspaceSendingRules(ctx context.Context, options ...RequestOption) (WorkspaceSendingRulesRes, error)
@@ -2207,14 +2264,156 @@ func (c *Client) onResponse(ctx context.Context, resp *http.Response) error {
 	return nil
 }
 
+// AdLinksGet invokes AdLinks_get operation.
+//
+// Read the query parameters to paste into each ad platform, and whether visits tagged by them have
+// arrived in the last 30 days. Needs the analytics:read scope.
+//
+// GET /analytics/ad-links
+func (c *Client) AdLinksGet(ctx context.Context, options ...RequestOption) (AdLinksGetRes, error) {
+	res, err := c.sendAdLinksGet(ctx, options...)
+	return res, err
+}
+
+func (c *Client) sendAdLinksGet(ctx context.Context, requestOptions ...RequestOption) (res AdLinksGetRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("AdLinks_get"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/analytics/ad-links"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, AdLinksGetOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [1]string
+	pathParts[0] = "/analytics/ad-links"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, AdLinksGetOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeAdLinksGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // AdSpendBatchUpsert invokes AdSpendBatch_upsert operation.
 //
 // Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you send again
 // replaces the one before, so send the last days again whenever the platform corrects them. A day the
-// platform no longer reports is sent as a row that spent `0`.
+// platform no longer reports is sent as a row that spent `0`. A Connection that reads the same
+// campaigns and days deletes your rows when a member chose so, and else both are added up.
 //
-// A row that is refused does not stop the others. Two rows of one request for the same account,
-// campaign and day are both refused: add up what they spent first.
+// A row that breaks this schema, such as negative `clicks` or a too long `campaignId`, refuses the
+// whole request. A row refused for another reason does not stop the others. Two rows of one request
+// for the same account, campaign and day are both refused: add up what they spent first.
 //
 // POST /ad-spend/batch
 func (c *Client) AdSpendBatchUpsert(ctx context.Context, request *UpsertAdSpendInput, params AdSpendBatchUpsertParams, options ...RequestOption) (AdSpendBatchUpsertRes, error) {
@@ -2383,7 +2582,7 @@ func (c *Client) sendAdSpendBatchUpsert(ctx context.Context, request *UpsertAdSp
 // AdSpendDelete invokes AdSpend_delete operation.
 //
 // Delete one row of ad spend. A row of an entry made by hand is refused with 409: a member changes the
-// entry in the console.
+// entry in the app.
 //
 // DELETE /ad-spend/{adSpendId}
 func (c *Client) AdSpendDelete(ctx context.Context, params AdSpendDeleteParams, options ...RequestOption) (AdSpendDeleteRes, error) {
@@ -2745,6 +2944,1308 @@ func (c *Client) sendAdSpendList(ctx context.Context, params AdSpendListParams, 
 
 	stage = "DecodeResponse"
 	result, err := decodeAdSpendListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AdSpendReadingsGet invokes AdSpendReadings_get operation.
+//
+// Read whether and how the Connection's ad spend is read.
+//
+// GET /connections/{connectionId}/ad-spend-reading
+func (c *Client) AdSpendReadingsGet(ctx context.Context, params AdSpendReadingsGetParams, options ...RequestOption) (AdSpendReadingsGetRes, error) {
+	res, err := c.sendAdSpendReadingsGet(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendAdSpendReadingsGet(ctx context.Context, params AdSpendReadingsGetParams, requestOptions ...RequestOption) (res AdSpendReadingsGetRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("AdSpendReadings_get"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/connections/{connectionId}/ad-spend-reading"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, AdSpendReadingsGetOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/connections/"
+	{
+		// Encode "connectionId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "connectionId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ConnectionID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/ad-spend-reading"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, AdSpendReadingsGetOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeAdSpendReadingsGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AdSpendReadingsListSyncRuns invokes AdSpendReadings_listSyncRuns operation.
+//
+// List the reads of the Connection's ad spend, newest first. A run is removed 30 days after it
+// finished.
+//
+// GET /connections/{connectionId}/ad-spend-reading/sync-runs
+func (c *Client) AdSpendReadingsListSyncRuns(ctx context.Context, params AdSpendReadingsListSyncRunsParams, options ...RequestOption) (AdSpendReadingsListSyncRunsRes, error) {
+	res, err := c.sendAdSpendReadingsListSyncRuns(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendAdSpendReadingsListSyncRuns(ctx context.Context, params AdSpendReadingsListSyncRunsParams, requestOptions ...RequestOption) (res AdSpendReadingsListSyncRunsRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("AdSpendReadings_listSyncRuns"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/connections/{connectionId}/ad-spend-reading/sync-runs"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, AdSpendReadingsListSyncRunsOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/connections/"
+	{
+		// Encode "connectionId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "connectionId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ConnectionID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/ad-spend-reading/sync-runs"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "page" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "pageSize" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "pageSize",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.PageSize.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, AdSpendReadingsListSyncRunsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeAdSpendReadingsListSyncRunsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AdSpendReadingsRead invokes AdSpendReadings_read operation.
+//
+// Read now, beside the daily read. Refused with `409` in the states `overlap` and `paused`.
+//
+// POST /connections/{connectionId}/ad-spend-reading/read
+func (c *Client) AdSpendReadingsRead(ctx context.Context, params AdSpendReadingsReadParams, options ...RequestOption) (AdSpendReadingsReadRes, error) {
+	res, err := c.sendAdSpendReadingsRead(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendAdSpendReadingsRead(ctx context.Context, params AdSpendReadingsReadParams, requestOptions ...RequestOption) (res AdSpendReadingsReadRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("AdSpendReadings_read"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/connections/{connectionId}/ad-spend-reading/read"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, AdSpendReadingsReadOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/connections/"
+	{
+		// Encode "connectionId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "connectionId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ConnectionID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/ad-spend-reading/read"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, AdSpendReadingsReadOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeAdSpendReadingsReadResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AdSpendReadingsSettleOverlap invokes AdSpendReadings_settleOverlap operation.
+//
+// Go on with a reading that waits for a choice, and say what becomes of the spend given in the places
+// of `overlap`, now and in later reads. Refused with `409` when none waits, or when other places wait
+// than `places` names: read them again. A paused reading takes the choice too.
+//
+// POST /connections/{connectionId}/ad-spend-reading/settle-overlap
+func (c *Client) AdSpendReadingsSettleOverlap(ctx context.Context, request *SettleAdSpendOverlapInput, params AdSpendReadingsSettleOverlapParams, options ...RequestOption) (AdSpendReadingsSettleOverlapRes, error) {
+	res, err := c.sendAdSpendReadingsSettleOverlap(ctx, request, params, options...)
+	return res, err
+}
+
+func (c *Client) sendAdSpendReadingsSettleOverlap(ctx context.Context, request *SettleAdSpendOverlapInput, params AdSpendReadingsSettleOverlapParams, requestOptions ...RequestOption) (res AdSpendReadingsSettleOverlapRes, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("AdSpendReadings_settleOverlap"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/connections/{connectionId}/ad-spend-reading/settle-overlap"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, AdSpendReadingsSettleOverlapOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/connections/"
+	{
+		// Encode "connectionId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "connectionId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ConnectionID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/ad-spend-reading/settle-overlap"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAdSpendReadingsSettleOverlapRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, AdSpendReadingsSettleOverlapOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeAdSpendReadingsSettleOverlapResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AdSpendReadingsTurnOff invokes AdSpendReadings_turnOff operation.
+//
+// Read no more. The spend that was read stays.
+//
+// POST /connections/{connectionId}/ad-spend-reading/turn-off
+func (c *Client) AdSpendReadingsTurnOff(ctx context.Context, params AdSpendReadingsTurnOffParams, options ...RequestOption) (AdSpendReadingsTurnOffRes, error) {
+	res, err := c.sendAdSpendReadingsTurnOff(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendAdSpendReadingsTurnOff(ctx context.Context, params AdSpendReadingsTurnOffParams, requestOptions ...RequestOption) (res AdSpendReadingsTurnOffRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("AdSpendReadings_turnOff"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/connections/{connectionId}/ad-spend-reading/turn-off"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, AdSpendReadingsTurnOffOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/connections/"
+	{
+		// Encode "connectionId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "connectionId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ConnectionID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/ad-spend-reading/turn-off"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, AdSpendReadingsTurnOffOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeAdSpendReadingsTurnOffResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AdSpendReadingsTurnOn invokes AdSpendReadings_turnOn operation.
+//
+// Read the Connection's ad spend from now on: the history first, then the last 30 days anew each day.
+// Refused with `409` when the provider tells none.
+//
+// POST /connections/{connectionId}/ad-spend-reading/turn-on
+func (c *Client) AdSpendReadingsTurnOn(ctx context.Context, params AdSpendReadingsTurnOnParams, options ...RequestOption) (AdSpendReadingsTurnOnRes, error) {
+	res, err := c.sendAdSpendReadingsTurnOn(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendAdSpendReadingsTurnOn(ctx context.Context, params AdSpendReadingsTurnOnParams, requestOptions ...RequestOption) (res AdSpendReadingsTurnOnRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("AdSpendReadings_turnOn"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/connections/{connectionId}/ad-spend-reading/turn-on"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, AdSpendReadingsTurnOnOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/connections/"
+	{
+		// Encode "connectionId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "connectionId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ConnectionID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/ad-spend-reading/turn-on"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, AdSpendReadingsTurnOnOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeAdSpendReadingsTurnOnResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AnalyticsCampaignsList invokes AnalyticsCampaigns_list operation.
+//
+// Read what each campaign cost and brought over a period, the last 30 days without dates. An Order
+// belongs to the last source before it that is not direct, within the Ad window. This is another rule
+// than that of `attributedRevenue`, the credit of messages: an Order may stand in both, so never add
+// the two up. Never add up amounts of two currencies.
+//
+// GET /analytics/campaigns
+func (c *Client) AnalyticsCampaignsList(ctx context.Context, params AnalyticsCampaignsListParams, options ...RequestOption) (AnalyticsCampaignsListRes, error) {
+	res, err := c.sendAnalyticsCampaignsList(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendAnalyticsCampaignsList(ctx context.Context, params AnalyticsCampaignsListParams, requestOptions ...RequestOption) (res AnalyticsCampaignsListRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("AnalyticsCampaigns_list"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/analytics/campaigns"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, AnalyticsCampaignsListOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [1]string
+	pathParts[0] = "/analytics/campaigns"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "page" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "pageSize" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "pageSize",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.PageSize.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "from" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "from",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.From.Get(); ok {
+				return e.EncodeValue(conv.DateToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "to" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "to",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.To.Get(); ok {
+				return e.EncodeValue(conv.DateToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, AnalyticsCampaignsListOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeAnalyticsCampaignsListResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -4510,11 +6011,11 @@ func (c *Client) sendAutomationsList(ctx context.Context, params AutomationsList
 // for the step's channel): only publishing is refused. So is a WhatsApp step whose template Meta does
 // not offer as written. 409 for an archived automation too, and 409 postal_address_required when the
 // version has an email send step and the Workspace has no postal address (`postalAddress` of
-// `GET /workspace`, set only in the console, ADR 0156), and 409 consent_statement_required when the
+// `GET /workspace`, set only in the app, ADR 0156), and 409 consent_statement_required when the
 // version has an email send step and `consentStatementRequired` of `GET /workspace` is true (stated
-// only in the console, ADR 0268). 409 unverified_from when a send step sends from a From on no
-// verified sending domain (ADR 0233): the From being the integration's, which the detail names; a step
-// through a test inbox is never refused. Needs the automations:publish scope.
+// only in the app, ADR 0268). 409 unverified_from when a send step sends from a From on no verified
+// sending domain (ADR 0233): the From being the integration's, which the detail names; a step through
+// a test inbox is never refused. Needs the automations:publish scope.
 //
 // POST /automations/{automationId}/publish
 func (c *Client) AutomationsPublish(ctx context.Context, params AutomationsPublishParams, options ...RequestOption) (AutomationsPublishRes, error) {
@@ -7178,16 +8679,15 @@ func (c *Client) sendCapturedMessagesList(ctx context.Context, params CapturedMe
 //
 // Ask for a double opt-in confirmation email to the contact's email address (ADR 0013): it is sent by
 // a job through the Workspace's confirmation email, whose link records a Confirmation with provenance
-// `double_opt_in` when the person presses Confirm. An address that already holds a Confirmation gets
-// no mail and the outcome is `alreadyConfirmed`; the answer is a 200 either way, with the outcome
-// `sent` when the email is on its way. 409 `confirmation_email_required` while the Workspace has no
-// confirmation email set up; 409 when the address opted out of everything or is suppressed, naming
-// which: soliciting a person who left is itself a violation, and only the person returns, through a
-// form or the Preference page. 400 when the contact has no email address. At most 3 confirmation
-// emails reach an address in 24 hours, whoever asks: a fourth is a 429 with `Retry-After`, and so is
-// one past the higher cap the Instance keeps for an address across all its Workspaces. It works
-// whether or not the Workspace requires confirmed opt-in. Send-class: needs the confirmations:send
-// scope, and mcp:send over MCP.
+// `double_opt_in` and verifies the address when the person presses Confirm. A verified address that
+// holds a Confirmation gets no mail: a 200 with the outcome `alreadyConfirmed`, where the others are
+// `sent`. 409 `confirmation_email_required` while the Workspace has no confirmation email set up; 409
+// when the address opted out of everything or is suppressed, naming which: soliciting a person who
+// left is itself a violation, and only the person returns, through a form or the Preference page. 400
+// when the contact has no email address. At most 3 confirmation emails reach an address in 24 hours,
+// whoever asks: a fourth is a 429 with `Retry-After`, and so is one past the higher cap the Instance
+// keeps for an address across all its Workspaces. It works whether or not the Workspace requires a
+// Verified address. Send-class: needs the confirmations:send scope, and mcp:send over MCP.
 //
 // POST /contacts/{contactId}/confirmation-requests
 func (c *Client) ConfirmationRequestsCreate(ctx context.Context, params ConfirmationRequestsCreateParams, options ...RequestOption) (ConfirmationRequestsCreateRes, error) {
@@ -14134,10 +15634,10 @@ func (c *Client) sendEmailBroadcastsReview(ctx context.Context, params EmailBroa
 // (disabled or archived, or no default): a draft may name such an integration, only scheduling it is
 // refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a
 // 409 postal_address_required while the Workspace has no postal address (`postalAddress` of
-// `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
-// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
-// email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
-// 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
+// `GET /workspace`, set only in the app, ADR 0156) and a 409 consent_statement_required while
+// `consentStatementRequired` of `GET /workspace` is true (stated only in the app, ADR 0268). An email
+// broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400
+// naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
 // reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts
 // when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time
 // in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already
@@ -18773,8 +20273,8 @@ func (c *Client) sendImagesList(ctx context.Context, params ImagesListParams, re
 // Create the first API token of a Workspace from the Instance's bootstrap token, without any other
 // credential. The bootstrap token works once: after the call that mints, every call that presents it
 // is refused with 409 `bootstrap_token_spent`, also once the minted token is revoked, and further
-// tokens are created by an Owner or Admin in the console. A refused input does not spend it. It takes
-// no `Idempotency-Key`: keys are kept per API token, and this call is made with none.
+// tokens are created by an Owner or Admin in the app. A refused input does not spend it. It takes no
+// `Idempotency-Key`: keys are kept per API token, and this call is made with none.
 //
 // POST /initial-tokens
 func (c *Client) InitialTokensCreate(ctx context.Context, request *CreateAPITokenInput, options ...RequestOption) (InitialTokensCreateRes, error) {
@@ -21926,7 +23426,7 @@ func (c *Client) sendOrganizationPeopleList(ctx context.Context, params Organiza
 
 // OrganizationWorkspacesCreate invokes OrganizationWorkspaces_create operation.
 //
-// Create a Workspace in the Organization, by the rules of the console. It needs an Owner, who is an
+// Create a Workspace in the Organization, by the rules of the app. It needs an Owner, who is an
 // Organization Owner. It may answer with one API token of the new Workspace. A token's secret is
 // answered once: when the answer of a request with an `Idempotency-Key` was lost on the server, a
 // repeat answers the Workspace that request made, with a null `apiToken`.
@@ -23210,7 +24710,7 @@ func (c *Client) sendPrivacyErasuresCreate(ctx context.Context, request *Privacy
 //
 // Discover the effective Provider implementations on this Instance, every one in one response: a
 // bounded set, with no cursor and no total. Connections that require browser authorization are set up
-// in the console.
+// in the app.
 //
 // GET /providers
 func (c *Client) ProvidersList(ctx context.Context, options ...RequestOption) (ProvidersListRes, error) {
@@ -26705,10 +28205,10 @@ func (c *Client) sendSMSBroadcastsReview(ctx context.Context, params SMSBroadcas
 // (disabled or archived, or no default): a draft may name such an integration, only scheduling it is
 // refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a
 // 409 postal_address_required while the Workspace has no postal address (`postalAddress` of
-// `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
-// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
-// email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
-// 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
+// `GET /workspace`, set only in the app, ADR 0156) and a 409 consent_statement_required while
+// `consentStatementRequired` of `GET /workspace` is true (stated only in the app, ADR 0268). An email
+// broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400
+// naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
 // reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts
 // when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time
 // in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already
@@ -35369,10 +36869,10 @@ func (c *Client) sendTelegramBroadcastsReview(ctx context.Context, params Telegr
 // (disabled or archived, or no default): a draft may name such an integration, only scheduling it is
 // refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a
 // 409 postal_address_required while the Workspace has no postal address (`postalAddress` of
-// `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
-// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
-// email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
-// 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
+// `GET /workspace`, set only in the app, ADR 0156) and a 409 consent_statement_required while
+// `consentStatementRequired` of `GET /workspace` is true (stated only in the app, ADR 0268). An email
+// broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400
+// naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
 // reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts
 // when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time
 // in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already
@@ -39933,10 +41433,10 @@ func (c *Client) sendTrackingDomainsVerify(ctx context.Context, params TrackingD
 // `everything` opt-out standing. It lifts an opt-out whose `via` is `api` only: one with another `via`
 // is a 409 `unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a
 // success that lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and
-// records no Confirmation: a Workspace that requires confirmed opt-in still needs one for an address
-// that left everything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and
-// leaves a Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the
-// order of consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
+// records no Confirmation: a contact whose consent is required still needs one for an address that
+// left everything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and leaves a
+// Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the order of
+// consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
 //
 // POST /unsubscribe-lifts
 func (c *Client) UnsubscribeLiftsCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribeLiftsCreateParams, options ...RequestOption) (UnsubscribeLiftsCreateRes, error) {
@@ -45804,10 +47304,10 @@ func (c *Client) sendWhatsappBroadcastsReview(ctx context.Context, params Whatsa
 // (disabled or archived, or no default): a draft may name such an integration, only scheduling it is
 // refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a
 // 409 postal_address_required while the Workspace has no postal address (`postalAddress` of
-// `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
-// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
-// email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
-// 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
+// `GET /workspace`, set only in the app, ADR 0156) and a 409 consent_statement_required while
+// `consentStatementRequired` of `GET /workspace` is true (stated only in the app, ADR 0268). An email
+// broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400
+// naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
 // reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts
 // when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time
 // in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already
@@ -46944,7 +48444,7 @@ func (c *Client) sendWhatsappStartLinksIssue(ctx context.Context, request *Issue
 // (the rest's minus the Control group's) and its 95% confidence interval. Use it, not credited
 // figures, to tell what the marketing adds: a credited Order or Result may have come anyway. Empty
 // while the Control group was never on; only a person turns it on, resets it or changes its share, in
-// the console.
+// the app.
 //
 // GET /workspace/control-group-report
 func (c *Client) WorkspaceControlGroupReport(ctx context.Context, options ...RequestOption) (WorkspaceControlGroupReportRes, error) {
@@ -47083,16 +48583,16 @@ func (c *Client) sendWorkspaceControlGroupReport(ctx context.Context, requestOpt
 
 // WorkspaceGet invokes Workspace_get operation.
 //
-// Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement
-// tracking default, Link identity token settings, time zone and Send cap. Read the postal address
-// before arming marketing email: an empty one refuses it, and only a person can set it. Read
-// `consentStatementRequired` too: while true, marketing email is refused until a person states the
-// Consent statement in the console. Read the Send cap to explain a slow send or to plan one: a send
-// larger than what remains of it in the last 24 hours goes out over more than a day. Read confirmed
-// opt-in to know whether a Contact needs a Confirmation before email reaches it. Read the Engagement
-// tracking default to know whether a Destination with no consent recorded is tracked. Read-only: no
-// operation changes the Send cap, the postal address, confirmed opt-in or the Engagement tracking
-// default.
+// Read the Workspace the token acts in: its name, postal address, whether marketing email needs a
+// Verified address, Engagement tracking default, Link identity token settings, time zone and Send cap.
+// Read the postal address before arming marketing email: an empty one refuses it, and only a person
+// can set it. Read `consentStatementRequired` too: while true, marketing email is refused until a
+// person states the Consent statement in the app. Read the Send cap to explain a slow send or to plan
+// one: a send larger than what remains of it in the last 24 hours goes out over more than a day. Read
+// `requireVerifiedAddress` to know whether a contact needs `emailVerified` before marketing email
+// reaches it. Read the Engagement tracking default to know whether a Destination with no consent
+// recorded is tracked. Read-only: no operation changes the Send cap, the postal address,
+// `requireVerifiedAddress` or the Engagement tracking default.
 //
 // GET /workspace
 func (c *Client) WorkspaceGet(ctx context.Context, options ...RequestOption) (WorkspaceGetRes, error) {
@@ -48361,7 +49861,7 @@ func (c *Client) sendWorkspaceResultsUpdate(ctx context.Context, request *Update
 // Read the Workspace's sending rules (ADR 0134, ADR 0137), to explain a marketing message that waits
 // or is skipped: a Frequency cap limits the marketing messages one Destination receives per period,
 // and a Sending window the hours a marketing text goes out in the recipient's local time. Read-only:
-// only a person changes them, in the console's Workspace settings.
+// only a person changes them, in the app's Workspace settings.
 //
 // GET /workspace/sending-rules
 func (c *Client) WorkspaceSendingRules(ctx context.Context, options ...RequestOption) (WorkspaceSendingRulesRes, error) {

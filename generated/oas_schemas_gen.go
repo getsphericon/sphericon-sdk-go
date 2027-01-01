@@ -921,6 +921,243 @@ func (s *AccountCallback) SetVerifyToken(val OptString) {
 
 type AdCampaignName string
 
+// The query parameters to paste into one ad platform, with the platform's own placeholders.
+// Ref: #/components/schemas/AdLink
+type AdLink struct {
+	ID string `json:"id"`
+	// The platform's name.
+	Name string `json:"name"`
+	// The field the step is about, in the platform's own words.
+	Field  string     `json:"field"`
+	Step   AdLinkStep `json:"step"`
+	Suffix string     `json:"suffix"`
+}
+
+// GetID returns the value of ID.
+func (s *AdLink) GetID() string {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *AdLink) GetName() string {
+	return s.Name
+}
+
+// GetField returns the value of Field.
+func (s *AdLink) GetField() string {
+	return s.Field
+}
+
+// GetStep returns the value of Step.
+func (s *AdLink) GetStep() AdLinkStep {
+	return s.Step
+}
+
+// GetSuffix returns the value of Suffix.
+func (s *AdLink) GetSuffix() string {
+	return s.Suffix
+}
+
+// SetID sets the value of ID.
+func (s *AdLink) SetID(val string) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *AdLink) SetName(val string) {
+	s.Name = val
+}
+
+// SetField sets the value of Field.
+func (s *AdLink) SetField(val string) {
+	s.Field = val
+}
+
+// SetStep sets the value of Step.
+func (s *AdLink) SetStep(val AdLinkStep) {
+	s.Step = val
+}
+
+// SetSuffix sets the value of Suffix.
+func (s *AdLink) SetSuffix(val string) {
+	s.Suffix = val
+}
+
+// What a person does with a link suffix in its ad platform.
+// Ref: #/components/schemas/AdLinkStep
+type AdLinkStep string
+
+const (
+	AdLinkStepPaste         AdLinkStep = "paste"
+	AdLinkStepNameCampaigns AdLinkStep = "name_campaigns"
+	AdLinkStepAddToAddress  AdLinkStep = "add_to_address"
+)
+
+// AllValues returns all AdLinkStep values.
+func (AdLinkStep) AllValues() []AdLinkStep {
+	return []AdLinkStep{
+		AdLinkStepPaste,
+		AdLinkStepNameCampaigns,
+		AdLinkStepAddToAddress,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdLinkStep) MarshalText() ([]byte, error) {
+	switch s {
+	case AdLinkStepPaste:
+		return []byte(s), nil
+	case AdLinkStepNameCampaigns:
+		return []byte(s), nil
+	case AdLinkStepAddToAddress:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdLinkStep) UnmarshalText(data []byte) error {
+	switch AdLinkStep(data) {
+	case AdLinkStepPaste:
+		*s = AdLinkStepPaste
+		return nil
+	case AdLinkStepNameCampaigns:
+		*s = AdLinkStepNameCampaigns
+		return nil
+	case AdLinkStepAddToAddress:
+		*s = AdLinkStepAddToAddress
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The link suffixes of the ad platforms, and whether visits tagged by them arrive.
+// Ref: #/components/schemas/AdLinksResource
+type AdLinksResource struct {
+	Links []AdLink `json:"links"`
+	// The Report days the arrivals are read over: the last 30.
+	Period AnalyticsDays `json:"period"`
+	// When the last visit of the period with a `utm_id` came; null when none did.
+	LastTaggedAt NilTimestamp `json:"lastTaggedAt"`
+	// The paid visits of the period that came without a `utm_id`.
+	UntaggedVisits int32 `json:"untaggedVisits"`
+	// The largest groups of them, 20 at most.
+	Untagged []UntaggedPaidVisits `json:"untagged"`
+}
+
+// GetLinks returns the value of Links.
+func (s *AdLinksResource) GetLinks() []AdLink {
+	return s.Links
+}
+
+// GetPeriod returns the value of Period.
+func (s *AdLinksResource) GetPeriod() AnalyticsDays {
+	return s.Period
+}
+
+// GetLastTaggedAt returns the value of LastTaggedAt.
+func (s *AdLinksResource) GetLastTaggedAt() NilTimestamp {
+	return s.LastTaggedAt
+}
+
+// GetUntaggedVisits returns the value of UntaggedVisits.
+func (s *AdLinksResource) GetUntaggedVisits() int32 {
+	return s.UntaggedVisits
+}
+
+// GetUntagged returns the value of Untagged.
+func (s *AdLinksResource) GetUntagged() []UntaggedPaidVisits {
+	return s.Untagged
+}
+
+// SetLinks sets the value of Links.
+func (s *AdLinksResource) SetLinks(val []AdLink) {
+	s.Links = val
+}
+
+// SetPeriod sets the value of Period.
+func (s *AdLinksResource) SetPeriod(val AnalyticsDays) {
+	s.Period = val
+}
+
+// SetLastTaggedAt sets the value of LastTaggedAt.
+func (s *AdLinksResource) SetLastTaggedAt(val NilTimestamp) {
+	s.LastTaggedAt = val
+}
+
+// SetUntaggedVisits sets the value of UntaggedVisits.
+func (s *AdLinksResource) SetUntaggedVisits(val int32) {
+	s.UntaggedVisits = val
+}
+
+// SetUntagged sets the value of Untagged.
+func (s *AdLinksResource) SetUntagged(val []UntaggedPaidVisits) {
+	s.Untagged = val
+}
+
+// AdLinksResourceHeaders wraps AdLinksResource with response headers.
+type AdLinksResourceHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           AdLinksResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *AdLinksResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *AdLinksResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *AdLinksResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *AdLinksResourceHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *AdLinksResourceHeaders) GetResponse() AdLinksResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *AdLinksResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *AdLinksResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *AdLinksResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *AdLinksResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *AdLinksResourceHeaders) SetResponse(val AdLinksResource) {
+	s.Response = val
+}
+
+func (*AdLinksResourceHeaders) adLinksGetRes() {}
+
 type AdPlatformID string
 
 // Per-row result of an ad spend batch, in request order.
@@ -1172,9 +1409,10 @@ func (s *AdSpendInput) SetClicks(val OptNilAdSpendCount) {
 type AdSpendOrigin string
 
 const (
-	AdSpendOriginFile   AdSpendOrigin = "file"
-	AdSpendOriginAPI    AdSpendOrigin = "api"
-	AdSpendOriginManual AdSpendOrigin = "manual"
+	AdSpendOriginFile       AdSpendOrigin = "file"
+	AdSpendOriginAPI        AdSpendOrigin = "api"
+	AdSpendOriginManual     AdSpendOrigin = "manual"
+	AdSpendOriginConnection AdSpendOrigin = "connection"
 )
 
 // AllValues returns all AdSpendOrigin values.
@@ -1183,6 +1421,7 @@ func (AdSpendOrigin) AllValues() []AdSpendOrigin {
 		AdSpendOriginFile,
 		AdSpendOriginAPI,
 		AdSpendOriginManual,
+		AdSpendOriginConnection,
 	}
 }
 
@@ -1194,6 +1433,8 @@ func (s AdSpendOrigin) MarshalText() ([]byte, error) {
 	case AdSpendOriginAPI:
 		return []byte(s), nil
 	case AdSpendOriginManual:
+		return []byte(s), nil
+	case AdSpendOriginConnection:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1211,6 +1452,107 @@ func (s *AdSpendOrigin) UnmarshalText(data []byte) error {
 		return nil
 	case AdSpendOriginManual:
 		*s = AdSpendOriginManual
+		return nil
+	case AdSpendOriginConnection:
+		*s = AdSpendOriginConnection
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A place that holds ad spend of the same campaigns and days.
+// Ref: #/components/schemas/AdSpendOverlap
+type AdSpendOverlap struct {
+	// Who gave it.
+	Origin AdSpendOrigin `json:"origin"`
+	// The ad account; null for the rows of none.
+	AccountID NilString `json:"accountId"`
+	// The first campaigns, by name, or by id where there is none.
+	Campaigns []string `json:"campaigns"`
+	// How many campaigns there are beyond those.
+	MoreCampaigns int32 `json:"moreCampaigns"`
+}
+
+// GetOrigin returns the value of Origin.
+func (s *AdSpendOverlap) GetOrigin() AdSpendOrigin {
+	return s.Origin
+}
+
+// GetAccountID returns the value of AccountID.
+func (s *AdSpendOverlap) GetAccountID() NilString {
+	return s.AccountID
+}
+
+// GetCampaigns returns the value of Campaigns.
+func (s *AdSpendOverlap) GetCampaigns() []string {
+	return s.Campaigns
+}
+
+// GetMoreCampaigns returns the value of MoreCampaigns.
+func (s *AdSpendOverlap) GetMoreCampaigns() int32 {
+	return s.MoreCampaigns
+}
+
+// SetOrigin sets the value of Origin.
+func (s *AdSpendOverlap) SetOrigin(val AdSpendOrigin) {
+	s.Origin = val
+}
+
+// SetAccountID sets the value of AccountID.
+func (s *AdSpendOverlap) SetAccountID(val NilString) {
+	s.AccountID = val
+}
+
+// SetCampaigns sets the value of Campaigns.
+func (s *AdSpendOverlap) SetCampaigns(val []string) {
+	s.Campaigns = val
+}
+
+// SetMoreCampaigns sets the value of MoreCampaigns.
+func (s *AdSpendOverlap) SetMoreCampaigns(val int32) {
+	s.MoreCampaigns = val
+}
+
+// What becomes of ad spend given by hand, by file or through the API for the campaigns and days a
+// Connection reads. It holds for the places of `overlap` and for every read from then on, and any
+// other place is asked about.
+// Ref: #/components/schemas/AdSpendOverlapChoice
+type AdSpendOverlapChoice string
+
+const (
+	AdSpendOverlapChoiceReplace AdSpendOverlapChoice = "replace"
+	AdSpendOverlapChoiceAdd     AdSpendOverlapChoice = "add"
+)
+
+// AllValues returns all AdSpendOverlapChoice values.
+func (AdSpendOverlapChoice) AllValues() []AdSpendOverlapChoice {
+	return []AdSpendOverlapChoice{
+		AdSpendOverlapChoiceReplace,
+		AdSpendOverlapChoiceAdd,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdSpendOverlapChoice) MarshalText() ([]byte, error) {
+	switch s {
+	case AdSpendOverlapChoiceReplace:
+		return []byte(s), nil
+	case AdSpendOverlapChoiceAdd:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdSpendOverlapChoice) UnmarshalText(data []byte) error {
+	switch AdSpendOverlapChoice(data) {
+	case AdSpendOverlapChoiceReplace:
+		*s = AdSpendOverlapChoiceReplace
+		return nil
+	case AdSpendOverlapChoiceAdd:
+		*s = AdSpendOverlapChoiceAdd
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -1319,12 +1661,246 @@ func (s *AdSpendPageHeaders) SetResponse(val AdSpendPage) {
 
 func (*AdSpendPageHeaders) adSpendListRes() {}
 
+// A place that spend was given in, as `overlap` names it.
+// Ref: #/components/schemas/AdSpendPlace
+type AdSpendPlace struct {
+	// Who gave it.
+	Origin AdSpendOrigin `json:"origin"`
+	// The ad account; null for the rows of none.
+	AccountID NilAdPlatformID `json:"accountId"`
+}
+
+// GetOrigin returns the value of Origin.
+func (s *AdSpendPlace) GetOrigin() AdSpendOrigin {
+	return s.Origin
+}
+
+// GetAccountID returns the value of AccountID.
+func (s *AdSpendPlace) GetAccountID() NilAdPlatformID {
+	return s.AccountID
+}
+
+// SetOrigin sets the value of Origin.
+func (s *AdSpendPlace) SetOrigin(val AdSpendOrigin) {
+	s.Origin = val
+}
+
+// SetAccountID sets the value of AccountID.
+func (s *AdSpendPlace) SetAccountID(val NilAdPlatformID) {
+	s.AccountID = val
+}
+
+// The reading of a Connection's ad spend.
+// Ref: #/components/schemas/AdSpendReading
+type AdSpendReading struct {
+	// Null while it is not turned on.
+	Reading NilAdSpendReadingSettings `json:"reading"`
+}
+
+// GetReading returns the value of Reading.
+func (s *AdSpendReading) GetReading() NilAdSpendReadingSettings {
+	return s.Reading
+}
+
+// SetReading sets the value of Reading.
+func (s *AdSpendReading) SetReading(val NilAdSpendReadingSettings) {
+	s.Reading = val
+}
+
+// AdSpendReadingHeaders wraps AdSpendReading with response headers.
+type AdSpendReadingHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           AdSpendReading
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *AdSpendReadingHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *AdSpendReadingHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *AdSpendReadingHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *AdSpendReadingHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *AdSpendReadingHeaders) GetResponse() AdSpendReading {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *AdSpendReadingHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *AdSpendReadingHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *AdSpendReadingHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *AdSpendReadingHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *AdSpendReadingHeaders) SetResponse(val AdSpendReading) {
+	s.Response = val
+}
+
+func (*AdSpendReadingHeaders) adSpendReadingsGetRes()           {}
+func (*AdSpendReadingHeaders) adSpendReadingsReadRes()          {}
+func (*AdSpendReadingHeaders) adSpendReadingsSettleOverlapRes() {}
+func (*AdSpendReadingHeaders) adSpendReadingsTurnOffRes()       {}
+func (*AdSpendReadingHeaders) adSpendReadingsTurnOnRes()        {}
+
+// The reading of a Connection's ad spend that is turned on.
+// Ref: #/components/schemas/AdSpendReadingSettings
+type AdSpendReadingSettings struct {
+	// Where it stands.
+	State AdSpendReadingState `json:"state"`
+	// When a period was last read whole; null before the first.
+	LastReadAt NilTimestamp `json:"lastReadAt"`
+	// When the next read or try is due; null while the reading waits or is paused.
+	NextReadAt NilTimestamp `json:"nextReadAt"`
+	// Why the last read failed; null once one succeeds.
+	Error NilSyncRunErrorCode `json:"error"`
+	// While the reading waits for a choice, the first places without one that it met.
+	Overlap []AdSpendOverlap `json:"overlap"`
+}
+
+// GetState returns the value of State.
+func (s *AdSpendReadingSettings) GetState() AdSpendReadingState {
+	return s.State
+}
+
+// GetLastReadAt returns the value of LastReadAt.
+func (s *AdSpendReadingSettings) GetLastReadAt() NilTimestamp {
+	return s.LastReadAt
+}
+
+// GetNextReadAt returns the value of NextReadAt.
+func (s *AdSpendReadingSettings) GetNextReadAt() NilTimestamp {
+	return s.NextReadAt
+}
+
+// GetError returns the value of Error.
+func (s *AdSpendReadingSettings) GetError() NilSyncRunErrorCode {
+	return s.Error
+}
+
+// GetOverlap returns the value of Overlap.
+func (s *AdSpendReadingSettings) GetOverlap() []AdSpendOverlap {
+	return s.Overlap
+}
+
+// SetState sets the value of State.
+func (s *AdSpendReadingSettings) SetState(val AdSpendReadingState) {
+	s.State = val
+}
+
+// SetLastReadAt sets the value of LastReadAt.
+func (s *AdSpendReadingSettings) SetLastReadAt(val NilTimestamp) {
+	s.LastReadAt = val
+}
+
+// SetNextReadAt sets the value of NextReadAt.
+func (s *AdSpendReadingSettings) SetNextReadAt(val NilTimestamp) {
+	s.NextReadAt = val
+}
+
+// SetError sets the value of Error.
+func (s *AdSpendReadingSettings) SetError(val NilSyncRunErrorCode) {
+	s.Error = val
+}
+
+// SetOverlap sets the value of Overlap.
+func (s *AdSpendReadingSettings) SetOverlap(val []AdSpendOverlap) {
+	s.Overlap = val
+}
+
+// Where the reading of a Connection's ad spend stands.
+// Ref: #/components/schemas/AdSpendReadingState
+type AdSpendReadingState string
+
+const (
+	AdSpendReadingStateHistory   AdSpendReadingState = "history"
+	AdSpendReadingStateFollowing AdSpendReadingState = "following"
+	AdSpendReadingStateOverlap   AdSpendReadingState = "overlap"
+	AdSpendReadingStatePaused    AdSpendReadingState = "paused"
+)
+
+// AllValues returns all AdSpendReadingState values.
+func (AdSpendReadingState) AllValues() []AdSpendReadingState {
+	return []AdSpendReadingState{
+		AdSpendReadingStateHistory,
+		AdSpendReadingStateFollowing,
+		AdSpendReadingStateOverlap,
+		AdSpendReadingStatePaused,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdSpendReadingState) MarshalText() ([]byte, error) {
+	switch s {
+	case AdSpendReadingStateHistory:
+		return []byte(s), nil
+	case AdSpendReadingStateFollowing:
+		return []byte(s), nil
+	case AdSpendReadingStateOverlap:
+		return []byte(s), nil
+	case AdSpendReadingStatePaused:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdSpendReadingState) UnmarshalText(data []byte) error {
+	switch AdSpendReadingState(data) {
+	case AdSpendReadingStateHistory:
+		*s = AdSpendReadingStateHistory
+		return nil
+	case AdSpendReadingStateFollowing:
+		*s = AdSpendReadingStateFollowing
+		return nil
+	case AdSpendReadingStateOverlap:
+		*s = AdSpendReadingStateOverlap
+		return nil
+	case AdSpendReadingStatePaused:
+		*s = AdSpendReadingStatePaused
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // What one advertising campaign spent on one day, as one origin gave it.
 // Ref: #/components/schemas/AdSpendResource
 type AdSpendResource struct {
 	// Unique identifier: it stays when the row is sent again.
 	ID EntityID `json:"id"`
-	// Where the row came from. Rows of two origins stand side by side.
+	// Where the row came from. Rows of two origins stand side by side, unless a Connection replaces the
+	// others.
 	Origin AdSpendOrigin `json:"origin"`
 	// The ad account; null when the origin named none.
 	AccountID NilString `json:"accountId"`
@@ -4192,7 +4768,7 @@ type AttentionItem struct {
 	Severity AttentionSeverity `json:"severity"`
 	// Automations whose quiet Triggers are explained by this Quiet Event source (ADR 0164).
 	AffectedAutomations []AttentionAutomationObject `json:"affectedAutomations"`
-	// The affected object, null when the console's item has no individual object.
+	// The affected object, null when the app's item has no individual object.
 	Object NilAttentionObject `json:"object"`
 	// When the problem began, when known.
 	Since NilTimestamp `json:"since"`
@@ -4442,12 +5018,15 @@ const (
 	AttentionKindWebhookDisabled                     AttentionKind = "webhookDisabled"
 	AttentionKindWebhookDeliveriesLate               AttentionKind = "webhookDeliveriesLate"
 	AttentionKindWarehouseFeedFailing                AttentionKind = "warehouseFeedFailing"
+	AttentionKindAdSpendReadingFailing               AttentionKind = "adSpendReadingFailing"
+	AttentionKindAdSpendOverlap                      AttentionKind = "adSpendOverlap"
 	AttentionKindSendingDomainNotBulkReady           AttentionKind = "sendingDomainNotBulkReady"
 	AttentionKindIntegrationNoInboundAdapter         AttentionKind = "integrationNoInboundAdapter"
 	AttentionKindIntegrationSilentIngestHook         AttentionKind = "integrationSilentIngestHook"
 	AttentionKindIntegrationNumberlessMessages       AttentionKind = "integrationNumberlessMessages"
 	AttentionKindPostalAddressMissing                AttentionKind = "postalAddressMissing"
 	AttentionKindConsentStatementMissing             AttentionKind = "consentStatementMissing"
+	AttentionKindVerifiedAddressRuleHeldBack         AttentionKind = "verifiedAddressRuleHeldBack"
 	AttentionKindNotifyCapReached                    AttentionKind = "notifyCapReached"
 	AttentionKindMailboxProviderRejectsSendingDomain AttentionKind = "mailboxProviderRejectsSendingDomain"
 	AttentionKindEventSourceQuiet                    AttentionKind = "eventSourceQuiet"
@@ -4480,12 +5059,15 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindWebhookDisabled,
 		AttentionKindWebhookDeliveriesLate,
 		AttentionKindWarehouseFeedFailing,
+		AttentionKindAdSpendReadingFailing,
+		AttentionKindAdSpendOverlap,
 		AttentionKindSendingDomainNotBulkReady,
 		AttentionKindIntegrationNoInboundAdapter,
 		AttentionKindIntegrationSilentIngestHook,
 		AttentionKindIntegrationNumberlessMessages,
 		AttentionKindPostalAddressMissing,
 		AttentionKindConsentStatementMissing,
+		AttentionKindVerifiedAddressRuleHeldBack,
 		AttentionKindNotifyCapReached,
 		AttentionKindMailboxProviderRejectsSendingDomain,
 		AttentionKindEventSourceQuiet,
@@ -4542,6 +5124,10 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AttentionKindWarehouseFeedFailing:
 		return []byte(s), nil
+	case AttentionKindAdSpendReadingFailing:
+		return []byte(s), nil
+	case AttentionKindAdSpendOverlap:
+		return []byte(s), nil
 	case AttentionKindSendingDomainNotBulkReady:
 		return []byte(s), nil
 	case AttentionKindIntegrationNoInboundAdapter:
@@ -4553,6 +5139,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindPostalAddressMissing:
 		return []byte(s), nil
 	case AttentionKindConsentStatementMissing:
+		return []byte(s), nil
+	case AttentionKindVerifiedAddressRuleHeldBack:
 		return []byte(s), nil
 	case AttentionKindNotifyCapReached:
 		return []byte(s), nil
@@ -4639,6 +5227,12 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 	case AttentionKindWarehouseFeedFailing:
 		*s = AttentionKindWarehouseFeedFailing
 		return nil
+	case AttentionKindAdSpendReadingFailing:
+		*s = AttentionKindAdSpendReadingFailing
+		return nil
+	case AttentionKindAdSpendOverlap:
+		*s = AttentionKindAdSpendOverlap
+		return nil
 	case AttentionKindSendingDomainNotBulkReady:
 		*s = AttentionKindSendingDomainNotBulkReady
 		return nil
@@ -4656,6 +5250,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindConsentStatementMissing:
 		*s = AttentionKindConsentStatementMissing
+		return nil
+	case AttentionKindVerifiedAddressRuleHeldBack:
+		*s = AttentionKindVerifiedAddressRuleHeldBack
 		return nil
 	case AttentionKindNotifyCapReached:
 		*s = AttentionKindNotifyCapReached
@@ -5896,7 +6493,7 @@ func (s *AttributeLeafKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// What a test of a Contact attribute asks of it, by `kind`.
+// What a test of a Contact attribute or of a detail of its source asks, by `kind`.
 // Ref: #/components/schemas/AttributeTest
 type AttributeTest struct {
 	OneOf AttributeTestSum
@@ -5912,7 +6509,7 @@ func (s *AttributeTest) SetOneOf(val AttributeTestSum) {
 	s.OneOf = val
 }
 
-// What a test of a Contact attribute asks of it, by `kind`.
+// What a test of a Contact attribute or of a detail of its source asks, by `kind`.
 // Ref: #/components/schemas/AttributeTestInput
 type AttributeTestInput struct {
 	OneOf AttributeTestInputSum
@@ -6078,6 +6675,9 @@ const (
 	AuditActionWarehouseFeedUpdate                        AuditAction = "warehouse_feed.update"
 	AuditActionWarehouseFeedTurnOff                       AuditAction = "warehouse_feed.turn_off"
 	AuditActionWarehouseFeedStartOver                     AuditAction = "warehouse_feed.start_over"
+	AuditActionAdSpendReadingEnable                       AuditAction = "ad_spend_reading.enable"
+	AuditActionAdSpendReadingSettleOverlap                AuditAction = "ad_spend_reading.settle_overlap"
+	AuditActionAdSpendReadingTurnOff                      AuditAction = "ad_spend_reading.turn_off"
 	AuditActionAPITokenBootstrap                          AuditAction = "api_token.bootstrap"
 	AuditActionConnectionConfigure                        AuditAction = "connection.configure"
 	AuditActionConnectionSetupFailed                      AuditAction = "connection.setup_failed"
@@ -6246,6 +6846,9 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionWarehouseFeedUpdate,
 		AuditActionWarehouseFeedTurnOff,
 		AuditActionWarehouseFeedStartOver,
+		AuditActionAdSpendReadingEnable,
+		AuditActionAdSpendReadingSettleOverlap,
+		AuditActionAdSpendReadingTurnOff,
 		AuditActionAPITokenBootstrap,
 		AuditActionConnectionConfigure,
 		AuditActionConnectionSetupFailed,
@@ -6424,6 +7027,12 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionWarehouseFeedTurnOff:
 		return []byte(s), nil
 	case AuditActionWarehouseFeedStartOver:
+		return []byte(s), nil
+	case AuditActionAdSpendReadingEnable:
+		return []byte(s), nil
+	case AuditActionAdSpendReadingSettleOverlap:
+		return []byte(s), nil
+	case AuditActionAdSpendReadingTurnOff:
 		return []byte(s), nil
 	case AuditActionAPITokenBootstrap:
 		return []byte(s), nil
@@ -6768,6 +7377,15 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionWarehouseFeedStartOver:
 		*s = AuditActionWarehouseFeedStartOver
+		return nil
+	case AuditActionAdSpendReadingEnable:
+		*s = AuditActionAdSpendReadingEnable
+		return nil
+	case AuditActionAdSpendReadingSettleOverlap:
+		*s = AuditActionAdSpendReadingSettleOverlap
+		return nil
+	case AuditActionAdSpendReadingTurnOff:
+		*s = AuditActionAdSpendReadingTurnOff
 		return nil
 	case AuditActionAPITokenBootstrap:
 		*s = AuditActionAPITokenBootstrap
@@ -17723,6 +18341,8 @@ type BranchConditionNodeInputSum struct {
 	TagLeafInput                TagLeafInput
 	ChannelStateLeafInput       ChannelStateLeafInput
 	EngagementTrackingLeafInput EngagementTrackingLeafInput
+	SourceLeafInput             SourceLeafInput
+	SourceDetailLeafInput       SourceDetailLeafInput
 	CustomFieldLeafInput        CustomFieldLeafInput
 	EventLeafInput              EventLeafInput
 	OrderLeafInput              OrderLeafInput
@@ -17741,6 +18361,8 @@ const (
 	TagLeafInputBranchConditionNodeInputSum                BranchConditionNodeInputSumType = "tag"
 	ChannelStateLeafInputBranchConditionNodeInputSum       BranchConditionNodeInputSumType = "channelState"
 	EngagementTrackingLeafInputBranchConditionNodeInputSum BranchConditionNodeInputSumType = "engagementTracking"
+	SourceLeafInputBranchConditionNodeInputSum             BranchConditionNodeInputSumType = "source"
+	SourceDetailLeafInputBranchConditionNodeInputSum       BranchConditionNodeInputSumType = "sourceDetail"
 	CustomFieldLeafInputBranchConditionNodeInputSum        BranchConditionNodeInputSumType = "customField"
 	EventLeafInputBranchConditionNodeInputSum              BranchConditionNodeInputSumType = "event"
 	OrderLeafInputBranchConditionNodeInputSum              BranchConditionNodeInputSumType = "order"
@@ -17776,6 +18398,16 @@ func (s BranchConditionNodeInputSum) IsChannelStateLeafInput() bool {
 // IsEngagementTrackingLeafInput reports whether BranchConditionNodeInputSum is EngagementTrackingLeafInput.
 func (s BranchConditionNodeInputSum) IsEngagementTrackingLeafInput() bool {
 	return s.Type == EngagementTrackingLeafInputBranchConditionNodeInputSum
+}
+
+// IsSourceLeafInput reports whether BranchConditionNodeInputSum is SourceLeafInput.
+func (s BranchConditionNodeInputSum) IsSourceLeafInput() bool {
+	return s.Type == SourceLeafInputBranchConditionNodeInputSum
+}
+
+// IsSourceDetailLeafInput reports whether BranchConditionNodeInputSum is SourceDetailLeafInput.
+func (s BranchConditionNodeInputSum) IsSourceDetailLeafInput() bool {
+	return s.Type == SourceDetailLeafInputBranchConditionNodeInputSum
 }
 
 // IsCustomFieldLeafInput reports whether BranchConditionNodeInputSum is CustomFieldLeafInput.
@@ -17929,6 +18561,48 @@ func NewEngagementTrackingLeafInputBranchConditionNodeInputSum(v EngagementTrack
 	return s
 }
 
+// SetSourceLeafInput sets BranchConditionNodeInputSum to SourceLeafInput.
+func (s *BranchConditionNodeInputSum) SetSourceLeafInput(v SourceLeafInput) {
+	s.Type = SourceLeafInputBranchConditionNodeInputSum
+	s.SourceLeafInput = v
+}
+
+// GetSourceLeafInput returns SourceLeafInput and true boolean if BranchConditionNodeInputSum is SourceLeafInput.
+func (s BranchConditionNodeInputSum) GetSourceLeafInput() (v SourceLeafInput, ok bool) {
+	if !s.IsSourceLeafInput() {
+		return v, false
+	}
+	return s.SourceLeafInput, true
+}
+
+// NewSourceLeafInputBranchConditionNodeInputSum returns new BranchConditionNodeInputSum from SourceLeafInput.
+func NewSourceLeafInputBranchConditionNodeInputSum(v SourceLeafInput) BranchConditionNodeInputSum {
+	var s BranchConditionNodeInputSum
+	s.SetSourceLeafInput(v)
+	return s
+}
+
+// SetSourceDetailLeafInput sets BranchConditionNodeInputSum to SourceDetailLeafInput.
+func (s *BranchConditionNodeInputSum) SetSourceDetailLeafInput(v SourceDetailLeafInput) {
+	s.Type = SourceDetailLeafInputBranchConditionNodeInputSum
+	s.SourceDetailLeafInput = v
+}
+
+// GetSourceDetailLeafInput returns SourceDetailLeafInput and true boolean if BranchConditionNodeInputSum is SourceDetailLeafInput.
+func (s BranchConditionNodeInputSum) GetSourceDetailLeafInput() (v SourceDetailLeafInput, ok bool) {
+	if !s.IsSourceDetailLeafInput() {
+		return v, false
+	}
+	return s.SourceDetailLeafInput, true
+}
+
+// NewSourceDetailLeafInputBranchConditionNodeInputSum returns new BranchConditionNodeInputSum from SourceDetailLeafInput.
+func NewSourceDetailLeafInputBranchConditionNodeInputSum(v SourceDetailLeafInput) BranchConditionNodeInputSum {
+	var s BranchConditionNodeInputSum
+	s.SetSourceDetailLeafInput(v)
+	return s
+}
+
 // SetCustomFieldLeafInput sets BranchConditionNodeInputSum to CustomFieldLeafInput.
 func (s *BranchConditionNodeInputSum) SetCustomFieldLeafInput(v CustomFieldLeafInput) {
 	s.Type = CustomFieldLeafInputBranchConditionNodeInputSum
@@ -18044,6 +18718,8 @@ type BranchConditionNodeSum struct {
 	TagLeaf                TagLeaf
 	ChannelStateLeaf       ChannelStateLeaf
 	EngagementTrackingLeaf EngagementTrackingLeaf
+	SourceLeaf             SourceLeaf
+	SourceDetailLeaf       SourceDetailLeaf
 	CustomFieldLeaf        CustomFieldLeaf
 	EventLeaf              EventLeaf
 	OrderLeaf              OrderLeaf
@@ -18062,6 +18738,8 @@ const (
 	TagLeafBranchConditionNodeSum                BranchConditionNodeSumType = "tag"
 	ChannelStateLeafBranchConditionNodeSum       BranchConditionNodeSumType = "channelState"
 	EngagementTrackingLeafBranchConditionNodeSum BranchConditionNodeSumType = "engagementTracking"
+	SourceLeafBranchConditionNodeSum             BranchConditionNodeSumType = "source"
+	SourceDetailLeafBranchConditionNodeSum       BranchConditionNodeSumType = "sourceDetail"
 	CustomFieldLeafBranchConditionNodeSum        BranchConditionNodeSumType = "customField"
 	EventLeafBranchConditionNodeSum              BranchConditionNodeSumType = "event"
 	OrderLeafBranchConditionNodeSum              BranchConditionNodeSumType = "order"
@@ -18095,6 +18773,16 @@ func (s BranchConditionNodeSum) IsChannelStateLeaf() bool {
 // IsEngagementTrackingLeaf reports whether BranchConditionNodeSum is EngagementTrackingLeaf.
 func (s BranchConditionNodeSum) IsEngagementTrackingLeaf() bool {
 	return s.Type == EngagementTrackingLeafBranchConditionNodeSum
+}
+
+// IsSourceLeaf reports whether BranchConditionNodeSum is SourceLeaf.
+func (s BranchConditionNodeSum) IsSourceLeaf() bool {
+	return s.Type == SourceLeafBranchConditionNodeSum
+}
+
+// IsSourceDetailLeaf reports whether BranchConditionNodeSum is SourceDetailLeaf.
+func (s BranchConditionNodeSum) IsSourceDetailLeaf() bool {
+	return s.Type == SourceDetailLeafBranchConditionNodeSum
 }
 
 // IsCustomFieldLeaf reports whether BranchConditionNodeSum is CustomFieldLeaf.
@@ -18241,6 +18929,48 @@ func (s BranchConditionNodeSum) GetEngagementTrackingLeaf() (v EngagementTrackin
 func NewEngagementTrackingLeafBranchConditionNodeSum(v EngagementTrackingLeaf) BranchConditionNodeSum {
 	var s BranchConditionNodeSum
 	s.SetEngagementTrackingLeaf(v)
+	return s
+}
+
+// SetSourceLeaf sets BranchConditionNodeSum to SourceLeaf.
+func (s *BranchConditionNodeSum) SetSourceLeaf(v SourceLeaf) {
+	s.Type = SourceLeafBranchConditionNodeSum
+	s.SourceLeaf = v
+}
+
+// GetSourceLeaf returns SourceLeaf and true boolean if BranchConditionNodeSum is SourceLeaf.
+func (s BranchConditionNodeSum) GetSourceLeaf() (v SourceLeaf, ok bool) {
+	if !s.IsSourceLeaf() {
+		return v, false
+	}
+	return s.SourceLeaf, true
+}
+
+// NewSourceLeafBranchConditionNodeSum returns new BranchConditionNodeSum from SourceLeaf.
+func NewSourceLeafBranchConditionNodeSum(v SourceLeaf) BranchConditionNodeSum {
+	var s BranchConditionNodeSum
+	s.SetSourceLeaf(v)
+	return s
+}
+
+// SetSourceDetailLeaf sets BranchConditionNodeSum to SourceDetailLeaf.
+func (s *BranchConditionNodeSum) SetSourceDetailLeaf(v SourceDetailLeaf) {
+	s.Type = SourceDetailLeafBranchConditionNodeSum
+	s.SourceDetailLeaf = v
+}
+
+// GetSourceDetailLeaf returns SourceDetailLeaf and true boolean if BranchConditionNodeSum is SourceDetailLeaf.
+func (s BranchConditionNodeSum) GetSourceDetailLeaf() (v SourceDetailLeaf, ok bool) {
+	if !s.IsSourceDetailLeaf() {
+		return v, false
+	}
+	return s.SourceDetailLeaf, true
+}
+
+// NewSourceDetailLeafBranchConditionNodeSum returns new BranchConditionNodeSum from SourceDetailLeaf.
+func NewSourceDetailLeafBranchConditionNodeSum(v SourceDetailLeaf) BranchConditionNodeSum {
+	var s BranchConditionNodeSum
+	s.SetSourceDetailLeaf(v)
 	return s
 }
 
@@ -20189,6 +20919,10 @@ type BroadcastReview struct {
 	// Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is
 	// no Split test.
 	TestRecipients OptInt32 `json:"testRecipients"`
+	// How many contacts of the segment are left out of `recipients` for one reason alone: their email
+	// address is not a Verified address (ADR 0428). A contact left out for an earlier reason, such as an
+	// opt-out, is not in it. Absent when nobody is, and on a channel other than email.
+	LeftOutUnverified OptInt32 `json:"leftOutUnverified"`
 	// The size of a Split test's groups; absent for a broadcast that is no Split test or has no countable
 	// audience.
 	SampleSize OptSplitTestSampleSize `json:"sampleSize"`
@@ -20235,6 +20969,11 @@ func (s *BroadcastReview) GetRecipients() OptInt32 {
 // GetTestRecipients returns the value of TestRecipients.
 func (s *BroadcastReview) GetTestRecipients() OptInt32 {
 	return s.TestRecipients
+}
+
+// GetLeftOutUnverified returns the value of LeftOutUnverified.
+func (s *BroadcastReview) GetLeftOutUnverified() OptInt32 {
+	return s.LeftOutUnverified
 }
 
 // GetSampleSize returns the value of SampleSize.
@@ -20285,6 +21024,11 @@ func (s *BroadcastReview) SetRecipients(val OptInt32) {
 // SetTestRecipients sets the value of TestRecipients.
 func (s *BroadcastReview) SetTestRecipients(val OptInt32) {
 	s.TestRecipients = val
+}
+
+// SetLeftOutUnverified sets the value of LeftOutUnverified.
+func (s *BroadcastReview) SetLeftOutUnverified(val OptInt32) {
+	s.LeftOutUnverified = val
 }
 
 // SetSampleSize sets the value of SampleSize.
@@ -21969,6 +22713,597 @@ func (s *CallbackSetup) UnmarshalText(data []byte) error {
 	}
 }
 
+// An amount of money in its currency.
+// Ref: #/components/schemas/CampaignAmount
+type CampaignAmount struct {
+	Currency CurrencyCode `json:"currency"`
+	Amount   MoneyAmount  `json:"amount"`
+}
+
+// GetCurrency returns the value of Currency.
+func (s *CampaignAmount) GetCurrency() CurrencyCode {
+	return s.Currency
+}
+
+// GetAmount returns the value of Amount.
+func (s *CampaignAmount) GetAmount() MoneyAmount {
+	return s.Amount
+}
+
+// SetCurrency sets the value of Currency.
+func (s *CampaignAmount) SetCurrency(val CurrencyCode) {
+	s.Currency = val
+}
+
+// SetAmount sets the value of Amount.
+func (s *CampaignAmount) SetAmount(val MoneyAmount) {
+	s.Amount = val
+}
+
+// What campaigns cost and brought in the period.
+// Ref: #/components/schemas/CampaignFigures
+type CampaignFigures struct {
+	// What was spent, by currency. Empty when unknown, which is not zero.
+	Spend []CampaignAmount `json:"spend"`
+	// How often the ads were shown, as far as known; null when unknown.
+	Impressions NilInt64 `json:"impressions"`
+	// How often the ads were clicked, as far as known; null when unknown.
+	Clicks NilInt64 `json:"clicks"`
+	// Contacts whose first source came in the period.
+	NewContacts int32 `json:"newContacts"`
+	// Contacts whose first Order ever was placed in the period.
+	NewBuyers int32 `json:"newBuyers"`
+	// Orders placed in the period, in the Reporting currency.
+	Orders int32 `json:"orders"`
+	// What those Orders came to, less their refunds and cancellations to date, in the Reporting currency.
+	Revenue MoneyAmount `json:"revenue"`
+}
+
+// GetSpend returns the value of Spend.
+func (s *CampaignFigures) GetSpend() []CampaignAmount {
+	return s.Spend
+}
+
+// GetImpressions returns the value of Impressions.
+func (s *CampaignFigures) GetImpressions() NilInt64 {
+	return s.Impressions
+}
+
+// GetClicks returns the value of Clicks.
+func (s *CampaignFigures) GetClicks() NilInt64 {
+	return s.Clicks
+}
+
+// GetNewContacts returns the value of NewContacts.
+func (s *CampaignFigures) GetNewContacts() int32 {
+	return s.NewContacts
+}
+
+// GetNewBuyers returns the value of NewBuyers.
+func (s *CampaignFigures) GetNewBuyers() int32 {
+	return s.NewBuyers
+}
+
+// GetOrders returns the value of Orders.
+func (s *CampaignFigures) GetOrders() int32 {
+	return s.Orders
+}
+
+// GetRevenue returns the value of Revenue.
+func (s *CampaignFigures) GetRevenue() MoneyAmount {
+	return s.Revenue
+}
+
+// SetSpend sets the value of Spend.
+func (s *CampaignFigures) SetSpend(val []CampaignAmount) {
+	s.Spend = val
+}
+
+// SetImpressions sets the value of Impressions.
+func (s *CampaignFigures) SetImpressions(val NilInt64) {
+	s.Impressions = val
+}
+
+// SetClicks sets the value of Clicks.
+func (s *CampaignFigures) SetClicks(val NilInt64) {
+	s.Clicks = val
+}
+
+// SetNewContacts sets the value of NewContacts.
+func (s *CampaignFigures) SetNewContacts(val int32) {
+	s.NewContacts = val
+}
+
+// SetNewBuyers sets the value of NewBuyers.
+func (s *CampaignFigures) SetNewBuyers(val int32) {
+	s.NewBuyers = val
+}
+
+// SetOrders sets the value of Orders.
+func (s *CampaignFigures) SetOrders(val int32) {
+	s.Orders = val
+}
+
+// SetRevenue sets the value of Revenue.
+func (s *CampaignFigures) SetRevenue(val MoneyAmount) {
+	s.Revenue = val
+}
+
+// Orders in a currency other than the Reporting currency.
+// Ref: #/components/schemas/CampaignOrdersInCurrency
+type CampaignOrdersInCurrency struct {
+	Currency CurrencyCode `json:"currency"`
+	Orders   int32        `json:"orders"`
+}
+
+// GetCurrency returns the value of Currency.
+func (s *CampaignOrdersInCurrency) GetCurrency() CurrencyCode {
+	return s.Currency
+}
+
+// GetOrders returns the value of Orders.
+func (s *CampaignOrdersInCurrency) GetOrders() int32 {
+	return s.Orders
+}
+
+// SetCurrency sets the value of Currency.
+func (s *CampaignOrdersInCurrency) SetCurrency(val CurrencyCode) {
+	s.Currency = val
+}
+
+// SetOrders sets the value of Orders.
+func (s *CampaignOrdersInCurrency) SetOrders(val int32) {
+	s.Orders = val
+}
+
+// The days more than one origin holds spend of a campaign for, which is added up.
+// Ref: #/components/schemas/CampaignOverlap
+type CampaignOverlap struct {
+	Origins []AdSpendOrigin `json:"origins"`
+	// Runs of days without a gap.
+	Days []AnalyticsDays `json:"days"`
+}
+
+// GetOrigins returns the value of Origins.
+func (s *CampaignOverlap) GetOrigins() []AdSpendOrigin {
+	return s.Origins
+}
+
+// GetDays returns the value of Days.
+func (s *CampaignOverlap) GetDays() []AnalyticsDays {
+	return s.Days
+}
+
+// SetOrigins sets the value of Origins.
+func (s *CampaignOverlap) SetOrigins(val []AdSpendOrigin) {
+	s.Origins = val
+}
+
+// SetDays sets the value of Days.
+func (s *CampaignOverlap) SetDays(val []AnalyticsDays) {
+	s.Days = val
+}
+
+// What each campaign cost and brought. The two rows of no campaign come first, when anything came to
+// them, then the campaigns, the most spent first.
+// Ref: #/components/schemas/CampaignReport
+type CampaignReport struct {
+	// The items of the page, in the order of the list.
+	Items []CampaignRow `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+	// The period asked for.
+	Period AnalyticsDays `json:"period"`
+	// How many days before an Order its source may be.
+	AdWindowDays int32 `json:"adWindowDays"`
+	// The currency of every `revenue`; null until the first Order or an owner or admin sets it.
+	ReportingCurrency NilCurrencyCode `json:"reportingCurrency"`
+	// The rows of every page together, each Order once.
+	Total CampaignFigures `json:"total"`
+	// How many campaigns have an `overlap`.
+	OverlappingCampaigns int32 `json:"overlappingCampaigns"`
+	// Orders placed in the period in another currency, in no figure.
+	OtherCurrencyOrders []CampaignOrdersInCurrency `json:"otherCurrencyOrders"`
+	// False when the visits of the period, or its leads, name more than 10,000 campaigns: only the most
+	// visited of them have a row then, and no campaign is told to have no visits.
+	AllVisitsRead bool `json:"allVisitsRead"`
+}
+
+// GetItems returns the value of Items.
+func (s *CampaignReport) GetItems() []CampaignRow {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *CampaignReport) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *CampaignReport) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// GetPeriod returns the value of Period.
+func (s *CampaignReport) GetPeriod() AnalyticsDays {
+	return s.Period
+}
+
+// GetAdWindowDays returns the value of AdWindowDays.
+func (s *CampaignReport) GetAdWindowDays() int32 {
+	return s.AdWindowDays
+}
+
+// GetReportingCurrency returns the value of ReportingCurrency.
+func (s *CampaignReport) GetReportingCurrency() NilCurrencyCode {
+	return s.ReportingCurrency
+}
+
+// GetTotal returns the value of Total.
+func (s *CampaignReport) GetTotal() CampaignFigures {
+	return s.Total
+}
+
+// GetOverlappingCampaigns returns the value of OverlappingCampaigns.
+func (s *CampaignReport) GetOverlappingCampaigns() int32 {
+	return s.OverlappingCampaigns
+}
+
+// GetOtherCurrencyOrders returns the value of OtherCurrencyOrders.
+func (s *CampaignReport) GetOtherCurrencyOrders() []CampaignOrdersInCurrency {
+	return s.OtherCurrencyOrders
+}
+
+// GetAllVisitsRead returns the value of AllVisitsRead.
+func (s *CampaignReport) GetAllVisitsRead() bool {
+	return s.AllVisitsRead
+}
+
+// SetItems sets the value of Items.
+func (s *CampaignReport) SetItems(val []CampaignRow) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *CampaignReport) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *CampaignReport) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// SetPeriod sets the value of Period.
+func (s *CampaignReport) SetPeriod(val AnalyticsDays) {
+	s.Period = val
+}
+
+// SetAdWindowDays sets the value of AdWindowDays.
+func (s *CampaignReport) SetAdWindowDays(val int32) {
+	s.AdWindowDays = val
+}
+
+// SetReportingCurrency sets the value of ReportingCurrency.
+func (s *CampaignReport) SetReportingCurrency(val NilCurrencyCode) {
+	s.ReportingCurrency = val
+}
+
+// SetTotal sets the value of Total.
+func (s *CampaignReport) SetTotal(val CampaignFigures) {
+	s.Total = val
+}
+
+// SetOverlappingCampaigns sets the value of OverlappingCampaigns.
+func (s *CampaignReport) SetOverlappingCampaigns(val int32) {
+	s.OverlappingCampaigns = val
+}
+
+// SetOtherCurrencyOrders sets the value of OtherCurrencyOrders.
+func (s *CampaignReport) SetOtherCurrencyOrders(val []CampaignOrdersInCurrency) {
+	s.OtherCurrencyOrders = val
+}
+
+// SetAllVisitsRead sets the value of AllVisitsRead.
+func (s *CampaignReport) SetAllVisitsRead(val bool) {
+	s.AllVisitsRead = val
+}
+
+// CampaignReportHeaders wraps CampaignReport with response headers.
+type CampaignReportHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           CampaignReport
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *CampaignReportHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *CampaignReportHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *CampaignReportHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *CampaignReportHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *CampaignReportHeaders) GetResponse() CampaignReport {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *CampaignReportHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *CampaignReportHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *CampaignReportHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *CampaignReportHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *CampaignReportHeaders) SetResponse(val CampaignReport) {
+	s.Response = val
+}
+
+func (*CampaignReportHeaders) analyticsCampaignsListRes() {}
+
+// A row of the report of campaigns.
+// Ref: #/components/schemas/CampaignRow
+type CampaignRow struct {
+	Kind CampaignRowKind `json:"kind"`
+	// The campaign's id at its platform; null when only its name is known, or the row is of no campaign.
+	CampaignID NilString `json:"campaignId"`
+	// The campaign's name; null when only its id is known, or the row is of no campaign.
+	CampaignName NilString `json:"campaignName"`
+	// What was spent, by currency. Empty when unknown, which is not zero.
+	Spend []CampaignAmount `json:"spend"`
+	// How often the ads were shown, as far as known; null when unknown.
+	Impressions NilInt64 `json:"impressions"`
+	// How often the ads were clicked, as far as known; null when unknown.
+	Clicks NilInt64 `json:"clicks"`
+	// Contacts whose first source came in the period.
+	NewContacts int32 `json:"newContacts"`
+	// Contacts whose first Order ever was placed in the period.
+	NewBuyers int32 `json:"newBuyers"`
+	// Orders placed in the period, in the Reporting currency.
+	Orders int32 `json:"orders"`
+	// What those Orders came to, less their refunds and cancellations to date, in the Reporting currency.
+	Revenue MoneyAmount `json:"revenue"`
+	// Spend ÷ new buyers, in the Reporting currency; null with no new buyer, or unless all the spend is
+	// in it.
+	CostOfNewBuyer NilMoneyAmount `json:"costOfNewBuyer"`
+	// Revenue ÷ spend; null unless all the spend is in the Reporting currency and above zero.
+	ReturnOnAdSpend NilFloat64 `json:"returnOnAdSpend"`
+	// The spend may be counted twice on these days; null with none.
+	Overlap NilCampaignOverlap `json:"overlap"`
+	// Several campaigns have this name, and visits gave it without `utm_id`. What came by it is in the row
+	// of the name; with an Order there, `costOfNewBuyer` and `returnOnAdSpend` of all of them are null.
+	// Add `utm_id` to the links.
+	NameShared bool `json:"nameShared"`
+}
+
+// GetKind returns the value of Kind.
+func (s *CampaignRow) GetKind() CampaignRowKind {
+	return s.Kind
+}
+
+// GetCampaignID returns the value of CampaignID.
+func (s *CampaignRow) GetCampaignID() NilString {
+	return s.CampaignID
+}
+
+// GetCampaignName returns the value of CampaignName.
+func (s *CampaignRow) GetCampaignName() NilString {
+	return s.CampaignName
+}
+
+// GetSpend returns the value of Spend.
+func (s *CampaignRow) GetSpend() []CampaignAmount {
+	return s.Spend
+}
+
+// GetImpressions returns the value of Impressions.
+func (s *CampaignRow) GetImpressions() NilInt64 {
+	return s.Impressions
+}
+
+// GetClicks returns the value of Clicks.
+func (s *CampaignRow) GetClicks() NilInt64 {
+	return s.Clicks
+}
+
+// GetNewContacts returns the value of NewContacts.
+func (s *CampaignRow) GetNewContacts() int32 {
+	return s.NewContacts
+}
+
+// GetNewBuyers returns the value of NewBuyers.
+func (s *CampaignRow) GetNewBuyers() int32 {
+	return s.NewBuyers
+}
+
+// GetOrders returns the value of Orders.
+func (s *CampaignRow) GetOrders() int32 {
+	return s.Orders
+}
+
+// GetRevenue returns the value of Revenue.
+func (s *CampaignRow) GetRevenue() MoneyAmount {
+	return s.Revenue
+}
+
+// GetCostOfNewBuyer returns the value of CostOfNewBuyer.
+func (s *CampaignRow) GetCostOfNewBuyer() NilMoneyAmount {
+	return s.CostOfNewBuyer
+}
+
+// GetReturnOnAdSpend returns the value of ReturnOnAdSpend.
+func (s *CampaignRow) GetReturnOnAdSpend() NilFloat64 {
+	return s.ReturnOnAdSpend
+}
+
+// GetOverlap returns the value of Overlap.
+func (s *CampaignRow) GetOverlap() NilCampaignOverlap {
+	return s.Overlap
+}
+
+// GetNameShared returns the value of NameShared.
+func (s *CampaignRow) GetNameShared() bool {
+	return s.NameShared
+}
+
+// SetKind sets the value of Kind.
+func (s *CampaignRow) SetKind(val CampaignRowKind) {
+	s.Kind = val
+}
+
+// SetCampaignID sets the value of CampaignID.
+func (s *CampaignRow) SetCampaignID(val NilString) {
+	s.CampaignID = val
+}
+
+// SetCampaignName sets the value of CampaignName.
+func (s *CampaignRow) SetCampaignName(val NilString) {
+	s.CampaignName = val
+}
+
+// SetSpend sets the value of Spend.
+func (s *CampaignRow) SetSpend(val []CampaignAmount) {
+	s.Spend = val
+}
+
+// SetImpressions sets the value of Impressions.
+func (s *CampaignRow) SetImpressions(val NilInt64) {
+	s.Impressions = val
+}
+
+// SetClicks sets the value of Clicks.
+func (s *CampaignRow) SetClicks(val NilInt64) {
+	s.Clicks = val
+}
+
+// SetNewContacts sets the value of NewContacts.
+func (s *CampaignRow) SetNewContacts(val int32) {
+	s.NewContacts = val
+}
+
+// SetNewBuyers sets the value of NewBuyers.
+func (s *CampaignRow) SetNewBuyers(val int32) {
+	s.NewBuyers = val
+}
+
+// SetOrders sets the value of Orders.
+func (s *CampaignRow) SetOrders(val int32) {
+	s.Orders = val
+}
+
+// SetRevenue sets the value of Revenue.
+func (s *CampaignRow) SetRevenue(val MoneyAmount) {
+	s.Revenue = val
+}
+
+// SetCostOfNewBuyer sets the value of CostOfNewBuyer.
+func (s *CampaignRow) SetCostOfNewBuyer(val NilMoneyAmount) {
+	s.CostOfNewBuyer = val
+}
+
+// SetReturnOnAdSpend sets the value of ReturnOnAdSpend.
+func (s *CampaignRow) SetReturnOnAdSpend(val NilFloat64) {
+	s.ReturnOnAdSpend = val
+}
+
+// SetOverlap sets the value of Overlap.
+func (s *CampaignRow) SetOverlap(val NilCampaignOverlap) {
+	s.Overlap = val
+}
+
+// SetNameShared sets the value of NameShared.
+func (s *CampaignRow) SetNameShared(val bool) {
+	s.NameShared = val
+}
+
+// What a row of the report of campaigns is of.
+// Ref: #/components/schemas/CampaignRowKind
+type CampaignRowKind string
+
+const (
+	CampaignRowKindCampaign              CampaignRowKind = "campaign"
+	CampaignRowKindSpendWithoutVisits    CampaignRowKind = "spend_without_visits"
+	CampaignRowKindVisitsWithoutCampaign CampaignRowKind = "visits_without_campaign"
+	CampaignRowKindOrdersWithoutSource   CampaignRowKind = "orders_without_source"
+)
+
+// AllValues returns all CampaignRowKind values.
+func (CampaignRowKind) AllValues() []CampaignRowKind {
+	return []CampaignRowKind{
+		CampaignRowKindCampaign,
+		CampaignRowKindSpendWithoutVisits,
+		CampaignRowKindVisitsWithoutCampaign,
+		CampaignRowKindOrdersWithoutSource,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CampaignRowKind) MarshalText() ([]byte, error) {
+	switch s {
+	case CampaignRowKindCampaign:
+		return []byte(s), nil
+	case CampaignRowKindSpendWithoutVisits:
+		return []byte(s), nil
+	case CampaignRowKindVisitsWithoutCampaign:
+		return []byte(s), nil
+	case CampaignRowKindOrdersWithoutSource:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CampaignRowKind) UnmarshalText(data []byte) error {
+	switch CampaignRowKind(data) {
+	case CampaignRowKindCampaign:
+		*s = CampaignRowKindCampaign
+		return nil
+	case CampaignRowKindSpendWithoutVisits:
+		*s = CampaignRowKindSpendWithoutVisits
+		return nil
+	case CampaignRowKindVisitsWithoutCampaign:
+		*s = CampaignRowKindVisitsWithoutCampaign
+		return nil
+	case CampaignRowKindOrdersWithoutSource:
+		*s = CampaignRowKindOrdersWithoutSource
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // One header line of a Captured message.
 // Ref: #/components/schemas/CapturedMessageHeader
 type CapturedMessageHeader struct {
@@ -22809,7 +24144,8 @@ func (s *ChannelConsent) SetHistory(val []DestinationConsentHistory) {
 
 // A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a
 // Destination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where
-// the Channel asks a Confirmation it has not given, `opted_out` where it opted out of everything or of
+// the Channel asks a Confirmation it has not given, `not_verified` where an email address is not a
+// Verified address and the Workspace requires one, `opted_out` where it opted out of everything or of
 // Broadcasts, and `suppressed` where a Suppression stands. An opt-out of one Automation leaves it
 // `may_receive`. On Telegram a Contact reads as the chat that fares best.
 // Ref: #/components/schemas/ChannelState
@@ -22819,6 +24155,7 @@ const (
 	ChannelStateNone              ChannelState = "none"
 	ChannelStateMayReceive        ChannelState = "may_receive"
 	ChannelStateNeedsConfirmation ChannelState = "needs_confirmation"
+	ChannelStateNotVerified       ChannelState = "not_verified"
 	ChannelStateOptedOut          ChannelState = "opted_out"
 	ChannelStateSuppressed        ChannelState = "suppressed"
 )
@@ -22829,6 +24166,7 @@ func (ChannelState) AllValues() []ChannelState {
 		ChannelStateNone,
 		ChannelStateMayReceive,
 		ChannelStateNeedsConfirmation,
+		ChannelStateNotVerified,
 		ChannelStateOptedOut,
 		ChannelStateSuppressed,
 	}
@@ -22842,6 +24180,8 @@ func (s ChannelState) MarshalText() ([]byte, error) {
 	case ChannelStateMayReceive:
 		return []byte(s), nil
 	case ChannelStateNeedsConfirmation:
+		return []byte(s), nil
+	case ChannelStateNotVerified:
 		return []byte(s), nil
 	case ChannelStateOptedOut:
 		return []byte(s), nil
@@ -22863,6 +24203,9 @@ func (s *ChannelState) UnmarshalText(data []byte) error {
 		return nil
 	case ChannelStateNeedsConfirmation:
 		*s = ChannelStateNeedsConfirmation
+		return nil
+	case ChannelStateNotVerified:
+		*s = ChannelStateNotVerified
 		return nil
 	case ChannelStateOptedOut:
 		*s = ChannelStateOptedOut
@@ -23636,18 +24979,16 @@ func (*ConfirmationPageHeaders) confirmationsListRes() {}
 
 // How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a
 // keyword (the person texted START), imported (consent an API client or an import collected itself,
-// with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on),
-// carried (the email Confirmation of the Contact's previous address, which followed it to a new one;
-// the weakest). A Confirmation is replaced only by a stronger one.
+// with its evidence), carried (the email Confirmation of the Contact's previous address, which
+// followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one.
 // Ref: #/components/schemas/ConfirmationProvenance
 type ConfirmationProvenance string
 
 const (
-	ConfirmationProvenanceDoubleOptIn   ConfirmationProvenance = "double_opt_in"
-	ConfirmationProvenanceKeyword       ConfirmationProvenance = "keyword"
-	ConfirmationProvenanceImported      ConfirmationProvenance = "imported"
-	ConfirmationProvenanceGrandfathered ConfirmationProvenance = "grandfathered"
-	ConfirmationProvenanceCarried       ConfirmationProvenance = "carried"
+	ConfirmationProvenanceDoubleOptIn ConfirmationProvenance = "double_opt_in"
+	ConfirmationProvenanceKeyword     ConfirmationProvenance = "keyword"
+	ConfirmationProvenanceImported    ConfirmationProvenance = "imported"
+	ConfirmationProvenanceCarried     ConfirmationProvenance = "carried"
 )
 
 // AllValues returns all ConfirmationProvenance values.
@@ -23656,7 +24997,6 @@ func (ConfirmationProvenance) AllValues() []ConfirmationProvenance {
 		ConfirmationProvenanceDoubleOptIn,
 		ConfirmationProvenanceKeyword,
 		ConfirmationProvenanceImported,
-		ConfirmationProvenanceGrandfathered,
 		ConfirmationProvenanceCarried,
 	}
 }
@@ -23669,8 +25009,6 @@ func (s ConfirmationProvenance) MarshalText() ([]byte, error) {
 	case ConfirmationProvenanceKeyword:
 		return []byte(s), nil
 	case ConfirmationProvenanceImported:
-		return []byte(s), nil
-	case ConfirmationProvenanceGrandfathered:
 		return []byte(s), nil
 	case ConfirmationProvenanceCarried:
 		return []byte(s), nil
@@ -23691,9 +25029,6 @@ func (s *ConfirmationProvenance) UnmarshalText(data []byte) error {
 	case ConfirmationProvenanceImported:
 		*s = ConfirmationProvenanceImported
 		return nil
-	case ConfirmationProvenanceGrandfathered:
-		*s = ConfirmationProvenanceGrandfathered
-		return nil
 	case ConfirmationProvenanceCarried:
 		*s = ConfirmationProvenanceCarried
 		return nil
@@ -23703,7 +25038,7 @@ func (s *ConfirmationProvenance) UnmarshalText(data []byte) error {
 }
 
 // What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address
-// already holds a Confirmation and gets none (`alreadyConfirmed`).
+// already holds a Confirmation and is verified, and gets none (`alreadyConfirmed`).
 // Ref: #/components/schemas/ConfirmationRequestOutcome
 type ConfirmationRequestOutcome string
 
@@ -24953,6 +26288,13 @@ type ConnectionResource struct {
 	// The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one
 	// set on a tie.
 	ProviderLimit ProviderLimitStatus `json:"providerLimit"`
+	// Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none,
+	// whenever it is reported. Null while they are not counted.
+	WonDealsCountedSince NilTimestamp `json:"wonDealsCountedSince"`
+	// Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email
+	// addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the
+	// app.
+	SubscribersVouchedSince NilTimestamp `json:"subscribersVouchedSince"`
 	// What the provider says about this Connection's account (ADR 0327): read once for every Integration
 	// through it, never per Integration.
 	Standing ConnectionStanding `json:"standing"`
@@ -25023,6 +26365,16 @@ func (s *ConnectionResource) GetMaxPerDay() NilInt32 {
 // GetProviderLimit returns the value of ProviderLimit.
 func (s *ConnectionResource) GetProviderLimit() ProviderLimitStatus {
 	return s.ProviderLimit
+}
+
+// GetWonDealsCountedSince returns the value of WonDealsCountedSince.
+func (s *ConnectionResource) GetWonDealsCountedSince() NilTimestamp {
+	return s.WonDealsCountedSince
+}
+
+// GetSubscribersVouchedSince returns the value of SubscribersVouchedSince.
+func (s *ConnectionResource) GetSubscribersVouchedSince() NilTimestamp {
+	return s.SubscribersVouchedSince
 }
 
 // GetStanding returns the value of Standing.
@@ -25098,6 +26450,16 @@ func (s *ConnectionResource) SetMaxPerDay(val NilInt32) {
 // SetProviderLimit sets the value of ProviderLimit.
 func (s *ConnectionResource) SetProviderLimit(val ProviderLimitStatus) {
 	s.ProviderLimit = val
+}
+
+// SetWonDealsCountedSince sets the value of WonDealsCountedSince.
+func (s *ConnectionResource) SetWonDealsCountedSince(val NilTimestamp) {
+	s.WonDealsCountedSince = val
+}
+
+// SetSubscribersVouchedSince sets the value of SubscribersVouchedSince.
+func (s *ConnectionResource) SetSubscribersVouchedSince(val NilTimestamp) {
+	s.SubscribersVouchedSince = val
 }
 
 // SetStanding sets the value of Standing.
@@ -26784,7 +28146,11 @@ func (s *ContactBatchStatus) UnmarshalText(data []byte) error {
 // that had a confirmation and the new number has none, so consent to texts did not move with it and
 // texts to the contact stop until the new number is confirmed; the item is written, and the old number
 // keeps its confirmation. To avoid it, send `smsConsent` or `whatsappConsent` with the new number, or
-// ask the person to confirm it. A changed `email` raises no such warning.
+// ask the person to confirm it. A changed `email` raises no such warning. `email_not_verified`: the
+// item gave the contact an email address it did not have, and nobody has said that it is the person's;
+// `emailConsent` does not say so. Marketing email skips the address while the Workspace's
+// `requireVerifiedAddress` is on. Once your site has verified it, send `emailVerified: true` with the
+// `email`.
 // Ref: #/components/schemas/ContactBatchWarning
 type ContactBatchWarning string
 
@@ -26795,6 +28161,7 @@ const (
 	ContactBatchWarningConsentTimeInFuture    ContactBatchWarning = "consent_time_in_future"
 	ContactBatchWarningKeysNameTwoContacts    ContactBatchWarning = "keys_name_two_contacts"
 	ContactBatchWarningPhoneConsentNotCarried ContactBatchWarning = "phone_consent_not_carried"
+	ContactBatchWarningEmailNotVerified       ContactBatchWarning = "email_not_verified"
 )
 
 // AllValues returns all ContactBatchWarning values.
@@ -26806,6 +28173,7 @@ func (ContactBatchWarning) AllValues() []ContactBatchWarning {
 		ContactBatchWarningConsentTimeInFuture,
 		ContactBatchWarningKeysNameTwoContacts,
 		ContactBatchWarningPhoneConsentNotCarried,
+		ContactBatchWarningEmailNotVerified,
 	}
 }
 
@@ -26823,6 +28191,8 @@ func (s ContactBatchWarning) MarshalText() ([]byte, error) {
 	case ContactBatchWarningKeysNameTwoContacts:
 		return []byte(s), nil
 	case ContactBatchWarningPhoneConsentNotCarried:
+		return []byte(s), nil
+	case ContactBatchWarningEmailNotVerified:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -26849,6 +28219,9 @@ func (s *ContactBatchWarning) UnmarshalText(data []byte) error {
 		return nil
 	case ContactBatchWarningPhoneConsentNotCarried:
 		*s = ContactBatchWarningPhoneConsentNotCarried
+		return nil
+	case ContactBatchWarningEmailNotVerified:
+		*s = ContactBatchWarningEmailNotVerified
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -27192,6 +28565,53 @@ func (s *ContactCoreField) UnmarshalText(data []byte) error {
 		return nil
 	case ContactCoreFieldAvatar:
 		*s = ContactCoreFieldAvatar
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What of a new contact is worth a look; the contact is created all the same. `email_not_verified`:
+// nobody has said that its email address is the person's. Marketing email skips the address while the
+// Workspace's `requireVerifiedAddress` is on. Once your site has verified it, send
+// `emailVerified: true` with the `email`. `email_typo`: the address's domain looks like a typo of a
+// big mailbox domain; it is never corrected, and `suggestedEmail` holds the likely address.
+// Ref: #/components/schemas/ContactCreateWarning
+type ContactCreateWarning string
+
+const (
+	ContactCreateWarningEmailNotVerified ContactCreateWarning = "email_not_verified"
+	ContactCreateWarningEmailTypo        ContactCreateWarning = "email_typo"
+)
+
+// AllValues returns all ContactCreateWarning values.
+func (ContactCreateWarning) AllValues() []ContactCreateWarning {
+	return []ContactCreateWarning{
+		ContactCreateWarningEmailNotVerified,
+		ContactCreateWarningEmailTypo,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactCreateWarning) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactCreateWarningEmailNotVerified:
+		return []byte(s), nil
+	case ContactCreateWarningEmailTypo:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactCreateWarning) UnmarshalText(data []byte) error {
+	switch ContactCreateWarning(data) {
+	case ContactCreateWarningEmailNotVerified:
+		*s = ContactCreateWarningEmailNotVerified
+		return nil
+	case ContactCreateWarningEmailTypo:
+		*s = ContactCreateWarningEmailTypo
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -27968,6 +29388,9 @@ type ContactExportContact struct {
 	EmailVerifiedAt NilTimestamp `json:"emailVerifiedAt"`
 	// How the email address was verified; null while it is not.
 	EmailVerifiedVia NilEmailVerifiedVia `json:"emailVerifiedVia"`
+	// Whether the person confirmed it through a link of a Captured message: it then counts only for sends
+	// that a Test inbox captures.
+	EmailVerifiedCaptured bool `json:"emailVerifiedCaptured"`
 	// Phone number.
 	Phone NilString `json:"phone"`
 	// Given name.
@@ -28019,6 +29442,11 @@ func (s *ContactExportContact) GetEmailVerifiedAt() NilTimestamp {
 // GetEmailVerifiedVia returns the value of EmailVerifiedVia.
 func (s *ContactExportContact) GetEmailVerifiedVia() NilEmailVerifiedVia {
 	return s.EmailVerifiedVia
+}
+
+// GetEmailVerifiedCaptured returns the value of EmailVerifiedCaptured.
+func (s *ContactExportContact) GetEmailVerifiedCaptured() bool {
+	return s.EmailVerifiedCaptured
 }
 
 // GetPhone returns the value of Phone.
@@ -28111,6 +29539,11 @@ func (s *ContactExportContact) SetEmailVerifiedVia(val NilEmailVerifiedVia) {
 	s.EmailVerifiedVia = val
 }
 
+// SetEmailVerifiedCaptured sets the value of EmailVerifiedCaptured.
+func (s *ContactExportContact) SetEmailVerifiedCaptured(val bool) {
+	s.EmailVerifiedCaptured = val
+}
+
 // SetPhone sets the value of Phone.
 func (s *ContactExportContact) SetPhone(val NilString) {
 	s.Phone = val
@@ -28184,6 +29617,11 @@ type ContactExportDocument struct {
 	Contact ContactExportContact `json:"contact"`
 	// Tags the contact carries.
 	Tags []ContactExportTag `json:"tags"`
+	// What brought the person first; `null` when it is unknown.
+	FirstSource NilContactSource `json:"firstSource"`
+	// What brought the person last, a direct visit only when there is nothing else; `null` when it is
+	// unknown.
+	LastSource NilContactSource `json:"lastSource"`
 	// Visitors bound to the contact.
 	Visitors []ContactExportVisitor `json:"visitors"`
 	// Opt-outs for the contact's addresses.
@@ -28210,6 +29648,16 @@ func (s *ContactExportDocument) GetContact() ContactExportContact {
 // GetTags returns the value of Tags.
 func (s *ContactExportDocument) GetTags() []ContactExportTag {
 	return s.Tags
+}
+
+// GetFirstSource returns the value of FirstSource.
+func (s *ContactExportDocument) GetFirstSource() NilContactSource {
+	return s.FirstSource
+}
+
+// GetLastSource returns the value of LastSource.
+func (s *ContactExportDocument) GetLastSource() NilContactSource {
+	return s.LastSource
 }
 
 // GetVisitors returns the value of Visitors.
@@ -28260,6 +29708,16 @@ func (s *ContactExportDocument) SetContact(val ContactExportContact) {
 // SetTags sets the value of Tags.
 func (s *ContactExportDocument) SetTags(val []ContactExportTag) {
 	s.Tags = val
+}
+
+// SetFirstSource sets the value of FirstSource.
+func (s *ContactExportDocument) SetFirstSource(val NilContactSource) {
+	s.FirstSource = val
+}
+
+// SetLastSource sets the value of LastSource.
+func (s *ContactExportDocument) SetLastSource(val NilContactSource) {
+	s.LastSource = val
 }
 
 // SetVisitors sets the value of Visitors.
@@ -29598,6 +31056,194 @@ func (s *ContactFieldOperation) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/ContactMergedWebhookData
+type ContactMergedWebhookData struct {
+	ContactID       EntityID `json:"contactId"`
+	MergedContactID EntityID `json:"mergedContactId"`
+	UserID          EntityID `json:"userId"`
+	DroppedKeys     []string `json:"droppedKeys"`
+}
+
+// GetContactID returns the value of ContactID.
+func (s *ContactMergedWebhookData) GetContactID() EntityID {
+	return s.ContactID
+}
+
+// GetMergedContactID returns the value of MergedContactID.
+func (s *ContactMergedWebhookData) GetMergedContactID() EntityID {
+	return s.MergedContactID
+}
+
+// GetUserID returns the value of UserID.
+func (s *ContactMergedWebhookData) GetUserID() EntityID {
+	return s.UserID
+}
+
+// GetDroppedKeys returns the value of DroppedKeys.
+func (s *ContactMergedWebhookData) GetDroppedKeys() []string {
+	return s.DroppedKeys
+}
+
+// SetContactID sets the value of ContactID.
+func (s *ContactMergedWebhookData) SetContactID(val EntityID) {
+	s.ContactID = val
+}
+
+// SetMergedContactID sets the value of MergedContactID.
+func (s *ContactMergedWebhookData) SetMergedContactID(val EntityID) {
+	s.MergedContactID = val
+}
+
+// SetUserID sets the value of UserID.
+func (s *ContactMergedWebhookData) SetUserID(val EntityID) {
+	s.UserID = val
+}
+
+// SetDroppedKeys sets the value of DroppedKeys.
+func (s *ContactMergedWebhookData) SetDroppedKeys(val []string) {
+	s.DroppedKeys = val
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/ContactMergedWebhookEvent
+type ContactMergedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type ContactMergedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What made the change; a Redelivery sends the source the first delivery had.
+	ChangeSource WebhookChangeSource `json:"changeSource"`
+	// What happened, shaped by `type`.
+	Data ContactMergedWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *ContactMergedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *ContactMergedWebhookEvent) GetType() ContactMergedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *ContactMergedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *ContactMergedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *ContactMergedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *ContactMergedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetChangeSource returns the value of ChangeSource.
+func (s *ContactMergedWebhookEvent) GetChangeSource() WebhookChangeSource {
+	return s.ChangeSource
+}
+
+// GetData returns the value of Data.
+func (s *ContactMergedWebhookEvent) GetData() ContactMergedWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *ContactMergedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *ContactMergedWebhookEvent) SetType(val ContactMergedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *ContactMergedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *ContactMergedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *ContactMergedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *ContactMergedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetChangeSource sets the value of ChangeSource.
+func (s *ContactMergedWebhookEvent) SetChangeSource(val WebhookChangeSource) {
+	s.ChangeSource = val
+}
+
+// SetData sets the value of Data.
+func (s *ContactMergedWebhookEvent) SetData(val ContactMergedWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type ContactMergedWebhookEventType string
+
+const (
+	ContactMergedWebhookEventTypeContactMerged ContactMergedWebhookEventType = "contact.merged"
+)
+
+// AllValues returns all ContactMergedWebhookEventType values.
+func (ContactMergedWebhookEventType) AllValues() []ContactMergedWebhookEventType {
+	return []ContactMergedWebhookEventType{
+		ContactMergedWebhookEventTypeContactMerged,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactMergedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactMergedWebhookEventTypeContactMerged:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactMergedWebhookEventType) UnmarshalText(data []byte) error {
+	switch ContactMergedWebhookEventType(data) {
+	case ContactMergedWebhookEventTypeContactMerged:
+		*s = ContactMergedWebhookEventTypeContactMerged
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 type ContactName string
 
 // One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
@@ -29873,6 +31519,14 @@ type ContactResource struct {
 	Avatar NilImageURL `json:"avatar"`
 	// Typed custom field values keyed by the field's machine key.
 	CustomFields NilJSONObject `json:"customFields"`
+	// What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null
+	// when unknown: no visit or lead was seen, as of an imported contact or one that refused tracking,
+	// which is not `direct`.
+	FirstSource NilContactSource `json:"firstSource"`
+	// What brought the contact last: its latest visit or ad lead that was not direct, and a direct one
+	// only when there is no other. Null when unknown. A change of the sources alone does not move
+	// `updatedAt` or `revision`.
+	LastSource NilContactSource `json:"lastSource"`
 	// The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an
 	// update names it in `If-Match`. Every write of the contact moves it: an update, an Identify or import
 	// that changes it, a tag applied or removed.
@@ -29951,6 +31605,16 @@ func (s *ContactResource) GetAvatar() NilImageURL {
 // GetCustomFields returns the value of CustomFields.
 func (s *ContactResource) GetCustomFields() NilJSONObject {
 	return s.CustomFields
+}
+
+// GetFirstSource returns the value of FirstSource.
+func (s *ContactResource) GetFirstSource() NilContactSource {
+	return s.FirstSource
+}
+
+// GetLastSource returns the value of LastSource.
+func (s *ContactResource) GetLastSource() NilContactSource {
+	return s.LastSource
 }
 
 // GetRevision returns the value of Revision.
@@ -30038,6 +31702,16 @@ func (s *ContactResource) SetCustomFields(val NilJSONObject) {
 	s.CustomFields = val
 }
 
+// SetFirstSource sets the value of FirstSource.
+func (s *ContactResource) SetFirstSource(val NilContactSource) {
+	s.FirstSource = val
+}
+
+// SetLastSource sets the value of LastSource.
+func (s *ContactResource) SetLastSource(val NilContactSource) {
+	s.LastSource = val
+}
+
 // SetRevision sets the value of Revision.
 func (s *ContactResource) SetRevision(val Revision) {
 	s.Revision = val
@@ -30057,7 +31731,6 @@ func (s *ContactResource) SetUpdatedAt(val Timestamp) {
 type ContactResourceHeaders struct {
 	ETag               string
 	IdempotentReplayed OptBool
-	Location           string
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
@@ -30072,11 +31745,6 @@ func (s *ContactResourceHeaders) GetETag() string {
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
 func (s *ContactResourceHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
-}
-
-// GetLocation returns the value of Location.
-func (s *ContactResourceHeaders) GetLocation() string {
-	return s.Location
 }
 
 // GetRateLimit returns the value of RateLimit.
@@ -30109,11 +31777,6 @@ func (s *ContactResourceHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
-// SetLocation sets the value of Location.
-func (s *ContactResourceHeaders) SetLocation(val string) {
-	s.Location = val
-}
-
 // SetRateLimit sets the value of RateLimit.
 func (s *ContactResourceHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
@@ -30134,7 +31797,247 @@ func (s *ContactResourceHeaders) SetResponse(val ContactResource) {
 	s.Response = val
 }
 
-func (*ContactResourceHeaders) contactsCreateRes() {}
+func (*ContactResourceHeaders) contactsGetRes()    {}
+func (*ContactResourceHeaders) contactsUpdateRes() {}
+
+// What brought a contact to the site, or the lead it left in an ad platform's form. The campaign and
+// the UTM parameters are as the address or the platform gave them, null when not given.
+// Ref: #/components/schemas/ContactSource
+type ContactSource struct {
+	// What it is.
+	Kind ContactSourceKind `json:"kind"`
+	// When the visit started or the lead was left.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The campaign's id: `utm_id` or the lead's.
+	CampaignID NilString `json:"campaignId"`
+	// The campaign's name: `utm_campaign` or the lead's.
+	CampaignName NilString `json:"campaignName"`
+	// `utm_source`.
+	UtmSource NilString `json:"utmSource"`
+	// `utm_medium`.
+	UtmMedium NilString `json:"utmMedium"`
+	// `utm_term`.
+	UtmTerm NilString `json:"utmTerm"`
+	// `utm_content`.
+	UtmContent NilString `json:"utmContent"`
+	// The page before the visit, without its query.
+	Referrer NilString `json:"referrer"`
+	// The broadcast, for the kind `message`.
+	BroadcastID NilEntityID `json:"broadcastId"`
+	// The automation, for the kind `message`.
+	AutomationID NilEntityID `json:"automationId"`
+}
+
+// GetKind returns the value of Kind.
+func (s *ContactSource) GetKind() ContactSourceKind {
+	return s.Kind
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *ContactSource) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetCampaignID returns the value of CampaignID.
+func (s *ContactSource) GetCampaignID() NilString {
+	return s.CampaignID
+}
+
+// GetCampaignName returns the value of CampaignName.
+func (s *ContactSource) GetCampaignName() NilString {
+	return s.CampaignName
+}
+
+// GetUtmSource returns the value of UtmSource.
+func (s *ContactSource) GetUtmSource() NilString {
+	return s.UtmSource
+}
+
+// GetUtmMedium returns the value of UtmMedium.
+func (s *ContactSource) GetUtmMedium() NilString {
+	return s.UtmMedium
+}
+
+// GetUtmTerm returns the value of UtmTerm.
+func (s *ContactSource) GetUtmTerm() NilString {
+	return s.UtmTerm
+}
+
+// GetUtmContent returns the value of UtmContent.
+func (s *ContactSource) GetUtmContent() NilString {
+	return s.UtmContent
+}
+
+// GetReferrer returns the value of Referrer.
+func (s *ContactSource) GetReferrer() NilString {
+	return s.Referrer
+}
+
+// GetBroadcastID returns the value of BroadcastID.
+func (s *ContactSource) GetBroadcastID() NilEntityID {
+	return s.BroadcastID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *ContactSource) GetAutomationID() NilEntityID {
+	return s.AutomationID
+}
+
+// SetKind sets the value of Kind.
+func (s *ContactSource) SetKind(val ContactSourceKind) {
+	s.Kind = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *ContactSource) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetCampaignID sets the value of CampaignID.
+func (s *ContactSource) SetCampaignID(val NilString) {
+	s.CampaignID = val
+}
+
+// SetCampaignName sets the value of CampaignName.
+func (s *ContactSource) SetCampaignName(val NilString) {
+	s.CampaignName = val
+}
+
+// SetUtmSource sets the value of UtmSource.
+func (s *ContactSource) SetUtmSource(val NilString) {
+	s.UtmSource = val
+}
+
+// SetUtmMedium sets the value of UtmMedium.
+func (s *ContactSource) SetUtmMedium(val NilString) {
+	s.UtmMedium = val
+}
+
+// SetUtmTerm sets the value of UtmTerm.
+func (s *ContactSource) SetUtmTerm(val NilString) {
+	s.UtmTerm = val
+}
+
+// SetUtmContent sets the value of UtmContent.
+func (s *ContactSource) SetUtmContent(val NilString) {
+	s.UtmContent = val
+}
+
+// SetReferrer sets the value of Referrer.
+func (s *ContactSource) SetReferrer(val NilString) {
+	s.Referrer = val
+}
+
+// SetBroadcastID sets the value of BroadcastID.
+func (s *ContactSource) SetBroadcastID(val NilEntityID) {
+	s.BroadcastID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *ContactSource) SetAutomationID(val NilEntityID) {
+	s.AutomationID = val
+}
+
+// What brought a contact: an ad (`paid_*`), an unpaid search result, a link in a social network or an
+// email, a broadcast or automation of this workspace (`message`), an AI assistant, another site
+// (`referral`), or nothing that is known of the visit (`direct`).
+// Ref: #/components/schemas/ContactSourceKind
+type ContactSourceKind string
+
+const (
+	ContactSourceKindPaidSearch    ContactSourceKind = "paid_search"
+	ContactSourceKindPaidSocial    ContactSourceKind = "paid_social"
+	ContactSourceKindPaidOther     ContactSourceKind = "paid_other"
+	ContactSourceKindOrganicSearch ContactSourceKind = "organic_search"
+	ContactSourceKindOrganicSocial ContactSourceKind = "organic_social"
+	ContactSourceKindEmail         ContactSourceKind = "email"
+	ContactSourceKindMessage       ContactSourceKind = "message"
+	ContactSourceKindAiAssistant   ContactSourceKind = "ai_assistant"
+	ContactSourceKindReferral      ContactSourceKind = "referral"
+	ContactSourceKindDirect        ContactSourceKind = "direct"
+)
+
+// AllValues returns all ContactSourceKind values.
+func (ContactSourceKind) AllValues() []ContactSourceKind {
+	return []ContactSourceKind{
+		ContactSourceKindPaidSearch,
+		ContactSourceKindPaidSocial,
+		ContactSourceKindPaidOther,
+		ContactSourceKindOrganicSearch,
+		ContactSourceKindOrganicSocial,
+		ContactSourceKindEmail,
+		ContactSourceKindMessage,
+		ContactSourceKindAiAssistant,
+		ContactSourceKindReferral,
+		ContactSourceKindDirect,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactSourceKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactSourceKindPaidSearch:
+		return []byte(s), nil
+	case ContactSourceKindPaidSocial:
+		return []byte(s), nil
+	case ContactSourceKindPaidOther:
+		return []byte(s), nil
+	case ContactSourceKindOrganicSearch:
+		return []byte(s), nil
+	case ContactSourceKindOrganicSocial:
+		return []byte(s), nil
+	case ContactSourceKindEmail:
+		return []byte(s), nil
+	case ContactSourceKindMessage:
+		return []byte(s), nil
+	case ContactSourceKindAiAssistant:
+		return []byte(s), nil
+	case ContactSourceKindReferral:
+		return []byte(s), nil
+	case ContactSourceKindDirect:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactSourceKind) UnmarshalText(data []byte) error {
+	switch ContactSourceKind(data) {
+	case ContactSourceKindPaidSearch:
+		*s = ContactSourceKindPaidSearch
+		return nil
+	case ContactSourceKindPaidSocial:
+		*s = ContactSourceKindPaidSocial
+		return nil
+	case ContactSourceKindPaidOther:
+		*s = ContactSourceKindPaidOther
+		return nil
+	case ContactSourceKindOrganicSearch:
+		*s = ContactSourceKindOrganicSearch
+		return nil
+	case ContactSourceKindOrganicSocial:
+		*s = ContactSourceKindOrganicSocial
+		return nil
+	case ContactSourceKindEmail:
+		*s = ContactSourceKindEmail
+		return nil
+	case ContactSourceKindMessage:
+		*s = ContactSourceKindMessage
+		return nil
+	case ContactSourceKindAiAssistant:
+		*s = ContactSourceKindAiAssistant
+		return nil
+	case ContactSourceKindReferral:
+		*s = ContactSourceKindReferral
+		return nil
+	case ContactSourceKindDirect:
+		*s = ContactSourceKindDirect
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
 
 // A page of the Tags a Contact has, ordered by name, with the exact totals of the Contact's Tags (ADR
 // 0342).
@@ -30607,79 +32510,6 @@ func (s *ContactsDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 }
 
 func (*ContactsDeleteNoContent) contactsDeleteRes() {}
-
-// ContactsGetOKHeaders wraps ContactResource with response headers.
-type ContactsGetOKHeaders struct {
-	ETag               string
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptAPIVersion
-	Response           ContactResource
-}
-
-// GetETag returns the value of ETag.
-func (s *ContactsGetOKHeaders) GetETag() string {
-	return s.ETag
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ContactsGetOKHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ContactsGetOKHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ContactsGetOKHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ContactsGetOKHeaders) GetSphericonVersion() OptAPIVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *ContactsGetOKHeaders) GetResponse() ContactResource {
-	return s.Response
-}
-
-// SetETag sets the value of ETag.
-func (s *ContactsGetOKHeaders) SetETag(val string) {
-	s.ETag = val
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ContactsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ContactsGetOKHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ContactsGetOKHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ContactsGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ContactsGetOKHeaders) SetResponse(val ContactResource) {
-	s.Response = val
-}
-
-func (*ContactsGetOKHeaders) contactsGetRes()    {}
-func (*ContactsGetOKHeaders) contactsUpdateRes() {}
 
 type ContactsUpdatePreconditionFailed ProblemDetailsHeaders
 
@@ -33180,6 +35010,352 @@ func (s *CreateWorkspaceResultInput) SetName(val Name) {
 func (s *CreateWorkspaceResultInput) SetMatcher(val ResultMatcherInput) {
 	s.Matcher = val
 }
+
+// A created contact, with what of it is worth a look.
+// Ref: #/components/schemas/CreatedContact
+type CreatedContact struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// The customer's own user id — an alias key. May be null.
+	SubjectID NilString `json:"subjectId"`
+	// Email address — an alias key. May be null for anonymous contacts.
+	Email NilEmailAddress `json:"email"`
+	// Whether the email address is known to be the person's. It says nothing about consent.
+	EmailVerified bool `json:"emailVerified"`
+	// Phone number in E.164 (`+14155550100`) — an alias key. May be null.
+	Phone NilString `json:"phone"`
+	// First name.
+	FirstName NilContactName `json:"firstName"`
+	// Last name.
+	LastName NilContactName `json:"lastName"`
+	// IANA time zone identifier.
+	TimeZone NilTimeZoneName `json:"timeZone"`
+	// ISO 3166-1 alpha-2 country code.
+	Country NilCountryCode `json:"country"`
+	// BCP 47 language tag of the language the contact reads in.
+	Locale NilLocaleTag `json:"locale"`
+	// Date of birth.
+	Birthday NilDate `json:"birthday"`
+	// City.
+	City NilContactCity `json:"city"`
+	// Https URL of the contact's photo.
+	Avatar NilImageURL `json:"avatar"`
+	// Typed custom field values keyed by the field's machine key.
+	CustomFields NilJSONObject `json:"customFields"`
+	// What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null
+	// when unknown: no visit or lead was seen, as of an imported contact or one that refused tracking,
+	// which is not `direct`.
+	FirstSource NilContactSource `json:"firstSource"`
+	// What brought the contact last: its latest visit or ad lead that was not direct, and a direct one
+	// only when there is no other. Null when unknown. A change of the sources alone does not move
+	// `updatedAt` or `revision`.
+	LastSource NilContactSource `json:"lastSource"`
+	// The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an
+	// update names it in `If-Match`. Every write of the contact moves it: an update, an Identify or import
+	// that changes it, a tag applied or removed.
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+	// The warnings that hold for the contact's email address; empty when none does.
+	Warnings []ContactCreateWarning `json:"warnings"`
+	// The address the contact likely meant, set with the `email_typo` warning; null otherwise.
+	SuggestedEmail NilEmailAddress `json:"suggestedEmail"`
+}
+
+// GetID returns the value of ID.
+func (s *CreatedContact) GetID() EntityID {
+	return s.ID
+}
+
+// GetSubjectID returns the value of SubjectID.
+func (s *CreatedContact) GetSubjectID() NilString {
+	return s.SubjectID
+}
+
+// GetEmail returns the value of Email.
+func (s *CreatedContact) GetEmail() NilEmailAddress {
+	return s.Email
+}
+
+// GetEmailVerified returns the value of EmailVerified.
+func (s *CreatedContact) GetEmailVerified() bool {
+	return s.EmailVerified
+}
+
+// GetPhone returns the value of Phone.
+func (s *CreatedContact) GetPhone() NilString {
+	return s.Phone
+}
+
+// GetFirstName returns the value of FirstName.
+func (s *CreatedContact) GetFirstName() NilContactName {
+	return s.FirstName
+}
+
+// GetLastName returns the value of LastName.
+func (s *CreatedContact) GetLastName() NilContactName {
+	return s.LastName
+}
+
+// GetTimeZone returns the value of TimeZone.
+func (s *CreatedContact) GetTimeZone() NilTimeZoneName {
+	return s.TimeZone
+}
+
+// GetCountry returns the value of Country.
+func (s *CreatedContact) GetCountry() NilCountryCode {
+	return s.Country
+}
+
+// GetLocale returns the value of Locale.
+func (s *CreatedContact) GetLocale() NilLocaleTag {
+	return s.Locale
+}
+
+// GetBirthday returns the value of Birthday.
+func (s *CreatedContact) GetBirthday() NilDate {
+	return s.Birthday
+}
+
+// GetCity returns the value of City.
+func (s *CreatedContact) GetCity() NilContactCity {
+	return s.City
+}
+
+// GetAvatar returns the value of Avatar.
+func (s *CreatedContact) GetAvatar() NilImageURL {
+	return s.Avatar
+}
+
+// GetCustomFields returns the value of CustomFields.
+func (s *CreatedContact) GetCustomFields() NilJSONObject {
+	return s.CustomFields
+}
+
+// GetFirstSource returns the value of FirstSource.
+func (s *CreatedContact) GetFirstSource() NilContactSource {
+	return s.FirstSource
+}
+
+// GetLastSource returns the value of LastSource.
+func (s *CreatedContact) GetLastSource() NilContactSource {
+	return s.LastSource
+}
+
+// GetRevision returns the value of Revision.
+func (s *CreatedContact) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *CreatedContact) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *CreatedContact) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// GetWarnings returns the value of Warnings.
+func (s *CreatedContact) GetWarnings() []ContactCreateWarning {
+	return s.Warnings
+}
+
+// GetSuggestedEmail returns the value of SuggestedEmail.
+func (s *CreatedContact) GetSuggestedEmail() NilEmailAddress {
+	return s.SuggestedEmail
+}
+
+// SetID sets the value of ID.
+func (s *CreatedContact) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetSubjectID sets the value of SubjectID.
+func (s *CreatedContact) SetSubjectID(val NilString) {
+	s.SubjectID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *CreatedContact) SetEmail(val NilEmailAddress) {
+	s.Email = val
+}
+
+// SetEmailVerified sets the value of EmailVerified.
+func (s *CreatedContact) SetEmailVerified(val bool) {
+	s.EmailVerified = val
+}
+
+// SetPhone sets the value of Phone.
+func (s *CreatedContact) SetPhone(val NilString) {
+	s.Phone = val
+}
+
+// SetFirstName sets the value of FirstName.
+func (s *CreatedContact) SetFirstName(val NilContactName) {
+	s.FirstName = val
+}
+
+// SetLastName sets the value of LastName.
+func (s *CreatedContact) SetLastName(val NilContactName) {
+	s.LastName = val
+}
+
+// SetTimeZone sets the value of TimeZone.
+func (s *CreatedContact) SetTimeZone(val NilTimeZoneName) {
+	s.TimeZone = val
+}
+
+// SetCountry sets the value of Country.
+func (s *CreatedContact) SetCountry(val NilCountryCode) {
+	s.Country = val
+}
+
+// SetLocale sets the value of Locale.
+func (s *CreatedContact) SetLocale(val NilLocaleTag) {
+	s.Locale = val
+}
+
+// SetBirthday sets the value of Birthday.
+func (s *CreatedContact) SetBirthday(val NilDate) {
+	s.Birthday = val
+}
+
+// SetCity sets the value of City.
+func (s *CreatedContact) SetCity(val NilContactCity) {
+	s.City = val
+}
+
+// SetAvatar sets the value of Avatar.
+func (s *CreatedContact) SetAvatar(val NilImageURL) {
+	s.Avatar = val
+}
+
+// SetCustomFields sets the value of CustomFields.
+func (s *CreatedContact) SetCustomFields(val NilJSONObject) {
+	s.CustomFields = val
+}
+
+// SetFirstSource sets the value of FirstSource.
+func (s *CreatedContact) SetFirstSource(val NilContactSource) {
+	s.FirstSource = val
+}
+
+// SetLastSource sets the value of LastSource.
+func (s *CreatedContact) SetLastSource(val NilContactSource) {
+	s.LastSource = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *CreatedContact) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *CreatedContact) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *CreatedContact) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// SetWarnings sets the value of Warnings.
+func (s *CreatedContact) SetWarnings(val []ContactCreateWarning) {
+	s.Warnings = val
+}
+
+// SetSuggestedEmail sets the value of SuggestedEmail.
+func (s *CreatedContact) SetSuggestedEmail(val NilEmailAddress) {
+	s.SuggestedEmail = val
+}
+
+// CreatedContactHeaders wraps CreatedContact with response headers.
+type CreatedContactHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	Location           string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           CreatedContact
+}
+
+// GetETag returns the value of ETag.
+func (s *CreatedContactHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *CreatedContactHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetLocation returns the value of Location.
+func (s *CreatedContactHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *CreatedContactHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *CreatedContactHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *CreatedContactHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *CreatedContactHeaders) GetResponse() CreatedContact {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *CreatedContactHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *CreatedContactHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetLocation sets the value of Location.
+func (s *CreatedContactHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *CreatedContactHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *CreatedContactHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *CreatedContactHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *CreatedContactHeaders) SetResponse(val CreatedContact) {
+	s.Response = val
+}
+
+func (*CreatedContactHeaders) contactsCreateRes() {}
 
 // What an invite came to: one Invitation for each address invited somewhere, and each Workspace an
 // address was skipped for.
@@ -41115,6 +43291,7 @@ const (
 	EngagementTrackingProvenanceManual     EngagementTrackingProvenance = "manual"
 	EngagementTrackingProvenanceImported   EngagementTrackingProvenance = "imported"
 	EngagementTrackingProvenanceOnsiteForm EngagementTrackingProvenance = "onsite_form"
+	EngagementTrackingProvenanceMerge      EngagementTrackingProvenance = "merge"
 )
 
 // AllValues returns all EngagementTrackingProvenance values.
@@ -41124,6 +43301,7 @@ func (EngagementTrackingProvenance) AllValues() []EngagementTrackingProvenance {
 		EngagementTrackingProvenanceManual,
 		EngagementTrackingProvenanceImported,
 		EngagementTrackingProvenanceOnsiteForm,
+		EngagementTrackingProvenanceMerge,
 	}
 }
 
@@ -41137,6 +43315,8 @@ func (s EngagementTrackingProvenance) MarshalText() ([]byte, error) {
 	case EngagementTrackingProvenanceImported:
 		return []byte(s), nil
 	case EngagementTrackingProvenanceOnsiteForm:
+		return []byte(s), nil
+	case EngagementTrackingProvenanceMerge:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -41157,6 +43337,9 @@ func (s *EngagementTrackingProvenance) UnmarshalText(data []byte) error {
 		return nil
 	case EngagementTrackingProvenanceOnsiteForm:
 		*s = EngagementTrackingProvenanceOnsiteForm
+		return nil
+	case EngagementTrackingProvenanceMerge:
+		*s = EngagementTrackingProvenanceMerge
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -52854,6 +55037,7 @@ const (
 	MessageOutcomeReasonUnsubscribedSource     MessageOutcomeReason = "unsubscribed_source"
 	MessageOutcomeReasonControlGroup           MessageOutcomeReason = "control_group"
 	MessageOutcomeReasonNoConfirmation         MessageOutcomeReason = "no_confirmation"
+	MessageOutcomeReasonAddressNotVerified     MessageOutcomeReason = "address_not_verified"
 	MessageOutcomeReasonNoDestination          MessageOutcomeReason = "no_destination"
 	MessageOutcomeReasonContactErased          MessageOutcomeReason = "contact_erased"
 	MessageOutcomeReasonNoLocalTime            MessageOutcomeReason = "no_local_time"
@@ -52875,6 +55059,7 @@ func (MessageOutcomeReason) AllValues() []MessageOutcomeReason {
 		MessageOutcomeReasonUnsubscribedSource,
 		MessageOutcomeReasonControlGroup,
 		MessageOutcomeReasonNoConfirmation,
+		MessageOutcomeReasonAddressNotVerified,
 		MessageOutcomeReasonNoDestination,
 		MessageOutcomeReasonContactErased,
 		MessageOutcomeReasonNoLocalTime,
@@ -52901,6 +55086,8 @@ func (s MessageOutcomeReason) MarshalText() ([]byte, error) {
 	case MessageOutcomeReasonControlGroup:
 		return []byte(s), nil
 	case MessageOutcomeReasonNoConfirmation:
+		return []byte(s), nil
+	case MessageOutcomeReasonAddressNotVerified:
 		return []byte(s), nil
 	case MessageOutcomeReasonNoDestination:
 		return []byte(s), nil
@@ -52946,6 +55133,9 @@ func (s *MessageOutcomeReason) UnmarshalText(data []byte) error {
 		return nil
 	case MessageOutcomeReasonNoConfirmation:
 		*s = MessageOutcomeReasonNoConfirmation
+		return nil
+	case MessageOutcomeReasonAddressNotVerified:
+		*s = MessageOutcomeReasonAddressNotVerified
 		return nil
 	case MessageOutcomeReasonNoDestination:
 		*s = MessageOutcomeReasonNoDestination
@@ -54979,6 +57169,138 @@ func (o NilAbuseWarning) Ptr() *AbuseWarning {
 	return &v
 }
 
+// NewNilAdPlatformID returns new NilAdPlatformID with value set to v.
+func NewNilAdPlatformID(v AdPlatformID) NilAdPlatformID {
+	return NilAdPlatformID{
+		Value: v,
+	}
+}
+
+// NilAdPlatformID is nullable AdPlatformID.
+type NilAdPlatformID struct {
+	Value AdPlatformID
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilAdPlatformID) SetTo(v AdPlatformID) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilAdPlatformID) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilAdPlatformID) SetToNull() {
+	o.Null = true
+	var v AdPlatformID
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilAdPlatformID) Get() (v AdPlatformID, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilAdPlatformID) Or(d AdPlatformID) AdPlatformID {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilAdPlatformIDFromPtr returns new NilAdPlatformID with value set to *v.
+//
+// A nil v is null.
+func NewNilAdPlatformIDFromPtr(v *AdPlatformID) NilAdPlatformID {
+	if v == nil {
+		return NilAdPlatformID{
+			Null: true,
+		}
+	}
+	return NewNilAdPlatformID(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilAdPlatformID) Ptr() *AdPlatformID {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilAdSpendReadingSettings returns new NilAdSpendReadingSettings with value set to v.
+func NewNilAdSpendReadingSettings(v AdSpendReadingSettings) NilAdSpendReadingSettings {
+	return NilAdSpendReadingSettings{
+		Value: v,
+	}
+}
+
+// NilAdSpendReadingSettings is nullable AdSpendReadingSettings.
+type NilAdSpendReadingSettings struct {
+	Value AdSpendReadingSettings
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilAdSpendReadingSettings) SetTo(v AdSpendReadingSettings) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilAdSpendReadingSettings) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilAdSpendReadingSettings) SetToNull() {
+	o.Null = true
+	var v AdSpendReadingSettings
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilAdSpendReadingSettings) Get() (v AdSpendReadingSettings, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilAdSpendReadingSettings) Or(d AdSpendReadingSettings) AdSpendReadingSettings {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilAdSpendReadingSettingsFromPtr returns new NilAdSpendReadingSettings with value set to *v.
+//
+// A nil v is null.
+func NewNilAdSpendReadingSettingsFromPtr(v *AdSpendReadingSettings) NilAdSpendReadingSettings {
+	if v == nil {
+		return NilAdSpendReadingSettings{
+			Null: true,
+		}
+	}
+	return NewNilAdSpendReadingSettings(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilAdSpendReadingSettings) Ptr() *AdSpendReadingSettings {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilAnalyticsResult returns new NilAnalyticsResult with value set to v.
 func NewNilAnalyticsResult(v AnalyticsResult) NilAnalyticsResult {
 	return NilAnalyticsResult{
@@ -55639,6 +57961,72 @@ func (o NilBroadcastSchedule) Ptr() *BroadcastSchedule {
 	return &v
 }
 
+// NewNilCampaignOverlap returns new NilCampaignOverlap with value set to v.
+func NewNilCampaignOverlap(v CampaignOverlap) NilCampaignOverlap {
+	return NilCampaignOverlap{
+		Value: v,
+	}
+}
+
+// NilCampaignOverlap is nullable CampaignOverlap.
+type NilCampaignOverlap struct {
+	Value CampaignOverlap
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilCampaignOverlap) SetTo(v CampaignOverlap) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilCampaignOverlap) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilCampaignOverlap) SetToNull() {
+	o.Null = true
+	var v CampaignOverlap
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilCampaignOverlap) Get() (v CampaignOverlap, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilCampaignOverlap) Or(d CampaignOverlap) CampaignOverlap {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilCampaignOverlapFromPtr returns new NilCampaignOverlap with value set to *v.
+//
+// A nil v is null.
+func NewNilCampaignOverlapFromPtr(v *CampaignOverlap) NilCampaignOverlap {
+	if v == nil {
+		return NilCampaignOverlap{
+			Null: true,
+		}
+	}
+	return NewNilCampaignOverlap(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilCampaignOverlap) Ptr() *CampaignOverlap {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilChannelStateChannel returns new NilChannelStateChannel with value set to v.
 func NewNilChannelStateChannel(v ChannelStateChannel) NilChannelStateChannel {
 	return NilChannelStateChannel{
@@ -56160,6 +58548,72 @@ func NewNilContactResourceFromPtr(v *ContactResource) NilContactResource {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilContactResource) Ptr() *ContactResource {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilContactSource returns new NilContactSource with value set to v.
+func NewNilContactSource(v ContactSource) NilContactSource {
+	return NilContactSource{
+		Value: v,
+	}
+}
+
+// NilContactSource is nullable ContactSource.
+type NilContactSource struct {
+	Value ContactSource
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilContactSource) SetTo(v ContactSource) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilContactSource) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilContactSource) SetToNull() {
+	o.Null = true
+	var v ContactSource
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilContactSource) Get() (v ContactSource, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilContactSource) Or(d ContactSource) ContactSource {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilContactSourceFromPtr returns new NilContactSource with value set to *v.
+//
+// A nil v is null.
+func NewNilContactSourceFromPtr(v *ContactSource) NilContactSource {
+	if v == nil {
+		return NilContactSource{
+			Null: true,
+		}
+	}
+	return NewNilContactSource(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilContactSource) Ptr() *ContactSource {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -57810,6 +60264,72 @@ func NewNilMessageSurfaceFromPtr(v *MessageSurface) NilMessageSurface {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilMessageSurface) Ptr() *MessageSurface {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilMoneyAmount returns new NilMoneyAmount with value set to v.
+func NewNilMoneyAmount(v MoneyAmount) NilMoneyAmount {
+	return NilMoneyAmount{
+		Value: v,
+	}
+}
+
+// NilMoneyAmount is nullable MoneyAmount.
+type NilMoneyAmount struct {
+	Value MoneyAmount
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilMoneyAmount) SetTo(v MoneyAmount) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilMoneyAmount) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilMoneyAmount) SetToNull() {
+	o.Null = true
+	var v MoneyAmount
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilMoneyAmount) Get() (v MoneyAmount, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilMoneyAmount) Or(d MoneyAmount) MoneyAmount {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilMoneyAmountFromPtr returns new NilMoneyAmount with value set to *v.
+//
+// A nil v is null.
+func NewNilMoneyAmountFromPtr(v *MoneyAmount) NilMoneyAmount {
+	if v == nil {
+		return NilMoneyAmount{
+			Null: true,
+		}
+	}
+	return NewNilMoneyAmount(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilMoneyAmount) Ptr() *MoneyAmount {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -68037,6 +70557,7 @@ const (
 	OptOutViaAPI           OptOutVia = "api"
 	OptOutViaImported      OptOutVia = "imported"
 	OptOutViaAddressChange OptOutVia = "address_change"
+	OptOutViaMerge         OptOutVia = "merge"
 	OptOutViaAction        OptOutVia = "action"
 )
 
@@ -68053,6 +70574,7 @@ func (OptOutVia) AllValues() []OptOutVia {
 		OptOutViaAPI,
 		OptOutViaImported,
 		OptOutViaAddressChange,
+		OptOutViaMerge,
 		OptOutViaAction,
 	}
 }
@@ -68079,6 +70601,8 @@ func (s OptOutVia) MarshalText() ([]byte, error) {
 	case OptOutViaImported:
 		return []byte(s), nil
 	case OptOutViaAddressChange:
+		return []byte(s), nil
+	case OptOutViaMerge:
 		return []byte(s), nil
 	case OptOutViaAction:
 		return []byte(s), nil
@@ -68119,6 +70643,9 @@ func (s *OptOutVia) UnmarshalText(data []byte) error {
 		return nil
 	case OptOutViaAddressChange:
 		*s = OptOutViaAddressChange
+		return nil
+	case OptOutViaMerge:
+		*s = OptOutViaMerge
 		return nil
 	case OptOutViaAction:
 		*s = OptOutViaAction
@@ -72385,7 +74912,7 @@ func (s *OrganizationPersonInvitation) SetRole(val OrganizationGrantedRole) {
 	s.Role = val
 }
 
-// A role in the Organization itself, which only the console gives and takes.
+// A role in the Organization itself, which only the app gives and takes.
 // Ref: #/components/schemas/OrganizationPersonOrganizationRole
 type OrganizationPersonOrganizationRole string
 
@@ -72532,7 +75059,7 @@ func (*OrganizationPersonPageHeaders) organizationPeopleListRes() {}
 
 // One person of the Organization: everything they have in it, and nothing of another. A row with no
 // `userId`, `organizationRole`, `memberships` or `invitations` is an address invited as a Billing
-// member, a role the console alone gives.
+// member, a role the app alone gives.
 // Ref: #/components/schemas/OrganizationPersonResource
 type OrganizationPersonResource struct {
 	// The person's address, which tells the rows apart.
@@ -76248,9 +78775,17 @@ func (s *ProblemDetailsStatusCodeWithHeaders) SetResponse(val ProblemDetails) {
 	s.Response = val
 }
 
+func (*ProblemDetailsStatusCodeWithHeaders) adLinksGetRes()                         {}
 func (*ProblemDetailsStatusCodeWithHeaders) adSpendBatchUpsertRes()                 {}
 func (*ProblemDetailsStatusCodeWithHeaders) adSpendDeleteRes()                      {}
 func (*ProblemDetailsStatusCodeWithHeaders) adSpendListRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) adSpendReadingsGetRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) adSpendReadingsListSyncRunsRes()        {}
+func (*ProblemDetailsStatusCodeWithHeaders) adSpendReadingsReadRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) adSpendReadingsSettleOverlapRes()       {}
+func (*ProblemDetailsStatusCodeWithHeaders) adSpendReadingsTurnOffRes()             {}
+func (*ProblemDetailsStatusCodeWithHeaders) adSpendReadingsTurnOnRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) analyticsCampaignsListRes()             {}
 func (*ProblemDetailsStatusCodeWithHeaders) analyticsOverviewGetRes()               {}
 func (*ProblemDetailsStatusCodeWithHeaders) attentionGetRes()                       {}
 func (*ProblemDetailsStatusCodeWithHeaders) auditEntriesListRes()                   {}
@@ -77321,7 +79856,7 @@ func (s *ProviderMaturity) UnmarshalText(data []byte) error {
 	}
 }
 
-// Why the app cannot take a Provider's setup schema; the console words each itself.
+// Why the app cannot take a Provider's setup schema; its page words each itself.
 // Ref: #/components/schemas/ProviderSchemaProblem
 type ProviderSchemaProblem string
 
@@ -77731,6 +80266,21 @@ func (s *ReceiveContactFieldChanged2XX) GetStatusCode() int {
 
 // SetStatusCode sets the value of StatusCode.
 func (s *ReceiveContactFieldChanged2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveContactMerged2XX is 2XX pattern response for ReceiveContactMerged operation.
+type ReceiveContactMerged2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveContactMerged2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveContactMerged2XX) SetStatusCode(val int) {
 	s.StatusCode = val
 }
 
@@ -80761,6 +83311,8 @@ type RuleConditionNodeInputSum struct {
 	TagLeafInput                TagLeafInput
 	ChannelStateLeafInput       ChannelStateLeafInput
 	EngagementTrackingLeafInput EngagementTrackingLeafInput
+	SourceLeafInput             SourceLeafInput
+	SourceDetailLeafInput       SourceDetailLeafInput
 	CustomFieldLeafInput        CustomFieldLeafInput
 	EventLeafInput              EventLeafInput
 	OrderLeafInput              OrderLeafInput
@@ -80778,6 +83330,8 @@ const (
 	TagLeafInputRuleConditionNodeInputSum                RuleConditionNodeInputSumType = "tag"
 	ChannelStateLeafInputRuleConditionNodeInputSum       RuleConditionNodeInputSumType = "channelState"
 	EngagementTrackingLeafInputRuleConditionNodeInputSum RuleConditionNodeInputSumType = "engagementTracking"
+	SourceLeafInputRuleConditionNodeInputSum             RuleConditionNodeInputSumType = "source"
+	SourceDetailLeafInputRuleConditionNodeInputSum       RuleConditionNodeInputSumType = "sourceDetail"
 	CustomFieldLeafInputRuleConditionNodeInputSum        RuleConditionNodeInputSumType = "customField"
 	EventLeafInputRuleConditionNodeInputSum              RuleConditionNodeInputSumType = "event"
 	OrderLeafInputRuleConditionNodeInputSum              RuleConditionNodeInputSumType = "order"
@@ -80812,6 +83366,16 @@ func (s RuleConditionNodeInputSum) IsChannelStateLeafInput() bool {
 // IsEngagementTrackingLeafInput reports whether RuleConditionNodeInputSum is EngagementTrackingLeafInput.
 func (s RuleConditionNodeInputSum) IsEngagementTrackingLeafInput() bool {
 	return s.Type == EngagementTrackingLeafInputRuleConditionNodeInputSum
+}
+
+// IsSourceLeafInput reports whether RuleConditionNodeInputSum is SourceLeafInput.
+func (s RuleConditionNodeInputSum) IsSourceLeafInput() bool {
+	return s.Type == SourceLeafInputRuleConditionNodeInputSum
+}
+
+// IsSourceDetailLeafInput reports whether RuleConditionNodeInputSum is SourceDetailLeafInput.
+func (s RuleConditionNodeInputSum) IsSourceDetailLeafInput() bool {
+	return s.Type == SourceDetailLeafInputRuleConditionNodeInputSum
 }
 
 // IsCustomFieldLeafInput reports whether RuleConditionNodeInputSum is CustomFieldLeafInput.
@@ -80960,6 +83524,48 @@ func NewEngagementTrackingLeafInputRuleConditionNodeInputSum(v EngagementTrackin
 	return s
 }
 
+// SetSourceLeafInput sets RuleConditionNodeInputSum to SourceLeafInput.
+func (s *RuleConditionNodeInputSum) SetSourceLeafInput(v SourceLeafInput) {
+	s.Type = SourceLeafInputRuleConditionNodeInputSum
+	s.SourceLeafInput = v
+}
+
+// GetSourceLeafInput returns SourceLeafInput and true boolean if RuleConditionNodeInputSum is SourceLeafInput.
+func (s RuleConditionNodeInputSum) GetSourceLeafInput() (v SourceLeafInput, ok bool) {
+	if !s.IsSourceLeafInput() {
+		return v, false
+	}
+	return s.SourceLeafInput, true
+}
+
+// NewSourceLeafInputRuleConditionNodeInputSum returns new RuleConditionNodeInputSum from SourceLeafInput.
+func NewSourceLeafInputRuleConditionNodeInputSum(v SourceLeafInput) RuleConditionNodeInputSum {
+	var s RuleConditionNodeInputSum
+	s.SetSourceLeafInput(v)
+	return s
+}
+
+// SetSourceDetailLeafInput sets RuleConditionNodeInputSum to SourceDetailLeafInput.
+func (s *RuleConditionNodeInputSum) SetSourceDetailLeafInput(v SourceDetailLeafInput) {
+	s.Type = SourceDetailLeafInputRuleConditionNodeInputSum
+	s.SourceDetailLeafInput = v
+}
+
+// GetSourceDetailLeafInput returns SourceDetailLeafInput and true boolean if RuleConditionNodeInputSum is SourceDetailLeafInput.
+func (s RuleConditionNodeInputSum) GetSourceDetailLeafInput() (v SourceDetailLeafInput, ok bool) {
+	if !s.IsSourceDetailLeafInput() {
+		return v, false
+	}
+	return s.SourceDetailLeafInput, true
+}
+
+// NewSourceDetailLeafInputRuleConditionNodeInputSum returns new RuleConditionNodeInputSum from SourceDetailLeafInput.
+func NewSourceDetailLeafInputRuleConditionNodeInputSum(v SourceDetailLeafInput) RuleConditionNodeInputSum {
+	var s RuleConditionNodeInputSum
+	s.SetSourceDetailLeafInput(v)
+	return s
+}
+
 // SetCustomFieldLeafInput sets RuleConditionNodeInputSum to CustomFieldLeafInput.
 func (s *RuleConditionNodeInputSum) SetCustomFieldLeafInput(v CustomFieldLeafInput) {
 	s.Type = CustomFieldLeafInputRuleConditionNodeInputSum
@@ -81054,6 +83660,8 @@ type RuleConditionNodeSum struct {
 	TagLeaf                TagLeaf
 	ChannelStateLeaf       ChannelStateLeaf
 	EngagementTrackingLeaf EngagementTrackingLeaf
+	SourceLeaf             SourceLeaf
+	SourceDetailLeaf       SourceDetailLeaf
 	CustomFieldLeaf        CustomFieldLeaf
 	EventLeaf              EventLeaf
 	OrderLeaf              OrderLeaf
@@ -81071,6 +83679,8 @@ const (
 	TagLeafRuleConditionNodeSum                RuleConditionNodeSumType = "tag"
 	ChannelStateLeafRuleConditionNodeSum       RuleConditionNodeSumType = "channelState"
 	EngagementTrackingLeafRuleConditionNodeSum RuleConditionNodeSumType = "engagementTracking"
+	SourceLeafRuleConditionNodeSum             RuleConditionNodeSumType = "source"
+	SourceDetailLeafRuleConditionNodeSum       RuleConditionNodeSumType = "sourceDetail"
 	CustomFieldLeafRuleConditionNodeSum        RuleConditionNodeSumType = "customField"
 	EventLeafRuleConditionNodeSum              RuleConditionNodeSumType = "event"
 	OrderLeafRuleConditionNodeSum              RuleConditionNodeSumType = "order"
@@ -81103,6 +83713,14 @@ func (s RuleConditionNodeSum) IsChannelStateLeaf() bool {
 // IsEngagementTrackingLeaf reports whether RuleConditionNodeSum is EngagementTrackingLeaf.
 func (s RuleConditionNodeSum) IsEngagementTrackingLeaf() bool {
 	return s.Type == EngagementTrackingLeafRuleConditionNodeSum
+}
+
+// IsSourceLeaf reports whether RuleConditionNodeSum is SourceLeaf.
+func (s RuleConditionNodeSum) IsSourceLeaf() bool { return s.Type == SourceLeafRuleConditionNodeSum }
+
+// IsSourceDetailLeaf reports whether RuleConditionNodeSum is SourceDetailLeaf.
+func (s RuleConditionNodeSum) IsSourceDetailLeaf() bool {
+	return s.Type == SourceDetailLeafRuleConditionNodeSum
 }
 
 // IsCustomFieldLeaf reports whether RuleConditionNodeSum is CustomFieldLeaf.
@@ -81244,6 +83862,48 @@ func (s RuleConditionNodeSum) GetEngagementTrackingLeaf() (v EngagementTrackingL
 func NewEngagementTrackingLeafRuleConditionNodeSum(v EngagementTrackingLeaf) RuleConditionNodeSum {
 	var s RuleConditionNodeSum
 	s.SetEngagementTrackingLeaf(v)
+	return s
+}
+
+// SetSourceLeaf sets RuleConditionNodeSum to SourceLeaf.
+func (s *RuleConditionNodeSum) SetSourceLeaf(v SourceLeaf) {
+	s.Type = SourceLeafRuleConditionNodeSum
+	s.SourceLeaf = v
+}
+
+// GetSourceLeaf returns SourceLeaf and true boolean if RuleConditionNodeSum is SourceLeaf.
+func (s RuleConditionNodeSum) GetSourceLeaf() (v SourceLeaf, ok bool) {
+	if !s.IsSourceLeaf() {
+		return v, false
+	}
+	return s.SourceLeaf, true
+}
+
+// NewSourceLeafRuleConditionNodeSum returns new RuleConditionNodeSum from SourceLeaf.
+func NewSourceLeafRuleConditionNodeSum(v SourceLeaf) RuleConditionNodeSum {
+	var s RuleConditionNodeSum
+	s.SetSourceLeaf(v)
+	return s
+}
+
+// SetSourceDetailLeaf sets RuleConditionNodeSum to SourceDetailLeaf.
+func (s *RuleConditionNodeSum) SetSourceDetailLeaf(v SourceDetailLeaf) {
+	s.Type = SourceDetailLeafRuleConditionNodeSum
+	s.SourceDetailLeaf = v
+}
+
+// GetSourceDetailLeaf returns SourceDetailLeaf and true boolean if RuleConditionNodeSum is SourceDetailLeaf.
+func (s RuleConditionNodeSum) GetSourceDetailLeaf() (v SourceDetailLeaf, ok bool) {
+	if !s.IsSourceDetailLeaf() {
+		return v, false
+	}
+	return s.SourceDetailLeaf, true
+}
+
+// NewSourceDetailLeafRuleConditionNodeSum returns new RuleConditionNodeSum from SourceDetailLeaf.
+func NewSourceDetailLeafRuleConditionNodeSum(v SourceDetailLeaf) RuleConditionNodeSum {
+	var s RuleConditionNodeSum
+	s.SetSourceDetailLeaf(v)
 	return s
 }
 
@@ -85603,6 +88263,8 @@ type SegmentConditionNodeInputSum struct {
 	TagLeafInput                TagLeafInput
 	ChannelStateLeafInput       ChannelStateLeafInput
 	EngagementTrackingLeafInput EngagementTrackingLeafInput
+	SourceLeafInput             SourceLeafInput
+	SourceDetailLeafInput       SourceDetailLeafInput
 	CustomFieldLeafInput        CustomFieldLeafInput
 	EventLeafInput              EventLeafInput
 	OrderLeafInput              OrderLeafInput
@@ -85619,6 +88281,8 @@ const (
 	TagLeafInputSegmentConditionNodeInputSum                SegmentConditionNodeInputSumType = "tag"
 	ChannelStateLeafInputSegmentConditionNodeInputSum       SegmentConditionNodeInputSumType = "channelState"
 	EngagementTrackingLeafInputSegmentConditionNodeInputSum SegmentConditionNodeInputSumType = "engagementTracking"
+	SourceLeafInputSegmentConditionNodeInputSum             SegmentConditionNodeInputSumType = "source"
+	SourceDetailLeafInputSegmentConditionNodeInputSum       SegmentConditionNodeInputSumType = "sourceDetail"
 	CustomFieldLeafInputSegmentConditionNodeInputSum        SegmentConditionNodeInputSumType = "customField"
 	EventLeafInputSegmentConditionNodeInputSum              SegmentConditionNodeInputSumType = "event"
 	OrderLeafInputSegmentConditionNodeInputSum              SegmentConditionNodeInputSumType = "order"
@@ -85652,6 +88316,16 @@ func (s SegmentConditionNodeInputSum) IsChannelStateLeafInput() bool {
 // IsEngagementTrackingLeafInput reports whether SegmentConditionNodeInputSum is EngagementTrackingLeafInput.
 func (s SegmentConditionNodeInputSum) IsEngagementTrackingLeafInput() bool {
 	return s.Type == EngagementTrackingLeafInputSegmentConditionNodeInputSum
+}
+
+// IsSourceLeafInput reports whether SegmentConditionNodeInputSum is SourceLeafInput.
+func (s SegmentConditionNodeInputSum) IsSourceLeafInput() bool {
+	return s.Type == SourceLeafInputSegmentConditionNodeInputSum
+}
+
+// IsSourceDetailLeafInput reports whether SegmentConditionNodeInputSum is SourceDetailLeafInput.
+func (s SegmentConditionNodeInputSum) IsSourceDetailLeafInput() bool {
+	return s.Type == SourceDetailLeafInputSegmentConditionNodeInputSum
 }
 
 // IsCustomFieldLeafInput reports whether SegmentConditionNodeInputSum is CustomFieldLeafInput.
@@ -85795,6 +88469,48 @@ func NewEngagementTrackingLeafInputSegmentConditionNodeInputSum(v EngagementTrac
 	return s
 }
 
+// SetSourceLeafInput sets SegmentConditionNodeInputSum to SourceLeafInput.
+func (s *SegmentConditionNodeInputSum) SetSourceLeafInput(v SourceLeafInput) {
+	s.Type = SourceLeafInputSegmentConditionNodeInputSum
+	s.SourceLeafInput = v
+}
+
+// GetSourceLeafInput returns SourceLeafInput and true boolean if SegmentConditionNodeInputSum is SourceLeafInput.
+func (s SegmentConditionNodeInputSum) GetSourceLeafInput() (v SourceLeafInput, ok bool) {
+	if !s.IsSourceLeafInput() {
+		return v, false
+	}
+	return s.SourceLeafInput, true
+}
+
+// NewSourceLeafInputSegmentConditionNodeInputSum returns new SegmentConditionNodeInputSum from SourceLeafInput.
+func NewSourceLeafInputSegmentConditionNodeInputSum(v SourceLeafInput) SegmentConditionNodeInputSum {
+	var s SegmentConditionNodeInputSum
+	s.SetSourceLeafInput(v)
+	return s
+}
+
+// SetSourceDetailLeafInput sets SegmentConditionNodeInputSum to SourceDetailLeafInput.
+func (s *SegmentConditionNodeInputSum) SetSourceDetailLeafInput(v SourceDetailLeafInput) {
+	s.Type = SourceDetailLeafInputSegmentConditionNodeInputSum
+	s.SourceDetailLeafInput = v
+}
+
+// GetSourceDetailLeafInput returns SourceDetailLeafInput and true boolean if SegmentConditionNodeInputSum is SourceDetailLeafInput.
+func (s SegmentConditionNodeInputSum) GetSourceDetailLeafInput() (v SourceDetailLeafInput, ok bool) {
+	if !s.IsSourceDetailLeafInput() {
+		return v, false
+	}
+	return s.SourceDetailLeafInput, true
+}
+
+// NewSourceDetailLeafInputSegmentConditionNodeInputSum returns new SegmentConditionNodeInputSum from SourceDetailLeafInput.
+func NewSourceDetailLeafInputSegmentConditionNodeInputSum(v SourceDetailLeafInput) SegmentConditionNodeInputSum {
+	var s SegmentConditionNodeInputSum
+	s.SetSourceDetailLeafInput(v)
+	return s
+}
+
 // SetCustomFieldLeafInput sets SegmentConditionNodeInputSum to CustomFieldLeafInput.
 func (s *SegmentConditionNodeInputSum) SetCustomFieldLeafInput(v CustomFieldLeafInput) {
 	s.Type = CustomFieldLeafInputSegmentConditionNodeInputSum
@@ -85868,6 +88584,8 @@ type SegmentConditionNodeSum struct {
 	TagLeaf                TagLeaf
 	ChannelStateLeaf       ChannelStateLeaf
 	EngagementTrackingLeaf EngagementTrackingLeaf
+	SourceLeaf             SourceLeaf
+	SourceDetailLeaf       SourceDetailLeaf
 	CustomFieldLeaf        CustomFieldLeaf
 	EventLeaf              EventLeaf
 	OrderLeaf              OrderLeaf
@@ -85884,6 +88602,8 @@ const (
 	TagLeafSegmentConditionNodeSum                SegmentConditionNodeSumType = "tag"
 	ChannelStateLeafSegmentConditionNodeSum       SegmentConditionNodeSumType = "channelState"
 	EngagementTrackingLeafSegmentConditionNodeSum SegmentConditionNodeSumType = "engagementTracking"
+	SourceLeafSegmentConditionNodeSum             SegmentConditionNodeSumType = "source"
+	SourceDetailLeafSegmentConditionNodeSum       SegmentConditionNodeSumType = "sourceDetail"
 	CustomFieldLeafSegmentConditionNodeSum        SegmentConditionNodeSumType = "customField"
 	EventLeafSegmentConditionNodeSum              SegmentConditionNodeSumType = "event"
 	OrderLeafSegmentConditionNodeSum              SegmentConditionNodeSumType = "order"
@@ -85915,6 +88635,16 @@ func (s SegmentConditionNodeSum) IsChannelStateLeaf() bool {
 // IsEngagementTrackingLeaf reports whether SegmentConditionNodeSum is EngagementTrackingLeaf.
 func (s SegmentConditionNodeSum) IsEngagementTrackingLeaf() bool {
 	return s.Type == EngagementTrackingLeafSegmentConditionNodeSum
+}
+
+// IsSourceLeaf reports whether SegmentConditionNodeSum is SourceLeaf.
+func (s SegmentConditionNodeSum) IsSourceLeaf() bool {
+	return s.Type == SourceLeafSegmentConditionNodeSum
+}
+
+// IsSourceDetailLeaf reports whether SegmentConditionNodeSum is SourceDetailLeaf.
+func (s SegmentConditionNodeSum) IsSourceDetailLeaf() bool {
+	return s.Type == SourceDetailLeafSegmentConditionNodeSum
 }
 
 // IsCustomFieldLeaf reports whether SegmentConditionNodeSum is CustomFieldLeaf.
@@ -86055,6 +88785,48 @@ func (s SegmentConditionNodeSum) GetEngagementTrackingLeaf() (v EngagementTracki
 func NewEngagementTrackingLeafSegmentConditionNodeSum(v EngagementTrackingLeaf) SegmentConditionNodeSum {
 	var s SegmentConditionNodeSum
 	s.SetEngagementTrackingLeaf(v)
+	return s
+}
+
+// SetSourceLeaf sets SegmentConditionNodeSum to SourceLeaf.
+func (s *SegmentConditionNodeSum) SetSourceLeaf(v SourceLeaf) {
+	s.Type = SourceLeafSegmentConditionNodeSum
+	s.SourceLeaf = v
+}
+
+// GetSourceLeaf returns SourceLeaf and true boolean if SegmentConditionNodeSum is SourceLeaf.
+func (s SegmentConditionNodeSum) GetSourceLeaf() (v SourceLeaf, ok bool) {
+	if !s.IsSourceLeaf() {
+		return v, false
+	}
+	return s.SourceLeaf, true
+}
+
+// NewSourceLeafSegmentConditionNodeSum returns new SegmentConditionNodeSum from SourceLeaf.
+func NewSourceLeafSegmentConditionNodeSum(v SourceLeaf) SegmentConditionNodeSum {
+	var s SegmentConditionNodeSum
+	s.SetSourceLeaf(v)
+	return s
+}
+
+// SetSourceDetailLeaf sets SegmentConditionNodeSum to SourceDetailLeaf.
+func (s *SegmentConditionNodeSum) SetSourceDetailLeaf(v SourceDetailLeaf) {
+	s.Type = SourceDetailLeafSegmentConditionNodeSum
+	s.SourceDetailLeaf = v
+}
+
+// GetSourceDetailLeaf returns SourceDetailLeaf and true boolean if SegmentConditionNodeSum is SourceDetailLeaf.
+func (s SegmentConditionNodeSum) GetSourceDetailLeaf() (v SourceDetailLeaf, ok bool) {
+	if !s.IsSourceDetailLeaf() {
+		return v, false
+	}
+	return s.SourceDetailLeaf, true
+}
+
+// NewSourceDetailLeafSegmentConditionNodeSum returns new SegmentConditionNodeSum from SourceDetailLeaf.
+func NewSourceDetailLeafSegmentConditionNodeSum(v SourceDetailLeaf) SegmentConditionNodeSum {
+	var s SegmentConditionNodeSum
+	s.SetSourceDetailLeaf(v)
 	return s
 }
 
@@ -87210,8 +89982,8 @@ func (s *SenderWarning) SetProperty(val string) {
 	s.Property = val
 }
 
-// What a check or a sender's setting found wrong, from a closed set the console words itself from the
-// code and the title of the property.
+// What a check or a sender's setting found wrong, from a closed set the app's page words itself from
+// the code and the title of the property.
 // Ref: #/components/schemas/SenderWarningCode
 type SenderWarningCode string
 
@@ -90038,6 +92810,35 @@ func (s *SetTrackingDomainInput) SetHost(val string) {
 	s.Host = val
 }
 
+// Request body for settling an overlap of ad spend.
+// Ref: #/components/schemas/SettleAdSpendOverlapInput
+type SettleAdSpendOverlapInput struct {
+	// Every place of `overlap` as you read it, in any order.
+	Places []AdSpendPlace `json:"places"`
+	// What becomes of the given spend.
+	Choice AdSpendOverlapChoice `json:"choice"`
+}
+
+// GetPlaces returns the value of Places.
+func (s *SettleAdSpendOverlapInput) GetPlaces() []AdSpendPlace {
+	return s.Places
+}
+
+// GetChoice returns the value of Choice.
+func (s *SettleAdSpendOverlapInput) GetChoice() AdSpendOverlapChoice {
+	return s.Choice
+}
+
+// SetPlaces sets the value of Places.
+func (s *SettleAdSpendOverlapInput) SetPlaces(val []AdSpendPlace) {
+	s.Places = val
+}
+
+// SetChoice sets the value of Choice.
+func (s *SettleAdSpendOverlapInput) SetChoice(val AdSpendOverlapChoice) {
+	s.Choice = val
+}
+
 type SigningSecret string
 
 // A page of an Automation's skipped entries, with the exact totals of the Automation's skipped entries
@@ -90344,7 +93145,7 @@ func (s *SkippedEntryResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
-// Why an Outbound message was Skipped: final for its Destination, never retried. The first five are
+// Why an Outbound message was Skipped: final for its Destination, never retried. The first six are
 // Send-eligibility's; a client switches over the list.
 // Ref: #/components/schemas/SkippedReason
 type SkippedReason string
@@ -90355,6 +93156,7 @@ const (
 	SkippedReasonUnsubscribedSource     SkippedReason = "unsubscribed_source"
 	SkippedReasonControlGroup           SkippedReason = "control_group"
 	SkippedReasonNoConfirmation         SkippedReason = "no_confirmation"
+	SkippedReasonAddressNotVerified     SkippedReason = "address_not_verified"
 	SkippedReasonNoDestination          SkippedReason = "no_destination"
 	SkippedReasonContactErased          SkippedReason = "contact_erased"
 	SkippedReasonNoLocalTime            SkippedReason = "no_local_time"
@@ -90369,6 +93171,7 @@ func (SkippedReason) AllValues() []SkippedReason {
 		SkippedReasonUnsubscribedSource,
 		SkippedReasonControlGroup,
 		SkippedReasonNoConfirmation,
+		SkippedReasonAddressNotVerified,
 		SkippedReasonNoDestination,
 		SkippedReasonContactErased,
 		SkippedReasonNoLocalTime,
@@ -90388,6 +93191,8 @@ func (s SkippedReason) MarshalText() ([]byte, error) {
 	case SkippedReasonControlGroup:
 		return []byte(s), nil
 	case SkippedReasonNoConfirmation:
+		return []byte(s), nil
+	case SkippedReasonAddressNotVerified:
 		return []byte(s), nil
 	case SkippedReasonNoDestination:
 		return []byte(s), nil
@@ -90419,6 +93224,9 @@ func (s *SkippedReason) UnmarshalText(data []byte) error {
 		return nil
 	case SkippedReasonNoConfirmation:
 		*s = SkippedReasonNoConfirmation
+		return nil
+	case SkippedReasonAddressNotVerified:
+		*s = SkippedReasonAddressNotVerified
 		return nil
 	case SkippedReasonNoDestination:
 		*s = SkippedReasonNoDestination
@@ -90493,6 +93301,777 @@ func (s *SoleOwnedWorkspace) SetID(val EntityID) {
 // SetName sets the value of Name.
 func (s *SoleOwnedWorkspace) SetName(val string) {
 	s.Name = val
+}
+
+// What a source says beside its kind.
+// Ref: #/components/schemas/SourceDetail
+type SourceDetail string
+
+const (
+	SourceDetailCampaignID   SourceDetail = "campaignId"
+	SourceDetailCampaignName SourceDetail = "campaignName"
+	SourceDetailUtmSource    SourceDetail = "utmSource"
+	SourceDetailUtmMedium    SourceDetail = "utmMedium"
+	SourceDetailUtmTerm      SourceDetail = "utmTerm"
+	SourceDetailUtmContent   SourceDetail = "utmContent"
+	SourceDetailReferrer     SourceDetail = "referrer"
+)
+
+// AllValues returns all SourceDetail values.
+func (SourceDetail) AllValues() []SourceDetail {
+	return []SourceDetail{
+		SourceDetailCampaignID,
+		SourceDetailCampaignName,
+		SourceDetailUtmSource,
+		SourceDetailUtmMedium,
+		SourceDetailUtmTerm,
+		SourceDetailUtmContent,
+		SourceDetailReferrer,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SourceDetail) MarshalText() ([]byte, error) {
+	switch s {
+	case SourceDetailCampaignID:
+		return []byte(s), nil
+	case SourceDetailCampaignName:
+		return []byte(s), nil
+	case SourceDetailUtmSource:
+		return []byte(s), nil
+	case SourceDetailUtmMedium:
+		return []byte(s), nil
+	case SourceDetailUtmTerm:
+		return []byte(s), nil
+	case SourceDetailUtmContent:
+		return []byte(s), nil
+	case SourceDetailReferrer:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SourceDetail) UnmarshalText(data []byte) error {
+	switch SourceDetail(data) {
+	case SourceDetailCampaignID:
+		*s = SourceDetailCampaignID
+		return nil
+	case SourceDetailCampaignName:
+		*s = SourceDetailCampaignName
+		return nil
+	case SourceDetailUtmSource:
+		*s = SourceDetailUtmSource
+		return nil
+	case SourceDetailUtmMedium:
+		*s = SourceDetailUtmMedium
+		return nil
+	case SourceDetailUtmTerm:
+		*s = SourceDetailUtmTerm
+		return nil
+	case SourceDetailUtmContent:
+		*s = SourceDetailUtmContent
+		return nil
+	case SourceDetailReferrer:
+		*s = SourceDetailReferrer
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A test of one detail of the Contact's first or last source. A text test compares as on a Contact
+// attribute. A detail the source does not give, and every detail of an unknown source, is a missing
+// value: it fails every text test, `neq` included, and holds for `notSet`. `referrer` is the page
+// before the visit as the source keeps it: scheme, host and path, such as
+// `https://news.example.com/post`.
+// Ref: #/components/schemas/SourceDetailLeaf
+type SourceDetailLeaf struct {
+	Kind SourceDetailLeafKind `json:"kind"`
+	// The first source or the last.
+	Position SourcePosition `json:"position"`
+	// The detail tested.
+	Detail SourceDetail `json:"detail"`
+	// What it asks of the detail.
+	Test AttributeTest `json:"test"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SourceDetailLeaf) GetKind() SourceDetailLeafKind {
+	return s.Kind
+}
+
+// GetPosition returns the value of Position.
+func (s *SourceDetailLeaf) GetPosition() SourcePosition {
+	return s.Position
+}
+
+// GetDetail returns the value of Detail.
+func (s *SourceDetailLeaf) GetDetail() SourceDetail {
+	return s.Detail
+}
+
+// GetTest returns the value of Test.
+func (s *SourceDetailLeaf) GetTest() AttributeTest {
+	return s.Test
+}
+
+// SetKind sets the value of Kind.
+func (s *SourceDetailLeaf) SetKind(val SourceDetailLeafKind) {
+	s.Kind = val
+}
+
+// SetPosition sets the value of Position.
+func (s *SourceDetailLeaf) SetPosition(val SourcePosition) {
+	s.Position = val
+}
+
+// SetDetail sets the value of Detail.
+func (s *SourceDetailLeaf) SetDetail(val SourceDetail) {
+	s.Detail = val
+}
+
+// SetTest sets the value of Test.
+func (s *SourceDetailLeaf) SetTest(val AttributeTest) {
+	s.Test = val
+}
+
+// A test of one detail of the Contact's first or last source. A text test compares as on a Contact
+// attribute. A detail the source does not give, and every detail of an unknown source, is a missing
+// value: it fails every text test, `neq` included, and holds for `notSet`. `referrer` is the page
+// before the visit as the source keeps it: scheme, host and path, such as
+// `https://news.example.com/post`.
+// Ref: #/components/schemas/SourceDetailLeafInput
+type SourceDetailLeafInput struct {
+	Kind SourceDetailLeafInputKind `json:"kind"`
+	// The first source or the last.
+	Position SourcePosition `json:"position"`
+	// The detail tested.
+	Detail SourceDetail `json:"detail"`
+	// What it asks of the detail.
+	Test AttributeTestInput `json:"test"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SourceDetailLeafInput) GetKind() SourceDetailLeafInputKind {
+	return s.Kind
+}
+
+// GetPosition returns the value of Position.
+func (s *SourceDetailLeafInput) GetPosition() SourcePosition {
+	return s.Position
+}
+
+// GetDetail returns the value of Detail.
+func (s *SourceDetailLeafInput) GetDetail() SourceDetail {
+	return s.Detail
+}
+
+// GetTest returns the value of Test.
+func (s *SourceDetailLeafInput) GetTest() AttributeTestInput {
+	return s.Test
+}
+
+// SetKind sets the value of Kind.
+func (s *SourceDetailLeafInput) SetKind(val SourceDetailLeafInputKind) {
+	s.Kind = val
+}
+
+// SetPosition sets the value of Position.
+func (s *SourceDetailLeafInput) SetPosition(val SourcePosition) {
+	s.Position = val
+}
+
+// SetDetail sets the value of Detail.
+func (s *SourceDetailLeafInput) SetDetail(val SourceDetail) {
+	s.Detail = val
+}
+
+// SetTest sets the value of Test.
+func (s *SourceDetailLeafInput) SetTest(val AttributeTestInput) {
+	s.Test = val
+}
+
+type SourceDetailLeafInputKind string
+
+const (
+	SourceDetailLeafInputKindSourceDetail SourceDetailLeafInputKind = "sourceDetail"
+)
+
+// AllValues returns all SourceDetailLeafInputKind values.
+func (SourceDetailLeafInputKind) AllValues() []SourceDetailLeafInputKind {
+	return []SourceDetailLeafInputKind{
+		SourceDetailLeafInputKindSourceDetail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SourceDetailLeafInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SourceDetailLeafInputKindSourceDetail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SourceDetailLeafInputKind) UnmarshalText(data []byte) error {
+	switch SourceDetailLeafInputKind(data) {
+	case SourceDetailLeafInputKindSourceDetail:
+		*s = SourceDetailLeafInputKindSourceDetail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SourceDetailLeafKind string
+
+const (
+	SourceDetailLeafKindSourceDetail SourceDetailLeafKind = "sourceDetail"
+)
+
+// AllValues returns all SourceDetailLeafKind values.
+func (SourceDetailLeafKind) AllValues() []SourceDetailLeafKind {
+	return []SourceDetailLeafKind{
+		SourceDetailLeafKindSourceDetail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SourceDetailLeafKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SourceDetailLeafKindSourceDetail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SourceDetailLeafKind) UnmarshalText(data []byte) error {
+	switch SourceDetailLeafKind(data) {
+	case SourceDetailLeafKindSourceDetail:
+		*s = SourceDetailLeafKindSourceDetail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A test of the kind of a Contact's source. eq holds where the source is of the kind `value`, neq
+// where it is of another one. An unknown source (the Contact has none) fails both, so only the
+// negation of a group holds for it; a `direct` source is a kind like any other.
+// Ref: #/components/schemas/SourceKindStateTest
+type SourceKindStateTest struct {
+	Kind SourceKindStateTestKind `json:"kind"`
+	// Whether the kind is the value, or another.
+	Operator StateOperator `json:"operator"`
+	// The kind compared with.
+	Value ContactSourceKind `json:"value"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SourceKindStateTest) GetKind() SourceKindStateTestKind {
+	return s.Kind
+}
+
+// GetOperator returns the value of Operator.
+func (s *SourceKindStateTest) GetOperator() StateOperator {
+	return s.Operator
+}
+
+// GetValue returns the value of Value.
+func (s *SourceKindStateTest) GetValue() ContactSourceKind {
+	return s.Value
+}
+
+// SetKind sets the value of Kind.
+func (s *SourceKindStateTest) SetKind(val SourceKindStateTestKind) {
+	s.Kind = val
+}
+
+// SetOperator sets the value of Operator.
+func (s *SourceKindStateTest) SetOperator(val StateOperator) {
+	s.Operator = val
+}
+
+// SetValue sets the value of Value.
+func (s *SourceKindStateTest) SetValue(val ContactSourceKind) {
+	s.Value = val
+}
+
+// A test of the kind of a Contact's source. eq holds where the source is of the kind `value`, neq
+// where it is of another one. An unknown source (the Contact has none) fails both, so only the
+// negation of a group holds for it; a `direct` source is a kind like any other.
+// Ref: #/components/schemas/SourceKindStateTestInput
+type SourceKindStateTestInput struct {
+	Kind SourceKindStateTestInputKind `json:"kind"`
+	// Whether the kind is the value, or another.
+	Operator StateOperator `json:"operator"`
+	// The kind compared with.
+	Value ContactSourceKind `json:"value"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SourceKindStateTestInput) GetKind() SourceKindStateTestInputKind {
+	return s.Kind
+}
+
+// GetOperator returns the value of Operator.
+func (s *SourceKindStateTestInput) GetOperator() StateOperator {
+	return s.Operator
+}
+
+// GetValue returns the value of Value.
+func (s *SourceKindStateTestInput) GetValue() ContactSourceKind {
+	return s.Value
+}
+
+// SetKind sets the value of Kind.
+func (s *SourceKindStateTestInput) SetKind(val SourceKindStateTestInputKind) {
+	s.Kind = val
+}
+
+// SetOperator sets the value of Operator.
+func (s *SourceKindStateTestInput) SetOperator(val StateOperator) {
+	s.Operator = val
+}
+
+// SetValue sets the value of Value.
+func (s *SourceKindStateTestInput) SetValue(val ContactSourceKind) {
+	s.Value = val
+}
+
+type SourceKindStateTestInputKind string
+
+const (
+	SourceKindStateTestInputKindText SourceKindStateTestInputKind = "text"
+)
+
+// AllValues returns all SourceKindStateTestInputKind values.
+func (SourceKindStateTestInputKind) AllValues() []SourceKindStateTestInputKind {
+	return []SourceKindStateTestInputKind{
+		SourceKindStateTestInputKindText,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SourceKindStateTestInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SourceKindStateTestInputKindText:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SourceKindStateTestInputKind) UnmarshalText(data []byte) error {
+	switch SourceKindStateTestInputKind(data) {
+	case SourceKindStateTestInputKindText:
+		*s = SourceKindStateTestInputKindText
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SourceKindStateTestKind string
+
+const (
+	SourceKindStateTestKindText SourceKindStateTestKind = "text"
+)
+
+// AllValues returns all SourceKindStateTestKind values.
+func (SourceKindStateTestKind) AllValues() []SourceKindStateTestKind {
+	return []SourceKindStateTestKind{
+		SourceKindStateTestKindText,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SourceKindStateTestKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SourceKindStateTestKindText:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SourceKindStateTestKind) UnmarshalText(data []byte) error {
+	switch SourceKindStateTestKind(data) {
+	case SourceKindStateTestKindText:
+		*s = SourceKindStateTestKindText
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What a test of the kind of a Contact's source asks of it, by `kind`: a comparison with a kind, or a
+// presence test, where `notSet` holds for an unknown source.
+// Ref: #/components/schemas/SourceKindTest
+type SourceKindTest struct {
+	OneOf SourceKindTestSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *SourceKindTest) GetOneOf() SourceKindTestSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *SourceKindTest) SetOneOf(val SourceKindTestSum) {
+	s.OneOf = val
+}
+
+// What a test of the kind of a Contact's source asks of it, by `kind`: a comparison with a kind, or a
+// presence test, where `notSet` holds for an unknown source.
+// Ref: #/components/schemas/SourceKindTestInput
+type SourceKindTestInput struct {
+	OneOf SourceKindTestInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *SourceKindTestInput) GetOneOf() SourceKindTestInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *SourceKindTestInput) SetOneOf(val SourceKindTestInputSum) {
+	s.OneOf = val
+}
+
+// SourceKindTestInputSum represents sum type.
+type SourceKindTestInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                     SourceKindTestInputSumType
+	SourceKindStateTestInput SourceKindStateTestInput
+	PresenceTestInput        PresenceTestInput
+}
+
+// SourceKindTestInputSumType is oneOf type of SourceKindTestInputSum.
+type SourceKindTestInputSumType string
+
+// Possible values for SourceKindTestInputSumType.
+const (
+	SourceKindStateTestInputSourceKindTestInputSum SourceKindTestInputSumType = "text"
+	PresenceTestInputSourceKindTestInputSum        SourceKindTestInputSumType = "presence"
+)
+
+// IsSourceKindStateTestInput reports whether SourceKindTestInputSum is SourceKindStateTestInput.
+func (s SourceKindTestInputSum) IsSourceKindStateTestInput() bool {
+	return s.Type == SourceKindStateTestInputSourceKindTestInputSum
+}
+
+// IsPresenceTestInput reports whether SourceKindTestInputSum is PresenceTestInput.
+func (s SourceKindTestInputSum) IsPresenceTestInput() bool {
+	return s.Type == PresenceTestInputSourceKindTestInputSum
+}
+
+// SetSourceKindStateTestInput sets SourceKindTestInputSum to SourceKindStateTestInput.
+func (s *SourceKindTestInputSum) SetSourceKindStateTestInput(v SourceKindStateTestInput) {
+	s.Type = SourceKindStateTestInputSourceKindTestInputSum
+	s.SourceKindStateTestInput = v
+}
+
+// GetSourceKindStateTestInput returns SourceKindStateTestInput and true boolean if SourceKindTestInputSum is SourceKindStateTestInput.
+func (s SourceKindTestInputSum) GetSourceKindStateTestInput() (v SourceKindStateTestInput, ok bool) {
+	if !s.IsSourceKindStateTestInput() {
+		return v, false
+	}
+	return s.SourceKindStateTestInput, true
+}
+
+// NewSourceKindStateTestInputSourceKindTestInputSum returns new SourceKindTestInputSum from SourceKindStateTestInput.
+func NewSourceKindStateTestInputSourceKindTestInputSum(v SourceKindStateTestInput) SourceKindTestInputSum {
+	var s SourceKindTestInputSum
+	s.SetSourceKindStateTestInput(v)
+	return s
+}
+
+// SetPresenceTestInput sets SourceKindTestInputSum to PresenceTestInput.
+func (s *SourceKindTestInputSum) SetPresenceTestInput(v PresenceTestInput) {
+	s.Type = PresenceTestInputSourceKindTestInputSum
+	s.PresenceTestInput = v
+}
+
+// GetPresenceTestInput returns PresenceTestInput and true boolean if SourceKindTestInputSum is PresenceTestInput.
+func (s SourceKindTestInputSum) GetPresenceTestInput() (v PresenceTestInput, ok bool) {
+	if !s.IsPresenceTestInput() {
+		return v, false
+	}
+	return s.PresenceTestInput, true
+}
+
+// NewPresenceTestInputSourceKindTestInputSum returns new SourceKindTestInputSum from PresenceTestInput.
+func NewPresenceTestInputSourceKindTestInputSum(v PresenceTestInput) SourceKindTestInputSum {
+	var s SourceKindTestInputSum
+	s.SetPresenceTestInput(v)
+	return s
+}
+
+// SourceKindTestSum represents sum type.
+type SourceKindTestSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                SourceKindTestSumType
+	SourceKindStateTest SourceKindStateTest
+	PresenceTest        PresenceTest
+}
+
+// SourceKindTestSumType is oneOf type of SourceKindTestSum.
+type SourceKindTestSumType string
+
+// Possible values for SourceKindTestSumType.
+const (
+	SourceKindStateTestSourceKindTestSum SourceKindTestSumType = "text"
+	PresenceTestSourceKindTestSum        SourceKindTestSumType = "presence"
+)
+
+// IsSourceKindStateTest reports whether SourceKindTestSum is SourceKindStateTest.
+func (s SourceKindTestSum) IsSourceKindStateTest() bool {
+	return s.Type == SourceKindStateTestSourceKindTestSum
+}
+
+// IsPresenceTest reports whether SourceKindTestSum is PresenceTest.
+func (s SourceKindTestSum) IsPresenceTest() bool { return s.Type == PresenceTestSourceKindTestSum }
+
+// SetSourceKindStateTest sets SourceKindTestSum to SourceKindStateTest.
+func (s *SourceKindTestSum) SetSourceKindStateTest(v SourceKindStateTest) {
+	s.Type = SourceKindStateTestSourceKindTestSum
+	s.SourceKindStateTest = v
+}
+
+// GetSourceKindStateTest returns SourceKindStateTest and true boolean if SourceKindTestSum is SourceKindStateTest.
+func (s SourceKindTestSum) GetSourceKindStateTest() (v SourceKindStateTest, ok bool) {
+	if !s.IsSourceKindStateTest() {
+		return v, false
+	}
+	return s.SourceKindStateTest, true
+}
+
+// NewSourceKindStateTestSourceKindTestSum returns new SourceKindTestSum from SourceKindStateTest.
+func NewSourceKindStateTestSourceKindTestSum(v SourceKindStateTest) SourceKindTestSum {
+	var s SourceKindTestSum
+	s.SetSourceKindStateTest(v)
+	return s
+}
+
+// SetPresenceTest sets SourceKindTestSum to PresenceTest.
+func (s *SourceKindTestSum) SetPresenceTest(v PresenceTest) {
+	s.Type = PresenceTestSourceKindTestSum
+	s.PresenceTest = v
+}
+
+// GetPresenceTest returns PresenceTest and true boolean if SourceKindTestSum is PresenceTest.
+func (s SourceKindTestSum) GetPresenceTest() (v PresenceTest, ok bool) {
+	if !s.IsPresenceTest() {
+		return v, false
+	}
+	return s.PresenceTest, true
+}
+
+// NewPresenceTestSourceKindTestSum returns new SourceKindTestSum from PresenceTest.
+func NewPresenceTestSourceKindTestSum(v PresenceTest) SourceKindTestSum {
+	var s SourceKindTestSum
+	s.SetPresenceTest(v)
+	return s
+}
+
+// A test of the kind of the Contact's first or last source (ADR 0425).
+// Ref: #/components/schemas/SourceLeaf
+type SourceLeaf struct {
+	Kind SourceLeafKind `json:"kind"`
+	// The first source or the last.
+	Position SourcePosition `json:"position"`
+	// What it asks of the source's kind.
+	Test SourceKindTest `json:"test"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SourceLeaf) GetKind() SourceLeafKind {
+	return s.Kind
+}
+
+// GetPosition returns the value of Position.
+func (s *SourceLeaf) GetPosition() SourcePosition {
+	return s.Position
+}
+
+// GetTest returns the value of Test.
+func (s *SourceLeaf) GetTest() SourceKindTest {
+	return s.Test
+}
+
+// SetKind sets the value of Kind.
+func (s *SourceLeaf) SetKind(val SourceLeafKind) {
+	s.Kind = val
+}
+
+// SetPosition sets the value of Position.
+func (s *SourceLeaf) SetPosition(val SourcePosition) {
+	s.Position = val
+}
+
+// SetTest sets the value of Test.
+func (s *SourceLeaf) SetTest(val SourceKindTest) {
+	s.Test = val
+}
+
+// A test of the kind of the Contact's first or last source (ADR 0425).
+// Ref: #/components/schemas/SourceLeafInput
+type SourceLeafInput struct {
+	Kind SourceLeafInputKind `json:"kind"`
+	// The first source or the last.
+	Position SourcePosition `json:"position"`
+	// What it asks of the source's kind.
+	Test SourceKindTestInput `json:"test"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SourceLeafInput) GetKind() SourceLeafInputKind {
+	return s.Kind
+}
+
+// GetPosition returns the value of Position.
+func (s *SourceLeafInput) GetPosition() SourcePosition {
+	return s.Position
+}
+
+// GetTest returns the value of Test.
+func (s *SourceLeafInput) GetTest() SourceKindTestInput {
+	return s.Test
+}
+
+// SetKind sets the value of Kind.
+func (s *SourceLeafInput) SetKind(val SourceLeafInputKind) {
+	s.Kind = val
+}
+
+// SetPosition sets the value of Position.
+func (s *SourceLeafInput) SetPosition(val SourcePosition) {
+	s.Position = val
+}
+
+// SetTest sets the value of Test.
+func (s *SourceLeafInput) SetTest(val SourceKindTestInput) {
+	s.Test = val
+}
+
+type SourceLeafInputKind string
+
+const (
+	SourceLeafInputKindSource SourceLeafInputKind = "source"
+)
+
+// AllValues returns all SourceLeafInputKind values.
+func (SourceLeafInputKind) AllValues() []SourceLeafInputKind {
+	return []SourceLeafInputKind{
+		SourceLeafInputKindSource,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SourceLeafInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SourceLeafInputKindSource:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SourceLeafInputKind) UnmarshalText(data []byte) error {
+	switch SourceLeafInputKind(data) {
+	case SourceLeafInputKindSource:
+		*s = SourceLeafInputKindSource
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SourceLeafKind string
+
+const (
+	SourceLeafKindSource SourceLeafKind = "source"
+)
+
+// AllValues returns all SourceLeafKind values.
+func (SourceLeafKind) AllValues() []SourceLeafKind {
+	return []SourceLeafKind{
+		SourceLeafKindSource,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SourceLeafKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SourceLeafKindSource:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SourceLeafKind) UnmarshalText(data []byte) error {
+	switch SourceLeafKind(data) {
+	case SourceLeafKindSource:
+		*s = SourceLeafKindSource
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Which of a Contact's two sources a test reads.
+// Ref: #/components/schemas/SourcePosition
+type SourcePosition string
+
+const (
+	SourcePositionFirst SourcePosition = "first"
+	SourcePositionLast  SourcePosition = "last"
+)
+
+// AllValues returns all SourcePosition values.
+func (SourcePosition) AllValues() []SourcePosition {
+	return []SourcePosition{
+		SourcePositionFirst,
+		SourcePositionLast,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SourcePosition) MarshalText() ([]byte, error) {
+	switch s {
+	case SourcePositionFirst:
+		return []byte(s), nil
+	case SourcePositionLast:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SourcePosition) UnmarshalText(data []byte) error {
+	switch SourcePosition(data) {
+	case SourcePositionFirst:
+		*s = SourcePositionFirst
+		return nil
+	case SourcePositionLast:
+		*s = SourcePositionLast
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // A path of a Split: its share of the Contacts and its Steps.
@@ -92414,6 +95993,7 @@ const (
 	StepSkipReasonUnsubscribedSource     StepSkipReason = "unsubscribed_source"
 	StepSkipReasonControlGroup           StepSkipReason = "control_group"
 	StepSkipReasonNoConfirmation         StepSkipReason = "no_confirmation"
+	StepSkipReasonAddressNotVerified     StepSkipReason = "address_not_verified"
 	StepSkipReasonNoDestination          StepSkipReason = "no_destination"
 	StepSkipReasonContactErased          StepSkipReason = "contact_erased"
 	StepSkipReasonNoLocalTime            StepSkipReason = "no_local_time"
@@ -92443,6 +96023,7 @@ func (StepSkipReason) AllValues() []StepSkipReason {
 		StepSkipReasonUnsubscribedSource,
 		StepSkipReasonControlGroup,
 		StepSkipReasonNoConfirmation,
+		StepSkipReasonAddressNotVerified,
 		StepSkipReasonNoDestination,
 		StepSkipReasonContactErased,
 		StepSkipReasonNoLocalTime,
@@ -92477,6 +96058,8 @@ func (s StepSkipReason) MarshalText() ([]byte, error) {
 	case StepSkipReasonControlGroup:
 		return []byte(s), nil
 	case StepSkipReasonNoConfirmation:
+		return []byte(s), nil
+	case StepSkipReasonAddressNotVerified:
 		return []byte(s), nil
 	case StepSkipReasonNoDestination:
 		return []byte(s), nil
@@ -92538,6 +96121,9 @@ func (s *StepSkipReason) UnmarshalText(data []byte) error {
 		return nil
 	case StepSkipReasonNoConfirmation:
 		*s = StepSkipReasonNoConfirmation
+		return nil
+	case StepSkipReasonAddressNotVerified:
+		*s = StepSkipReasonAddressNotVerified
 		return nil
 	case StepSkipReasonNoDestination:
 		*s = StepSkipReasonNoDestination
@@ -92950,7 +96536,7 @@ type StreamImportProgress struct {
 	Updated int64 `json:"updated"`
 	// Records left out.
 	Skipped int64 `json:"skipped"`
-	// Order operations processed, or the rows a Warehouse feed sent.
+	// Order operations processed, or the rows a Warehouse feed sent or a read of ad spend brought.
 	Processed int64 `json:"processed"`
 }
 
@@ -94120,7 +97706,8 @@ func (s *SyncRunErrorCode) UnmarshalText(data []byte) error {
 	}
 }
 
-// What runs: a Member's import, the schedule's reconciliation, or a load of a Warehouse feed.
+// What runs: a Member's import, the schedule's reconciliation, a load of a Warehouse feed, or a read
+// of ad spend.
 // Ref: #/components/schemas/SyncRunKind
 type SyncRunKind string
 
@@ -94128,6 +97715,7 @@ const (
 	SyncRunKindImport         SyncRunKind = "import"
 	SyncRunKindReconciliation SyncRunKind = "reconciliation"
 	SyncRunKindWarehouseFeed  SyncRunKind = "warehouse_feed"
+	SyncRunKindAdSpend        SyncRunKind = "ad_spend"
 )
 
 // AllValues returns all SyncRunKind values.
@@ -94136,6 +97724,7 @@ func (SyncRunKind) AllValues() []SyncRunKind {
 		SyncRunKindImport,
 		SyncRunKindReconciliation,
 		SyncRunKindWarehouseFeed,
+		SyncRunKindAdSpend,
 	}
 }
 
@@ -94147,6 +97736,8 @@ func (s SyncRunKind) MarshalText() ([]byte, error) {
 	case SyncRunKindReconciliation:
 		return []byte(s), nil
 	case SyncRunKindWarehouseFeed:
+		return []byte(s), nil
+	case SyncRunKindAdSpend:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -94164,6 +97755,9 @@ func (s *SyncRunKind) UnmarshalText(data []byte) error {
 		return nil
 	case SyncRunKindWarehouseFeed:
 		*s = SyncRunKindWarehouseFeed
+		return nil
+	case SyncRunKindAdSpend:
+		*s = SyncRunKindAdSpend
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -94270,8 +97864,9 @@ func (s *SyncRunPageHeaders) SetResponse(val SyncRunPage) {
 	s.Response = val
 }
 
-func (*SyncRunPageHeaders) streamImportsListSyncRunsRes()  {}
-func (*SyncRunPageHeaders) warehouseFeedsListSyncRunsRes() {}
+func (*SyncRunPageHeaders) adSpendReadingsListSyncRunsRes() {}
+func (*SyncRunPageHeaders) streamImportsListSyncRunsRes()   {}
+func (*SyncRunPageHeaders) warehouseFeedsListSyncRunsRes()  {}
 
 // Why a record was skipped.
 // Ref: #/components/schemas/SyncRunSkipReason
@@ -94283,6 +97878,7 @@ const (
 	SyncRunSkipReasonDataInvalid       SyncRunSkipReason = "data_invalid"
 	SyncRunSkipReasonRecordUnreadable  SyncRunSkipReason = "record_unreadable"
 	SyncRunSkipReasonRecordUnsupported SyncRunSkipReason = "record_unsupported"
+	SyncRunSkipReasonOrderConflict     SyncRunSkipReason = "order_conflict"
 )
 
 // AllValues returns all SyncRunSkipReason values.
@@ -94293,6 +97889,7 @@ func (SyncRunSkipReason) AllValues() []SyncRunSkipReason {
 		SyncRunSkipReasonDataInvalid,
 		SyncRunSkipReasonRecordUnreadable,
 		SyncRunSkipReasonRecordUnsupported,
+		SyncRunSkipReasonOrderConflict,
 	}
 }
 
@@ -94308,6 +97905,8 @@ func (s SyncRunSkipReason) MarshalText() ([]byte, error) {
 	case SyncRunSkipReasonRecordUnreadable:
 		return []byte(s), nil
 	case SyncRunSkipReasonRecordUnsupported:
+		return []byte(s), nil
+	case SyncRunSkipReasonOrderConflict:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -94331,6 +97930,9 @@ func (s *SyncRunSkipReason) UnmarshalText(data []byte) error {
 		return nil
 	case SyncRunSkipReasonRecordUnsupported:
 		*s = SyncRunSkipReasonRecordUnsupported
+		return nil
+	case SyncRunSkipReasonOrderConflict:
+		*s = SyncRunSkipReasonOrderConflict
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -94485,6 +98087,7 @@ const (
 	SystemEventActionTelegramEngagementTrackingGranted SystemEventAction = "telegram.engagement_tracking_granted"
 	SystemEventActionTelegramEngagementTrackingDenied  SystemEventAction = "telegram.engagement_tracking_denied"
 	SystemEventActionEmailResubscribed                 SystemEventAction = "email.resubscribed"
+	SystemEventActionContactMerged                     SystemEventAction = "contact.merged"
 	SystemEventActionContactErased                     SystemEventAction = "contact.erased"
 	SystemEventActionContactConsentSuperseded          SystemEventAction = "contact.consent_superseded"
 	SystemEventActionContactOptOutsCarried             SystemEventAction = "contact.opt_outs_carried"
@@ -94545,6 +98148,7 @@ func (SystemEventAction) AllValues() []SystemEventAction {
 		SystemEventActionTelegramEngagementTrackingGranted,
 		SystemEventActionTelegramEngagementTrackingDenied,
 		SystemEventActionEmailResubscribed,
+		SystemEventActionContactMerged,
 		SystemEventActionContactErased,
 		SystemEventActionContactConsentSuperseded,
 		SystemEventActionContactOptOutsCarried,
@@ -94657,6 +98261,8 @@ func (s SystemEventAction) MarshalText() ([]byte, error) {
 	case SystemEventActionTelegramEngagementTrackingDenied:
 		return []byte(s), nil
 	case SystemEventActionEmailResubscribed:
+		return []byte(s), nil
+	case SystemEventActionContactMerged:
 		return []byte(s), nil
 	case SystemEventActionContactErased:
 		return []byte(s), nil
@@ -94827,6 +98433,9 @@ func (s *SystemEventAction) UnmarshalText(data []byte) error {
 		return nil
 	case SystemEventActionEmailResubscribed:
 		*s = SystemEventActionEmailResubscribed
+		return nil
+	case SystemEventActionContactMerged:
+		*s = SystemEventActionContactMerged
 		return nil
 	case SystemEventActionContactErased:
 		*s = SystemEventActionContactErased
@@ -100799,6 +104408,81 @@ func (s *UnsubscribesGetOKHeaders) SetResponse(val UnsubscribeResource) {
 
 func (*UnsubscribesGetOKHeaders) unsubscribesGetRes() {}
 
+// Paid visits of one tagging that came without a `utm_id`.
+// Ref: #/components/schemas/UntaggedPaidVisits
+type UntaggedPaidVisits struct {
+	// `utm_source`, empty when the address had none.
+	Source string `json:"source"`
+	// `utm_medium`, empty when the address had none.
+	Medium string `json:"medium"`
+	// `utm_campaign`, empty when the address had none.
+	Campaign string `json:"campaign"`
+	// `gclid`, `msclkid` or `ttclid` when the ad's platform added that click ID, else empty.
+	ClickID string    `json:"clickId"`
+	Visits  int32     `json:"visits"`
+	LastAt  Timestamp `json:"lastAt"`
+}
+
+// GetSource returns the value of Source.
+func (s *UntaggedPaidVisits) GetSource() string {
+	return s.Source
+}
+
+// GetMedium returns the value of Medium.
+func (s *UntaggedPaidVisits) GetMedium() string {
+	return s.Medium
+}
+
+// GetCampaign returns the value of Campaign.
+func (s *UntaggedPaidVisits) GetCampaign() string {
+	return s.Campaign
+}
+
+// GetClickID returns the value of ClickID.
+func (s *UntaggedPaidVisits) GetClickID() string {
+	return s.ClickID
+}
+
+// GetVisits returns the value of Visits.
+func (s *UntaggedPaidVisits) GetVisits() int32 {
+	return s.Visits
+}
+
+// GetLastAt returns the value of LastAt.
+func (s *UntaggedPaidVisits) GetLastAt() Timestamp {
+	return s.LastAt
+}
+
+// SetSource sets the value of Source.
+func (s *UntaggedPaidVisits) SetSource(val string) {
+	s.Source = val
+}
+
+// SetMedium sets the value of Medium.
+func (s *UntaggedPaidVisits) SetMedium(val string) {
+	s.Medium = val
+}
+
+// SetCampaign sets the value of Campaign.
+func (s *UntaggedPaidVisits) SetCampaign(val string) {
+	s.Campaign = val
+}
+
+// SetClickID sets the value of ClickID.
+func (s *UntaggedPaidVisits) SetClickID(val string) {
+	s.ClickID = val
+}
+
+// SetVisits sets the value of Visits.
+func (s *UntaggedPaidVisits) SetVisits(val int32) {
+	s.Visits = val
+}
+
+// SetLastAt sets the value of LastAt.
+func (s *UntaggedPaidVisits) SetLastAt(val Timestamp) {
+	s.LastAt = val
+}
+
 // Request body for updating an automation. The name changes at once; the trigger, exit and goal events
 // and the steps write the draft (ADR 0065): omitted fields keep the draft's, else the live version's,
 // and only publishing makes the draft live.
@@ -100907,6 +104591,10 @@ type UpdateConnectionInput struct {
 	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through
 	// the Connection together; null clears the limit, omit to keep.
 	MaxPerDay OptNilMaxPerDay `json:"maxPerDay"`
+	// Count the deals won in this CRM from now on as Orders, which messages may then be credited with; one
+	// that leaves Won cancels its Order. False makes no more of them and removes none; omit to keep. True
+	// is refused for a Provider that reports no won deals.
+	CountWonDeals OptBool `json:"countWonDeals"`
 }
 
 // GetName returns the value of Name.
@@ -100929,6 +104617,11 @@ func (s *UpdateConnectionInput) GetMaxPerDay() OptNilMaxPerDay {
 	return s.MaxPerDay
 }
 
+// GetCountWonDeals returns the value of CountWonDeals.
+func (s *UpdateConnectionInput) GetCountWonDeals() OptBool {
+	return s.CountWonDeals
+}
+
 // SetName sets the value of Name.
 func (s *UpdateConnectionInput) SetName(val Name) {
 	s.Name = val
@@ -100947,6 +104640,11 @@ func (s *UpdateConnectionInput) SetMaxPerSecond(val OptNilMaxPerSecond) {
 // SetMaxPerDay sets the value of MaxPerDay.
 func (s *UpdateConnectionInput) SetMaxPerDay(val OptNilMaxPerDay) {
 	s.MaxPerDay = val
+}
+
+// SetCountWonDeals sets the value of CountWonDeals.
+func (s *UpdateConnectionInput) SetCountWonDeals(val OptBool) {
+	s.CountWonDeals = val
 }
 
 // Request body for updating a contact, a JSON Merge Patch (ADR 0222): a field it leaves out keeps its
@@ -102565,9 +106263,9 @@ type UpsertContactInput struct {
 	// is, and none is removed.
 	Tags []string `json:"tags"`
 	// The evidence of the email consent the contact's address gave outside sphericon: records an
-	// `imported` email confirmation for the address, as `POST /confirmations` does, which a workspace
-	// requiring confirmed opt-in needs to mail it. It lifts no opt-out, and a confirmation already
-	// standing that is stronger stays. An item with it and no email fails.
+	// `imported` email confirmation for the address, as `POST /confirmations` does. It verifies no
+	// address: that is `emailVerified`. It lifts no opt-out, and a confirmation already standing that is
+	// stronger stays. An item with it and no email fails.
 	EmailConsent OptImportedConsentEvidence `json:"emailConsent"`
 	// The evidence of the SMS consent the contact's phone gave outside sphericon: records an `imported`
 	// SMS confirmation for the phone, as `POST /confirmations` does. Without it a phone stays unreachable
@@ -103660,6 +107358,8 @@ type WaitForEventConditionNodeInputSum struct {
 	TagLeafInput                  TagLeafInput
 	ChannelStateLeafInput         ChannelStateLeafInput
 	EngagementTrackingLeafInput   EngagementTrackingLeafInput
+	SourceLeafInput               SourceLeafInput
+	SourceDetailLeafInput         SourceDetailLeafInput
 	CustomFieldLeafInput          CustomFieldLeafInput
 	EventLeafInput                EventLeafInput
 	OrderLeafInput                OrderLeafInput
@@ -103677,6 +107377,8 @@ const (
 	TagLeafInputWaitForEventConditionNodeInputSum                  WaitForEventConditionNodeInputSumType = "tag"
 	ChannelStateLeafInputWaitForEventConditionNodeInputSum         WaitForEventConditionNodeInputSumType = "channelState"
 	EngagementTrackingLeafInputWaitForEventConditionNodeInputSum   WaitForEventConditionNodeInputSumType = "engagementTracking"
+	SourceLeafInputWaitForEventConditionNodeInputSum               WaitForEventConditionNodeInputSumType = "source"
+	SourceDetailLeafInputWaitForEventConditionNodeInputSum         WaitForEventConditionNodeInputSumType = "sourceDetail"
 	CustomFieldLeafInputWaitForEventConditionNodeInputSum          WaitForEventConditionNodeInputSumType = "customField"
 	EventLeafInputWaitForEventConditionNodeInputSum                WaitForEventConditionNodeInputSumType = "event"
 	OrderLeafInputWaitForEventConditionNodeInputSum                WaitForEventConditionNodeInputSumType = "order"
@@ -103711,6 +107413,16 @@ func (s WaitForEventConditionNodeInputSum) IsChannelStateLeafInput() bool {
 // IsEngagementTrackingLeafInput reports whether WaitForEventConditionNodeInputSum is EngagementTrackingLeafInput.
 func (s WaitForEventConditionNodeInputSum) IsEngagementTrackingLeafInput() bool {
 	return s.Type == EngagementTrackingLeafInputWaitForEventConditionNodeInputSum
+}
+
+// IsSourceLeafInput reports whether WaitForEventConditionNodeInputSum is SourceLeafInput.
+func (s WaitForEventConditionNodeInputSum) IsSourceLeafInput() bool {
+	return s.Type == SourceLeafInputWaitForEventConditionNodeInputSum
+}
+
+// IsSourceDetailLeafInput reports whether WaitForEventConditionNodeInputSum is SourceDetailLeafInput.
+func (s WaitForEventConditionNodeInputSum) IsSourceDetailLeafInput() bool {
+	return s.Type == SourceDetailLeafInputWaitForEventConditionNodeInputSum
 }
 
 // IsCustomFieldLeafInput reports whether WaitForEventConditionNodeInputSum is CustomFieldLeafInput.
@@ -103859,6 +107571,48 @@ func NewEngagementTrackingLeafInputWaitForEventConditionNodeInputSum(v Engagemen
 	return s
 }
 
+// SetSourceLeafInput sets WaitForEventConditionNodeInputSum to SourceLeafInput.
+func (s *WaitForEventConditionNodeInputSum) SetSourceLeafInput(v SourceLeafInput) {
+	s.Type = SourceLeafInputWaitForEventConditionNodeInputSum
+	s.SourceLeafInput = v
+}
+
+// GetSourceLeafInput returns SourceLeafInput and true boolean if WaitForEventConditionNodeInputSum is SourceLeafInput.
+func (s WaitForEventConditionNodeInputSum) GetSourceLeafInput() (v SourceLeafInput, ok bool) {
+	if !s.IsSourceLeafInput() {
+		return v, false
+	}
+	return s.SourceLeafInput, true
+}
+
+// NewSourceLeafInputWaitForEventConditionNodeInputSum returns new WaitForEventConditionNodeInputSum from SourceLeafInput.
+func NewSourceLeafInputWaitForEventConditionNodeInputSum(v SourceLeafInput) WaitForEventConditionNodeInputSum {
+	var s WaitForEventConditionNodeInputSum
+	s.SetSourceLeafInput(v)
+	return s
+}
+
+// SetSourceDetailLeafInput sets WaitForEventConditionNodeInputSum to SourceDetailLeafInput.
+func (s *WaitForEventConditionNodeInputSum) SetSourceDetailLeafInput(v SourceDetailLeafInput) {
+	s.Type = SourceDetailLeafInputWaitForEventConditionNodeInputSum
+	s.SourceDetailLeafInput = v
+}
+
+// GetSourceDetailLeafInput returns SourceDetailLeafInput and true boolean if WaitForEventConditionNodeInputSum is SourceDetailLeafInput.
+func (s WaitForEventConditionNodeInputSum) GetSourceDetailLeafInput() (v SourceDetailLeafInput, ok bool) {
+	if !s.IsSourceDetailLeafInput() {
+		return v, false
+	}
+	return s.SourceDetailLeafInput, true
+}
+
+// NewSourceDetailLeafInputWaitForEventConditionNodeInputSum returns new WaitForEventConditionNodeInputSum from SourceDetailLeafInput.
+func NewSourceDetailLeafInputWaitForEventConditionNodeInputSum(v SourceDetailLeafInput) WaitForEventConditionNodeInputSum {
+	var s WaitForEventConditionNodeInputSum
+	s.SetSourceDetailLeafInput(v)
+	return s
+}
+
 // SetCustomFieldLeafInput sets WaitForEventConditionNodeInputSum to CustomFieldLeafInput.
 func (s *WaitForEventConditionNodeInputSum) SetCustomFieldLeafInput(v CustomFieldLeafInput) {
 	s.Type = CustomFieldLeafInputWaitForEventConditionNodeInputSum
@@ -103953,6 +107707,8 @@ type WaitForEventConditionNodeSum struct {
 	TagLeaf                  TagLeaf
 	ChannelStateLeaf         ChannelStateLeaf
 	EngagementTrackingLeaf   EngagementTrackingLeaf
+	SourceLeaf               SourceLeaf
+	SourceDetailLeaf         SourceDetailLeaf
 	CustomFieldLeaf          CustomFieldLeaf
 	EventLeaf                EventLeaf
 	OrderLeaf                OrderLeaf
@@ -103970,6 +107726,8 @@ const (
 	TagLeafWaitForEventConditionNodeSum                  WaitForEventConditionNodeSumType = "tag"
 	ChannelStateLeafWaitForEventConditionNodeSum         WaitForEventConditionNodeSumType = "channelState"
 	EngagementTrackingLeafWaitForEventConditionNodeSum   WaitForEventConditionNodeSumType = "engagementTracking"
+	SourceLeafWaitForEventConditionNodeSum               WaitForEventConditionNodeSumType = "source"
+	SourceDetailLeafWaitForEventConditionNodeSum         WaitForEventConditionNodeSumType = "sourceDetail"
 	CustomFieldLeafWaitForEventConditionNodeSum          WaitForEventConditionNodeSumType = "customField"
 	EventLeafWaitForEventConditionNodeSum                WaitForEventConditionNodeSumType = "event"
 	OrderLeafWaitForEventConditionNodeSum                WaitForEventConditionNodeSumType = "order"
@@ -104004,6 +107762,16 @@ func (s WaitForEventConditionNodeSum) IsChannelStateLeaf() bool {
 // IsEngagementTrackingLeaf reports whether WaitForEventConditionNodeSum is EngagementTrackingLeaf.
 func (s WaitForEventConditionNodeSum) IsEngagementTrackingLeaf() bool {
 	return s.Type == EngagementTrackingLeafWaitForEventConditionNodeSum
+}
+
+// IsSourceLeaf reports whether WaitForEventConditionNodeSum is SourceLeaf.
+func (s WaitForEventConditionNodeSum) IsSourceLeaf() bool {
+	return s.Type == SourceLeafWaitForEventConditionNodeSum
+}
+
+// IsSourceDetailLeaf reports whether WaitForEventConditionNodeSum is SourceDetailLeaf.
+func (s WaitForEventConditionNodeSum) IsSourceDetailLeaf() bool {
+	return s.Type == SourceDetailLeafWaitForEventConditionNodeSum
 }
 
 // IsCustomFieldLeaf reports whether WaitForEventConditionNodeSum is CustomFieldLeaf.
@@ -104149,6 +107917,48 @@ func (s WaitForEventConditionNodeSum) GetEngagementTrackingLeaf() (v EngagementT
 func NewEngagementTrackingLeafWaitForEventConditionNodeSum(v EngagementTrackingLeaf) WaitForEventConditionNodeSum {
 	var s WaitForEventConditionNodeSum
 	s.SetEngagementTrackingLeaf(v)
+	return s
+}
+
+// SetSourceLeaf sets WaitForEventConditionNodeSum to SourceLeaf.
+func (s *WaitForEventConditionNodeSum) SetSourceLeaf(v SourceLeaf) {
+	s.Type = SourceLeafWaitForEventConditionNodeSum
+	s.SourceLeaf = v
+}
+
+// GetSourceLeaf returns SourceLeaf and true boolean if WaitForEventConditionNodeSum is SourceLeaf.
+func (s WaitForEventConditionNodeSum) GetSourceLeaf() (v SourceLeaf, ok bool) {
+	if !s.IsSourceLeaf() {
+		return v, false
+	}
+	return s.SourceLeaf, true
+}
+
+// NewSourceLeafWaitForEventConditionNodeSum returns new WaitForEventConditionNodeSum from SourceLeaf.
+func NewSourceLeafWaitForEventConditionNodeSum(v SourceLeaf) WaitForEventConditionNodeSum {
+	var s WaitForEventConditionNodeSum
+	s.SetSourceLeaf(v)
+	return s
+}
+
+// SetSourceDetailLeaf sets WaitForEventConditionNodeSum to SourceDetailLeaf.
+func (s *WaitForEventConditionNodeSum) SetSourceDetailLeaf(v SourceDetailLeaf) {
+	s.Type = SourceDetailLeafWaitForEventConditionNodeSum
+	s.SourceDetailLeaf = v
+}
+
+// GetSourceDetailLeaf returns SourceDetailLeaf and true boolean if WaitForEventConditionNodeSum is SourceDetailLeaf.
+func (s WaitForEventConditionNodeSum) GetSourceDetailLeaf() (v SourceDetailLeaf, ok bool) {
+	if !s.IsSourceDetailLeaf() {
+		return v, false
+	}
+	return s.SourceDetailLeaf, true
+}
+
+// NewSourceDetailLeafWaitForEventConditionNodeSum returns new WaitForEventConditionNodeSum from SourceDetailLeaf.
+func NewSourceDetailLeafWaitForEventConditionNodeSum(v SourceDetailLeaf) WaitForEventConditionNodeSum {
+	var s WaitForEventConditionNodeSum
+	s.SetSourceDetailLeaf(v)
 	return s
 }
 
@@ -105995,7 +109805,8 @@ func (s *WarehouseFeedSettings) SetTables(val []WarehouseFeedTable) {
 
 // Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's
 // own database was moved to another server or restored from a backup, the table was dropped from the
-// customer's database, or somebody asked for it.
+// customer's database, somebody asked for it, or a new version of the app writes columns that the rows
+// sent before lack.
 // Ref: #/components/schemas/WarehouseFeedStartOverReason
 type WarehouseFeedStartOverReason string
 
@@ -106004,6 +109815,7 @@ const (
 	WarehouseFeedStartOverReasonDatabaseMoved WarehouseFeedStartOverReason = "database_moved"
 	WarehouseFeedStartOverReasonTableMissing  WarehouseFeedStartOverReason = "table_missing"
 	WarehouseFeedStartOverReasonByHand        WarehouseFeedStartOverReason = "by_hand"
+	WarehouseFeedStartOverReasonColumnsGained WarehouseFeedStartOverReason = "columns_gained"
 )
 
 // AllValues returns all WarehouseFeedStartOverReason values.
@@ -106013,6 +109825,7 @@ func (WarehouseFeedStartOverReason) AllValues() []WarehouseFeedStartOverReason {
 		WarehouseFeedStartOverReasonDatabaseMoved,
 		WarehouseFeedStartOverReasonTableMissing,
 		WarehouseFeedStartOverReasonByHand,
+		WarehouseFeedStartOverReasonColumnsGained,
 	}
 }
 
@@ -106026,6 +109839,8 @@ func (s WarehouseFeedStartOverReason) MarshalText() ([]byte, error) {
 	case WarehouseFeedStartOverReasonTableMissing:
 		return []byte(s), nil
 	case WarehouseFeedStartOverReasonByHand:
+		return []byte(s), nil
+	case WarehouseFeedStartOverReasonColumnsGained:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -106046,6 +109861,9 @@ func (s *WarehouseFeedStartOverReason) UnmarshalText(data []byte) error {
 		return nil
 	case WarehouseFeedStartOverReasonByHand:
 		*s = WarehouseFeedStartOverReasonByHand
+		return nil
+	case WarehouseFeedStartOverReasonColumnsGained:
+		*s = WarehouseFeedStartOverReasonColumnsGained
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -106199,6 +110017,7 @@ const (
 	WarehouseFeedTableNameOrderMovements WarehouseFeedTableName = "order_movements"
 	WarehouseFeedTableNameBroadcasts     WarehouseFeedTableName = "broadcasts"
 	WarehouseFeedTableNameAutomations    WarehouseFeedTableName = "automations"
+	WarehouseFeedTableNameAdSpend        WarehouseFeedTableName = "ad_spend"
 )
 
 // AllValues returns all WarehouseFeedTableName values.
@@ -106211,6 +110030,7 @@ func (WarehouseFeedTableName) AllValues() []WarehouseFeedTableName {
 		WarehouseFeedTableNameOrderMovements,
 		WarehouseFeedTableNameBroadcasts,
 		WarehouseFeedTableNameAutomations,
+		WarehouseFeedTableNameAdSpend,
 	}
 }
 
@@ -106230,6 +110050,8 @@ func (s WarehouseFeedTableName) MarshalText() ([]byte, error) {
 	case WarehouseFeedTableNameBroadcasts:
 		return []byte(s), nil
 	case WarehouseFeedTableNameAutomations:
+		return []byte(s), nil
+	case WarehouseFeedTableNameAdSpend:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -106259,6 +110081,9 @@ func (s *WarehouseFeedTableName) UnmarshalText(data []byte) error {
 		return nil
 	case WarehouseFeedTableNameAutomations:
 		*s = WarehouseFeedTableNameAutomations
+		return nil
+	case WarehouseFeedTableNameAdSpend:
+		*s = WarehouseFeedTableNameAdSpend
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -106674,11 +110499,12 @@ func (s *WebhookAutomationStep) SetStepID(val string) {
 type WebhookChangeSource struct {
 	// The kind, an open enum (ADR 0345): `WebhookChangeSourceKind` lists the kinds known today, and a
 	// later release may add one, so a receiver accepts a string it does not know. `contact`: the person
-	// themselves, known or not, by a page, a link, a form or a message to a bot. `user`: a User in the
-	// console. `api_token`: a request with an API token of the Workspace. `organization_token`: a request
-	// with an Organization token. `personal_token`: a request with a Personal token. `agent_connection`: a
-	// request through an Agent connection. `staff`: the platform's own staff. `system`: the app (a Rule,
-	// an Automation, a background job), or a provider or another connected service that reported it.
+	// themselves, known or not, by a page, a link, a form or a message to a bot. `user`: a User signed in
+	// to the app. `api_token`: a request with an API token of the Workspace. `organization_token`: a
+	// request with an Organization token. `personal_token`: a request with a Personal token.
+	// `agent_connection`: a request through an Agent connection. `staff`: the platform's own staff.
+	// `system`: the app (a Rule, an Automation, a background job), or a provider or another connected
+	// service that reported it.
 	Kind string `json:"kind"`
 	// The API token of an `api_token` change, by its id: a receiver that writes with the token knows its
 	// own changes by it. Null for every other kind.
@@ -110983,13 +114809,32 @@ func (s *WhatsappReceivedWebhookEventType) UnmarshalText(data []byte) error {
 // The data of `whatsapp.resubscribed`.
 // Ref: #/components/schemas/WhatsappResubscribedWebhookData
 type WhatsappResubscribedWebhookData struct {
-	ContactID EntityID  `json:"contactId"`
-	Email     NilString `json:"email"`
+	// The Sending source the person returned to.
+	Source       SendingSourceKind `json:"source"`
+	AutomationID NilEntityID       `json:"automationId"`
+	TopicID      NilEntityID       `json:"topicId"`
+	ContactID    EntityID          `json:"contactId"`
+	Email        NilString         `json:"email"`
 	// The number that returned, in E.164.
 	Phone string `json:"phone"`
 	// How the person returned.
 	Via        string    `json:"via"`
 	ObservedAt Timestamp `json:"observedAt"`
+}
+
+// GetSource returns the value of Source.
+func (s *WhatsappResubscribedWebhookData) GetSource() SendingSourceKind {
+	return s.Source
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *WhatsappResubscribedWebhookData) GetAutomationID() NilEntityID {
+	return s.AutomationID
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *WhatsappResubscribedWebhookData) GetTopicID() NilEntityID {
+	return s.TopicID
 }
 
 // GetContactID returns the value of ContactID.
@@ -111015,6 +114860,21 @@ func (s *WhatsappResubscribedWebhookData) GetVia() string {
 // GetObservedAt returns the value of ObservedAt.
 func (s *WhatsappResubscribedWebhookData) GetObservedAt() Timestamp {
 	return s.ObservedAt
+}
+
+// SetSource sets the value of Source.
+func (s *WhatsappResubscribedWebhookData) SetSource(val SendingSourceKind) {
+	s.Source = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *WhatsappResubscribedWebhookData) SetAutomationID(val NilEntityID) {
+	s.AutomationID = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *WhatsappResubscribedWebhookData) SetTopicID(val NilEntityID) {
+	s.TopicID = val
 }
 
 // SetContactID sets the value of ContactID.
@@ -111635,29 +115495,34 @@ type WorkspaceResource struct {
 	Name string `json:"name"`
 	// The physical postal address printed in the footer of every marketing email (ADR 0156); null while
 	// the Workspace has none, and then Schedule of an email Broadcast and Publish of an Automation with an
-	// email send step are a 409 postal_address_required. Read-only: only a person sets it, in the
-	// console's Workspace settings.
+	// email send step are a 409 postal_address_required. Read-only: only a person sets it, in the app's
+	// Workspace settings.
 	PostalAddress NilPostalAddress `json:"postalAddress"`
 	// Whether a Consent statement (ADR 0268) is still required before marketing email is armed: true while
-	// the Instance asks for one, the Workspace does not require confirmed opt-in and no person has stated,
-	// in the console's Workspace settings, that its list agreed to receive its marketing. While true,
-	// Schedule and Send of an email Broadcast and Publish of an Automation with an email send step are a
-	// 409 consent_statement_required. Read-only: only a person states it.
+	// the Instance asks for one and no person has stated, in the app's Workspace settings, that its list
+	// agreed to receive its marketing. While true, Schedule and Send of an email Broadcast and Publish of
+	// an Automation with an email send step are a 409 consent_statement_required. Read-only: only a person
+	// states it.
 	ConsentStatementRequired bool `json:"consentStatementRequired"`
-	// Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR 0013);
-	// off, email is single opt-in by the Workspace's choice. Read-only: only a person turns it on, in the
-	// console's Workspace settings, affirming that the current mailable list consented.
-	RequireConfirmedOptIn bool `json:"requireConfirmedOptIn"`
+	// Whether marketing email goes only to a Verified address (`emailVerified` of the contact, ADR 0428):
+	// an address that is not is skipped with `address_not_verified`. Off, no address is held back for
+	// being unverified. On in a new Workspace. Read-only: only a person changes it, in the app's Workspace
+	// settings.
+	RequireVerifiedAddress bool `json:"requireVerifiedAddress"`
 	// The Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking
-	// consent recorded has its opens and clicks tracked. Read-only: only a person changes it, in the
-	// console's Workspace settings.
+	// consent recorded has its opens and clicks tracked. Read-only: only a person changes it, in the app's
+	// Workspace settings.
 	EngagementTrackingDefault EngagementTrackingDecision `json:"engagementTrackingDefault"`
 	// Whether the click of a tracked link adds a Link identity token to a destination on one of
 	// `linkIdentityHosts` (ADR 0160), so the tracker there binds the anonymous visitor to the recipient's
-	// contact. Read-only: only a person changes it, in the console's tracking settings.
+	// contact. Read-only: only a person changes it, in the app's tracking settings.
 	LinkIdentityEnabled bool `json:"linkIdentityEnabled"`
 	// The hostnames of the Workspace's own sites a Link identity token may be added to a link of.
 	LinkIdentityHosts []string `json:"linkIdentityHosts"`
+	// The hostnames that are never a source of a contact, each with its subdomains, beside the common
+	// payment and sign-in pages, the visited site's own domain and `linkIdentityHosts` (ADR 0425).
+	// Read-only: only a person changes them, in the app's tracking settings.
+	ExcludedReferrers []string `json:"excludedReferrers"`
 	// The IANA time zone every analytics report counts its days in (ADR 0057).
 	Timezone TimeZoneName `json:"timezone"`
 	// The Send cap the platform set on the Workspace, with its sends over the last 24 hours; null when no
@@ -111687,9 +115552,9 @@ func (s *WorkspaceResource) GetConsentStatementRequired() bool {
 	return s.ConsentStatementRequired
 }
 
-// GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
-func (s *WorkspaceResource) GetRequireConfirmedOptIn() bool {
-	return s.RequireConfirmedOptIn
+// GetRequireVerifiedAddress returns the value of RequireVerifiedAddress.
+func (s *WorkspaceResource) GetRequireVerifiedAddress() bool {
+	return s.RequireVerifiedAddress
 }
 
 // GetEngagementTrackingDefault returns the value of EngagementTrackingDefault.
@@ -111705,6 +115570,11 @@ func (s *WorkspaceResource) GetLinkIdentityEnabled() bool {
 // GetLinkIdentityHosts returns the value of LinkIdentityHosts.
 func (s *WorkspaceResource) GetLinkIdentityHosts() []string {
 	return s.LinkIdentityHosts
+}
+
+// GetExcludedReferrers returns the value of ExcludedReferrers.
+func (s *WorkspaceResource) GetExcludedReferrers() []string {
+	return s.ExcludedReferrers
 }
 
 // GetTimezone returns the value of Timezone.
@@ -111742,9 +115612,9 @@ func (s *WorkspaceResource) SetConsentStatementRequired(val bool) {
 	s.ConsentStatementRequired = val
 }
 
-// SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
-func (s *WorkspaceResource) SetRequireConfirmedOptIn(val bool) {
-	s.RequireConfirmedOptIn = val
+// SetRequireVerifiedAddress sets the value of RequireVerifiedAddress.
+func (s *WorkspaceResource) SetRequireVerifiedAddress(val bool) {
+	s.RequireVerifiedAddress = val
 }
 
 // SetEngagementTrackingDefault sets the value of EngagementTrackingDefault.
@@ -111760,6 +115630,11 @@ func (s *WorkspaceResource) SetLinkIdentityEnabled(val bool) {
 // SetLinkIdentityHosts sets the value of LinkIdentityHosts.
 func (s *WorkspaceResource) SetLinkIdentityHosts(val []string) {
 	s.LinkIdentityHosts = val
+}
+
+// SetExcludedReferrers sets the value of ExcludedReferrers.
+func (s *WorkspaceResource) SetExcludedReferrers(val []string) {
+	s.ExcludedReferrers = val
 }
 
 // SetTimezone sets the value of Timezone.
