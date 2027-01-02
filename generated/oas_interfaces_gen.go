@@ -17,6 +17,14 @@ type AdSpendListRes interface {
 	adSpendListRes()
 }
 
+type AdSpendLoadsListRes interface {
+	adSpendLoadsListRes()
+}
+
+type AdSpendLoadsUndoRes interface {
+	adSpendLoadsUndoRes()
+}
+
 type AdSpendReadingsGetRes interface {
 	adSpendReadingsGetRes()
 }

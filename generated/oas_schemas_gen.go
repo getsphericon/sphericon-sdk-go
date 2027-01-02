@@ -1404,6 +1404,237 @@ func (s *AdSpendInput) SetClicks(val OptNilAdSpendCount) {
 	s.Clicks = val
 }
 
+// A page of the loads of ad spend, the latest first, with the exact totals of the list.
+// Ref: #/components/schemas/AdSpendLoadPage
+type AdSpendLoadPage struct {
+	// The items of the page, in the order of the list.
+	Items []AdSpendLoadResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *AdSpendLoadPage) GetItems() []AdSpendLoadResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *AdSpendLoadPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *AdSpendLoadPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *AdSpendLoadPage) SetItems(val []AdSpendLoadResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *AdSpendLoadPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *AdSpendLoadPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// AdSpendLoadPageHeaders wraps AdSpendLoadPage with response headers.
+type AdSpendLoadPageHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           AdSpendLoadPage
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *AdSpendLoadPageHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *AdSpendLoadPageHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *AdSpendLoadPageHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *AdSpendLoadPageHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *AdSpendLoadPageHeaders) GetResponse() AdSpendLoadPage {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *AdSpendLoadPageHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *AdSpendLoadPageHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *AdSpendLoadPageHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *AdSpendLoadPageHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *AdSpendLoadPageHeaders) SetResponse(val AdSpendLoadPage) {
+	s.Response = val
+}
+
+func (*AdSpendLoadPageHeaders) adSpendLoadsListRes() {}
+
+// One load of a CSV file of ad spend, which a member made in the app. A row is of the load that gave
+// it last, also when the values were the same, so a later file takes over the rows it has in common
+// with an earlier one.
+// Ref: #/components/schemas/AdSpendLoadResource
+type AdSpendLoadResource struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// The name of the member who loaded the file; null once they left the workspace.
+	LoadedBy NilString `json:"loadedBy"`
+	// How many rows the file gave.
+	RowCount int32 `json:"rowCount"`
+	// How many rows are still of this load: what an undo deletes.
+	RowsLeft int32 `json:"rowsLeft"`
+	// How many of `rowsLeft` took the place of a row that was there before. An undo does not bring it back.
+	ReplacedRows int32 `json:"replacedRows"`
+	// When the file was loaded.
+	CreatedAt Timestamp `json:"createdAt"`
+}
+
+// GetID returns the value of ID.
+func (s *AdSpendLoadResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetLoadedBy returns the value of LoadedBy.
+func (s *AdSpendLoadResource) GetLoadedBy() NilString {
+	return s.LoadedBy
+}
+
+// GetRowCount returns the value of RowCount.
+func (s *AdSpendLoadResource) GetRowCount() int32 {
+	return s.RowCount
+}
+
+// GetRowsLeft returns the value of RowsLeft.
+func (s *AdSpendLoadResource) GetRowsLeft() int32 {
+	return s.RowsLeft
+}
+
+// GetReplacedRows returns the value of ReplacedRows.
+func (s *AdSpendLoadResource) GetReplacedRows() int32 {
+	return s.ReplacedRows
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *AdSpendLoadResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// SetID sets the value of ID.
+func (s *AdSpendLoadResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetLoadedBy sets the value of LoadedBy.
+func (s *AdSpendLoadResource) SetLoadedBy(val NilString) {
+	s.LoadedBy = val
+}
+
+// SetRowCount sets the value of RowCount.
+func (s *AdSpendLoadResource) SetRowCount(val int32) {
+	s.RowCount = val
+}
+
+// SetRowsLeft sets the value of RowsLeft.
+func (s *AdSpendLoadResource) SetRowsLeft(val int32) {
+	s.RowsLeft = val
+}
+
+// SetReplacedRows sets the value of ReplacedRows.
+func (s *AdSpendLoadResource) SetReplacedRows(val int32) {
+	s.ReplacedRows = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *AdSpendLoadResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// AdSpendLoadsUndoNoContent is response for AdSpendLoadsUndo operation.
+type AdSpendLoadsUndoNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *AdSpendLoadsUndoNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *AdSpendLoadsUndoNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *AdSpendLoadsUndoNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *AdSpendLoadsUndoNoContent) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *AdSpendLoadsUndoNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *AdSpendLoadsUndoNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *AdSpendLoadsUndoNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *AdSpendLoadsUndoNoContent) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+func (*AdSpendLoadsUndoNoContent) adSpendLoadsUndoRes() {}
+
 // Where a row of ad spend came from.
 // Ref: #/components/schemas/AdSpendOrigin
 type AdSpendOrigin string
@@ -6824,6 +7055,7 @@ const (
 	AuditActionWebhookEndpointUpdate                      AuditAction = "webhook_endpoint.update"
 	AuditActionWebhookEndpointDelete                      AuditAction = "webhook_endpoint.delete"
 	AuditActionAdSpendImport                              AuditAction = "ad_spend.import"
+	AuditActionAdSpendUndoImport                          AuditAction = "ad_spend.undo_import"
 	AuditActionAdSpendDelete                              AuditAction = "ad_spend.delete"
 	AuditActionAdSpendEntryCreate                         AuditAction = "ad_spend_entry.create"
 	AuditActionAdSpendEntryUpdate                         AuditAction = "ad_spend_entry.update"
@@ -6995,6 +7227,7 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionWebhookEndpointUpdate,
 		AuditActionWebhookEndpointDelete,
 		AuditActionAdSpendImport,
+		AuditActionAdSpendUndoImport,
 		AuditActionAdSpendDelete,
 		AuditActionAdSpendEntryCreate,
 		AuditActionAdSpendEntryUpdate,
@@ -7325,6 +7558,8 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionWebhookEndpointDelete:
 		return []byte(s), nil
 	case AuditActionAdSpendImport:
+		return []byte(s), nil
+	case AuditActionAdSpendUndoImport:
 		return []byte(s), nil
 	case AuditActionAdSpendDelete:
 		return []byte(s), nil
@@ -7824,6 +8059,9 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionAdSpendImport:
 		*s = AuditActionAdSpendImport
+		return nil
+	case AuditActionAdSpendUndoImport:
+		*s = AuditActionAdSpendUndoImport
 		return nil
 	case AuditActionAdSpendDelete:
 		*s = AuditActionAdSpendDelete
@@ -27672,6 +27910,7 @@ const (
 	ConsentReturnViaConfirmation ConsentReturnVia = "confirmation"
 	ConsentReturnViaPage         ConsentReturnVia = "page"
 	ConsentReturnViaAPI          ConsentReturnVia = "api"
+	ConsentReturnViaAccount      ConsentReturnVia = "account"
 	ConsentReturnViaStart        ConsentReturnVia = "start"
 	ConsentReturnViaUnblock      ConsentReturnVia = "unblock"
 )
@@ -27682,6 +27921,7 @@ func (ConsentReturnVia) AllValues() []ConsentReturnVia {
 		ConsentReturnViaConfirmation,
 		ConsentReturnViaPage,
 		ConsentReturnViaAPI,
+		ConsentReturnViaAccount,
 		ConsentReturnViaStart,
 		ConsentReturnViaUnblock,
 	}
@@ -27695,6 +27935,8 @@ func (s ConsentReturnVia) MarshalText() ([]byte, error) {
 	case ConsentReturnViaPage:
 		return []byte(s), nil
 	case ConsentReturnViaAPI:
+		return []byte(s), nil
+	case ConsentReturnViaAccount:
 		return []byte(s), nil
 	case ConsentReturnViaStart:
 		return []byte(s), nil
@@ -27716,6 +27958,9 @@ func (s *ConsentReturnVia) UnmarshalText(data []byte) error {
 		return nil
 	case ConsentReturnViaAPI:
 		*s = ConsentReturnViaAPI
+		return nil
+	case ConsentReturnViaAccount:
+		*s = ConsentReturnViaAccount
 		return nil
 	case ConsentReturnViaStart:
 		*s = ConsentReturnViaStart
@@ -28627,7 +28872,6 @@ const (
 	ContactCreatedViaAPI         ContactCreatedVia = "api"
 	ContactCreatedViaTracker     ContactCreatedVia = "tracker"
 	ContactCreatedViaImport      ContactCreatedVia = "import"
-	ContactCreatedViaInstance    ContactCreatedVia = "instance"
 	ContactCreatedViaEventSource ContactCreatedVia = "event_source"
 	ContactCreatedViaOnsiteForm  ContactCreatedVia = "onsite_form"
 	ContactCreatedViaDataSource  ContactCreatedVia = "data_source"
@@ -28640,7 +28884,6 @@ func (ContactCreatedVia) AllValues() []ContactCreatedVia {
 		ContactCreatedViaAPI,
 		ContactCreatedViaTracker,
 		ContactCreatedViaImport,
-		ContactCreatedViaInstance,
 		ContactCreatedViaEventSource,
 		ContactCreatedViaOnsiteForm,
 		ContactCreatedViaDataSource,
@@ -28657,8 +28900,6 @@ func (s ContactCreatedVia) MarshalText() ([]byte, error) {
 	case ContactCreatedViaTracker:
 		return []byte(s), nil
 	case ContactCreatedViaImport:
-		return []byte(s), nil
-	case ContactCreatedViaInstance:
 		return []byte(s), nil
 	case ContactCreatedViaEventSource:
 		return []byte(s), nil
@@ -28685,9 +28926,6 @@ func (s *ContactCreatedVia) UnmarshalText(data []byte) error {
 		return nil
 	case ContactCreatedViaImport:
 		*s = ContactCreatedViaImport
-		return nil
-	case ContactCreatedViaInstance:
-		*s = ContactCreatedViaInstance
 		return nil
 	case ContactCreatedViaEventSource:
 		*s = ContactCreatedViaEventSource
@@ -41286,8 +41524,9 @@ type EmailResubscribedWebhookData struct {
 	AutomationID NilEntityID `json:"automationId"`
 	// The Topic of a `topic` source; null on every other kind.
 	TopicID NilEntityID `json:"topicId"`
-	// How it returned: `confirmation`, `page` for the Preference page, or `api` where the customer's
-	// server lifted an opt-out it recorded (ADR 0270).
+	// How it returned: `confirmation`, `page` for the Preference page, `api` where the customer's server
+	// lifted an opt-out it recorded (ADR 0270), or `account` where a User of the Instance agreed to the
+	// operator's mailings again in their account settings (ADR 0231).
 	Via        ConsentReturnVia `json:"via"`
 	ObservedAt Timestamp        `json:"observedAt"`
 }
@@ -45832,8 +46071,8 @@ func (s *ErasedVisitor) SetNamespace(val string) {
 	s.Namespace = val
 }
 
-// What an Erasure request named the person by; `user_id` is the Instance erasing the Internal Contact
-// of a deleted User.
+// What an Erasure request named the person by; `user_id` is the Instance erasing the Contact of a
+// deleted User.
 // Ref: #/components/schemas/ErasureIdentifierKind
 type ErasureIdentifierKind string
 
@@ -78779,6 +79018,8 @@ func (*ProblemDetailsStatusCodeWithHeaders) adLinksGetRes()                     
 func (*ProblemDetailsStatusCodeWithHeaders) adSpendBatchUpsertRes()                 {}
 func (*ProblemDetailsStatusCodeWithHeaders) adSpendDeleteRes()                      {}
 func (*ProblemDetailsStatusCodeWithHeaders) adSpendListRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) adSpendLoadsListRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) adSpendLoadsUndoRes()                   {}
 func (*ProblemDetailsStatusCodeWithHeaders) adSpendReadingsGetRes()                 {}
 func (*ProblemDetailsStatusCodeWithHeaders) adSpendReadingsListSyncRunsRes()        {}
 func (*ProblemDetailsStatusCodeWithHeaders) adSpendReadingsReadRes()                {}
@@ -104092,6 +104333,23 @@ func (s *TurnOnWarehouseFeedInput) GetInterval() WarehouseFeedInterval {
 // SetInterval sets the value of Interval.
 func (s *TurnOnWarehouseFeedInput) SetInterval(val WarehouseFeedInterval) {
 	s.Interval = val
+}
+
+// The undo of a load of ad spend.
+// Ref: #/components/schemas/UndoAdSpendLoadInput
+type UndoAdSpendLoadInput struct {
+	// The `rowsLeft` you read.
+	ConfirmedRows int32 `json:"confirmedRows"`
+}
+
+// GetConfirmedRows returns the value of ConfirmedRows.
+func (s *UndoAdSpendLoadInput) GetConfirmedRows() int32 {
+	return s.ConfirmedRows
+}
+
+// SetConfirmedRows sets the value of ConfirmedRows.
+func (s *UndoAdSpendLoadInput) SetConfirmedRows(val int32) {
+	s.ConfirmedRows = val
 }
 
 // A page of Unsubscribes, newest first by id, with the exact totals of the list (ADR 0342).

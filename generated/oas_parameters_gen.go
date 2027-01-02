@@ -4,7 +4,7 @@ package generated
 
 // AdSpendBatchUpsertParams is parameters of AdSpendBatch_upsert operation.
 type AdSpendBatchUpsertParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -26,6 +26,22 @@ type AdSpendListParams struct {
 	To OptDate `json:",omitempty,omitzero"`
 }
 
+// AdSpendLoadsListParams is parameters of AdSpendLoads_list operation.
+type AdSpendLoadsListParams struct {
+	// From 1; a page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
+}
+
+// AdSpendLoadsUndoParams is parameters of AdSpendLoads_undo operation.
+type AdSpendLoadsUndoParams struct {
+	// A unique value, such as a UUID.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// Unique identifier.
+	AdSpendLoadID EntityID
+}
+
 // AdSpendReadingsGetParams is parameters of AdSpendReadings_get operation.
 type AdSpendReadingsGetParams struct {
 	// The Connection ID.
@@ -44,7 +60,7 @@ type AdSpendReadingsListSyncRunsParams struct {
 
 // AdSpendReadingsReadParams is parameters of AdSpendReadings_read operation.
 type AdSpendReadingsReadParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
@@ -52,7 +68,7 @@ type AdSpendReadingsReadParams struct {
 
 // AdSpendReadingsSettleOverlapParams is parameters of AdSpendReadings_settleOverlap operation.
 type AdSpendReadingsSettleOverlapParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
@@ -60,7 +76,7 @@ type AdSpendReadingsSettleOverlapParams struct {
 
 // AdSpendReadingsTurnOffParams is parameters of AdSpendReadings_turnOff operation.
 type AdSpendReadingsTurnOffParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
@@ -68,7 +84,7 @@ type AdSpendReadingsTurnOffParams struct {
 
 // AdSpendReadingsTurnOnParams is parameters of AdSpendReadings_turnOn operation.
 type AdSpendReadingsTurnOnParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
@@ -134,7 +150,7 @@ type AutomationPathPreviewsPreviewParams struct {
 
 // AutomationsArchiveParams is parameters of Automations_archive operation.
 type AutomationsArchiveParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	AutomationID EntityID
@@ -142,13 +158,13 @@ type AutomationsArchiveParams struct {
 
 // AutomationsCreateParams is parameters of Automations_create operation.
 type AutomationsCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // AutomationsDeactivateParams is parameters of Automations_deactivate operation.
 type AutomationsDeactivateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	AutomationID EntityID
@@ -172,12 +188,11 @@ type AutomationsListParams struct {
 
 // AutomationsPublishParams is parameters of Automations_publish operation.
 type AutomationsPublishParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	AutomationID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
@@ -198,12 +213,11 @@ type AutomationsReportParams struct {
 
 // AutomationsRevertParams is parameters of Automations_revert operation.
 type AutomationsRevertParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	AutomationID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
@@ -215,7 +229,7 @@ type AutomationsReviewParams struct {
 
 // AutomationsUnarchiveParams is parameters of Automations_unarchive operation.
 type AutomationsUnarchiveParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	AutomationID EntityID
@@ -225,8 +239,7 @@ type AutomationsUnarchiveParams struct {
 type AutomationsUpdateParams struct {
 	// Unique identifier.
 	AutomationID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
@@ -260,7 +273,7 @@ type BusinessEventDeliveriesListParams struct {
 
 // BusinessEventDeliveriesRetryParams is parameters of BusinessEventDeliveries_retry operation.
 type BusinessEventDeliveriesRetryParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BusinessEventDeliveryID EntityID
@@ -290,13 +303,13 @@ type CapturedMessagesListParams struct {
 type ConfirmationRequestsCreateParams struct {
 	// Unique identifier.
 	ContactID EntityID
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // ConfirmationsCreateParams is parameters of Confirmations_create operation.
 type ConfirmationsCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -316,7 +329,7 @@ type ConfirmationsListParams struct {
 
 // ConnectionsCreateParams is parameters of Connections_create operation.
 type ConnectionsCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -366,7 +379,7 @@ type ConnectionsListTopicSubscriptionsParams struct {
 
 // ConnectionsPauseParams is parameters of Connections_pause operation.
 type ConnectionsPauseParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
@@ -374,7 +387,7 @@ type ConnectionsPauseParams struct {
 
 // ConnectionsResumeParams is parameters of Connections_resume operation.
 type ConnectionsResumeParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
@@ -390,8 +403,7 @@ type ConnectionsSenderOptionsParams struct {
 type ConnectionsUpdateParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
@@ -417,13 +429,13 @@ type ContactDataExportsCreateParams struct {
 
 // ContactsBatchUpsertParams is parameters of ContactsBatch_upsert operation.
 type ContactsBatchUpsertParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // ContactsCreateParams is parameters of Contacts_create operation.
 type ContactsCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -460,8 +472,7 @@ type ContactsListParams struct {
 type ContactsUpdateParams struct {
 	// Unique identifier.
 	ContactID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
@@ -491,14 +502,13 @@ type CustomFieldsUnreadCountParams struct {
 type CustomFieldsUpdateParams struct {
 	// Unique identifier.
 	CustomFieldID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
 // EmailBroadcastsArchiveParams is parameters of EmailBroadcasts_archive operation.
 type EmailBroadcastsArchiveParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -506,7 +516,7 @@ type EmailBroadcastsArchiveParams struct {
 
 // EmailBroadcastsCancelParams is parameters of EmailBroadcasts_cancel operation.
 type EmailBroadcastsCancelParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -514,7 +524,7 @@ type EmailBroadcastsCancelParams struct {
 
 // EmailBroadcastsCreateParams is parameters of EmailBroadcasts_create operation.
 type EmailBroadcastsCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -522,8 +532,7 @@ type EmailBroadcastsCreateParams struct {
 type EmailBroadcastsDeleteSegmentParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
@@ -541,7 +550,7 @@ type EmailBroadcastsGetSegmentParams struct {
 
 // EmailBroadcastsPickWinnerParams is parameters of EmailBroadcasts_pickWinner operation.
 type EmailBroadcastsPickWinnerParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -566,12 +575,11 @@ type EmailBroadcastsReviewParams struct {
 
 // EmailBroadcastsScheduleParams is parameters of EmailBroadcasts_schedule operation.
 type EmailBroadcastsScheduleParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
@@ -579,14 +587,13 @@ type EmailBroadcastsScheduleParams struct {
 type EmailBroadcastsSetSegmentParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
 // EmailBroadcastsTestSendParams is parameters of EmailBroadcasts_testSend operation.
 type EmailBroadcastsTestSendParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -594,7 +601,7 @@ type EmailBroadcastsTestSendParams struct {
 
 // EmailBroadcastsUnarchiveParams is parameters of EmailBroadcasts_unarchive operation.
 type EmailBroadcastsUnarchiveParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -602,7 +609,7 @@ type EmailBroadcastsUnarchiveParams struct {
 
 // EmailBroadcastsUnscheduleParams is parameters of EmailBroadcasts_unschedule operation.
 type EmailBroadcastsUnscheduleParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -612,14 +619,13 @@ type EmailBroadcastsUnscheduleParams struct {
 type EmailBroadcastsUpdateParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
 // EmailsSendParams is parameters of Emails_send operation.
 type EmailsSendParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -631,7 +637,7 @@ type EngagementTrackingGetParams struct {
 
 // EngagementTrackingGrantsCreateParams is parameters of EngagementTrackingGrants_create operation.
 type EngagementTrackingGrantsCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -645,7 +651,7 @@ type EngagementTrackingListParams struct {
 
 // EngagementTrackingRefusalsCreateParams is parameters of EngagementTrackingRefusals_create operation.
 type EngagementTrackingRefusalsCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -681,7 +687,7 @@ type EventPropertiesListParams struct {
 
 // EventsCreateParams is parameters of Events_create operation.
 type EventsCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -725,7 +731,7 @@ type FiringPreviewsCreateParams struct {
 
 // ImagesCreateParams is parameters of Images_create operation.
 type ImagesCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -747,7 +753,7 @@ type ImagesListParams struct {
 type IntegrationKeyRotationsCreateParams struct {
 	// Unique identifier.
 	IntegrationID EntityID
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -759,7 +765,7 @@ type IntegrationWhatsappListTemplatesParams struct {
 
 // IntegrationWhatsappTestSendParams is parameters of IntegrationWhatsapp_testSend operation.
 type IntegrationWhatsappTestSendParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	IntegrationID EntityID
@@ -767,7 +773,7 @@ type IntegrationWhatsappTestSendParams struct {
 
 // IntegrationsCreateParams is parameters of Integrations_create operation.
 type IntegrationsCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -795,8 +801,7 @@ type IntegrationsListParams struct {
 type IntegrationsUpdateParams struct {
 	// Unique identifier.
 	IntegrationID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
@@ -848,7 +853,7 @@ type OrganizationPeopleChangeRoleParams struct {
 
 // OrganizationPeopleDeactivateParams is parameters of OrganizationPeople_deactivate operation.
 type OrganizationPeopleDeactivateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The id of the Organization the token belongs to.
 	OrganizationID EntityID
@@ -858,7 +863,7 @@ type OrganizationPeopleDeactivateParams struct {
 
 // OrganizationPeopleInviteParams is parameters of OrganizationPeople_invite operation.
 type OrganizationPeopleInviteParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The id of the Organization the token belongs to.
 	OrganizationID EntityID
@@ -876,7 +881,7 @@ type OrganizationPeopleListParams struct {
 
 // OrganizationWorkspacesCreateParams is parameters of OrganizationWorkspaces_create operation.
 type OrganizationWorkspacesCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The id of the Organization the token belongs to.
 	OrganizationID EntityID
@@ -906,20 +911,19 @@ type OrganizationWorkspacesUpdateParams struct {
 	OrganizationID EntityID
 	// The id of the Workspace.
 	WorkspaceID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
 // PreferenceLinksCreateParams is parameters of PreferenceLinks_create operation.
 type PreferenceLinksCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // PrivacyErasuresCreateParams is parameters of PrivacyErasures_create operation.
 type PrivacyErasuresCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -935,13 +939,13 @@ type RuleFiringsListParams struct {
 
 // RulesCreateParams is parameters of Rules_create operation.
 type RulesCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // RulesDeactivateParams is parameters of Rules_deactivate operation.
 type RulesDeactivateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	RuleID EntityID
@@ -969,23 +973,21 @@ type RulesListParams struct {
 
 // RulesPublishParams is parameters of Rules_publish operation.
 type RulesPublishParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	RuleID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
 // RulesRevertParams is parameters of Rules_revert operation.
 type RulesRevertParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	RuleID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
@@ -999,14 +1001,13 @@ type RulesReviewParams struct {
 type RulesUpdateParams struct {
 	// Unique identifier.
 	RuleID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
 // SMSBroadcastsArchiveParams is parameters of SmsBroadcasts_archive operation.
 type SMSBroadcastsArchiveParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -1014,7 +1015,7 @@ type SMSBroadcastsArchiveParams struct {
 
 // SMSBroadcastsCancelParams is parameters of SmsBroadcasts_cancel operation.
 type SMSBroadcastsCancelParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -1022,7 +1023,7 @@ type SMSBroadcastsCancelParams struct {
 
 // SMSBroadcastsCreateParams is parameters of SmsBroadcasts_create operation.
 type SMSBroadcastsCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -1030,8 +1031,7 @@ type SMSBroadcastsCreateParams struct {
 type SMSBroadcastsDeleteSegmentParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
@@ -1049,7 +1049,7 @@ type SMSBroadcastsGetSegmentParams struct {
 
 // SMSBroadcastsPickWinnerParams is parameters of SmsBroadcasts_pickWinner operation.
 type SMSBroadcastsPickWinnerParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -1074,12 +1074,11 @@ type SMSBroadcastsReviewParams struct {
 
 // SMSBroadcastsScheduleParams is parameters of SmsBroadcasts_schedule operation.
 type SMSBroadcastsScheduleParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
@@ -1087,14 +1086,13 @@ type SMSBroadcastsScheduleParams struct {
 type SMSBroadcastsSetSegmentParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
 // SMSBroadcastsTestSendParams is parameters of SmsBroadcasts_testSend operation.
 type SMSBroadcastsTestSendParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -1102,7 +1100,7 @@ type SMSBroadcastsTestSendParams struct {
 
 // SMSBroadcastsUnarchiveParams is parameters of SmsBroadcasts_unarchive operation.
 type SMSBroadcastsUnarchiveParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -1110,7 +1108,7 @@ type SMSBroadcastsUnarchiveParams struct {
 
 // SMSBroadcastsUnscheduleParams is parameters of SmsBroadcasts_unschedule operation.
 type SMSBroadcastsUnscheduleParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -1120,8 +1118,7 @@ type SMSBroadcastsUnscheduleParams struct {
 type SMSBroadcastsUpdateParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
@@ -1151,7 +1148,7 @@ type SegmentVersionsListParams struct {
 
 // SegmentsArchiveParams is parameters of Segments_archive operation.
 type SegmentsArchiveParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	SegmentID EntityID
@@ -1159,7 +1156,7 @@ type SegmentsArchiveParams struct {
 
 // SegmentsCreateParams is parameters of Segments_create operation.
 type SegmentsCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -1181,7 +1178,7 @@ type SegmentsListParams struct {
 
 // SegmentsUnarchiveParams is parameters of Segments_unarchive operation.
 type SegmentsUnarchiveParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	SegmentID EntityID
@@ -1191,8 +1188,7 @@ type SegmentsUnarchiveParams struct {
 type SegmentsUpdateParams struct {
 	// Unique identifier.
 	SegmentID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
@@ -1204,7 +1200,7 @@ type SendingDomainRatesListParams struct {
 
 // SendingDomainsCreateParams is parameters of SendingDomains_create operation.
 type SendingDomainsCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -1236,7 +1232,7 @@ type SendingDomainsUpdateParams struct {
 
 // SendingDomainsVerifyParams is parameters of SendingDomains_verify operation.
 type SendingDomainsVerifyParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Sending domain ID.
 	SendingDomainID EntityID
@@ -1284,7 +1280,7 @@ type StreamImportsListSyncRunsParams struct {
 
 // StreamImportsPauseParams is parameters of StreamImports_pause operation.
 type StreamImportsPauseParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
@@ -1294,7 +1290,7 @@ type StreamImportsPauseParams struct {
 
 // StreamImportsResumeParams is parameters of StreamImports_resume operation.
 type StreamImportsResumeParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
@@ -1304,7 +1300,7 @@ type StreamImportsResumeParams struct {
 
 // StreamImportsStartParams is parameters of StreamImports_start operation.
 type StreamImportsStartParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
@@ -1322,7 +1318,7 @@ type StreamImportsUpdateParams struct {
 
 // SuppressionsCreateParams is parameters of Suppressions_create operation.
 type SuppressionsCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -1344,7 +1340,7 @@ type SuppressionsListParams struct {
 type TagsApplyParams struct {
 	// Unique identifier.
 	ContactID EntityID
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -1382,7 +1378,7 @@ type TagsRemoveParams struct {
 
 // TelegramBroadcastsArchiveParams is parameters of TelegramBroadcasts_archive operation.
 type TelegramBroadcastsArchiveParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -1390,7 +1386,7 @@ type TelegramBroadcastsArchiveParams struct {
 
 // TelegramBroadcastsCancelParams is parameters of TelegramBroadcasts_cancel operation.
 type TelegramBroadcastsCancelParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -1398,7 +1394,7 @@ type TelegramBroadcastsCancelParams struct {
 
 // TelegramBroadcastsCreateParams is parameters of TelegramBroadcasts_create operation.
 type TelegramBroadcastsCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -1406,8 +1402,7 @@ type TelegramBroadcastsCreateParams struct {
 type TelegramBroadcastsDeleteSegmentParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
@@ -1425,7 +1420,7 @@ type TelegramBroadcastsGetSegmentParams struct {
 
 // TelegramBroadcastsPickWinnerParams is parameters of TelegramBroadcasts_pickWinner operation.
 type TelegramBroadcastsPickWinnerParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -1450,12 +1445,11 @@ type TelegramBroadcastsReviewParams struct {
 
 // TelegramBroadcastsScheduleParams is parameters of TelegramBroadcasts_schedule operation.
 type TelegramBroadcastsScheduleParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
@@ -1463,14 +1457,13 @@ type TelegramBroadcastsScheduleParams struct {
 type TelegramBroadcastsSetSegmentParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
 // TelegramBroadcastsUnarchiveParams is parameters of TelegramBroadcasts_unarchive operation.
 type TelegramBroadcastsUnarchiveParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -1478,7 +1471,7 @@ type TelegramBroadcastsUnarchiveParams struct {
 
 // TelegramBroadcastsUnscheduleParams is parameters of TelegramBroadcasts_unschedule operation.
 type TelegramBroadcastsUnscheduleParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -1488,8 +1481,7 @@ type TelegramBroadcastsUnscheduleParams struct {
 type TelegramBroadcastsUpdateParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
@@ -1497,13 +1489,13 @@ type TelegramBroadcastsUpdateParams struct {
 type TelegramStartLinksIssueParams struct {
 	// Unique identifier.
 	ContactID EntityID
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // TemplatesCreateParams is parameters of Templates_create operation.
 type TemplatesCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -1533,14 +1525,13 @@ type TemplatesListParams struct {
 type TemplatesUpdateParams struct {
 	// Unique identifier.
 	TemplateID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
 // TokensCreateParams is parameters of Tokens_create operation.
 type TokensCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -1566,7 +1557,7 @@ type TokensListParams struct {
 
 // TopicsArchiveParams is parameters of Topics_archive operation.
 type TopicsArchiveParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	TopicID EntityID
@@ -1574,7 +1565,7 @@ type TopicsArchiveParams struct {
 
 // TopicsCreateParams is parameters of Topics_create operation.
 type TopicsCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -1596,7 +1587,7 @@ type TopicsListParams struct {
 
 // TopicsUnarchiveParams is parameters of Topics_unarchive operation.
 type TopicsUnarchiveParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	TopicID EntityID
@@ -1606,14 +1597,13 @@ type TopicsUnarchiveParams struct {
 type TopicsUpdateParams struct {
 	// Unique identifier.
 	TopicID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
 // TrackingDomainsCreateParams is parameters of TrackingDomains_create operation.
 type TrackingDomainsCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -1631,7 +1621,7 @@ type TrackingDomainsRemoveParams struct {
 
 // TrackingDomainsVerifyParams is parameters of TrackingDomains_verify operation.
 type TrackingDomainsVerifyParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The id of the Tracking domain to check.
 	TrackingDomainID EntityID
@@ -1639,13 +1629,13 @@ type TrackingDomainsVerifyParams struct {
 
 // UnsubscribeLiftsCreateParams is parameters of UnsubscribeLifts_create operation.
 type UnsubscribeLiftsCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // UnsubscribesCreateParams is parameters of Unsubscribes_create operation.
 type UnsubscribesCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -1692,7 +1682,7 @@ type WarehouseFeedsListSyncRunsParams struct {
 
 // WarehouseFeedsLoadParams is parameters of WarehouseFeeds_load operation.
 type WarehouseFeedsLoadParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
@@ -1700,7 +1690,7 @@ type WarehouseFeedsLoadParams struct {
 
 // WarehouseFeedsPauseParams is parameters of WarehouseFeeds_pause operation.
 type WarehouseFeedsPauseParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
@@ -1708,7 +1698,7 @@ type WarehouseFeedsPauseParams struct {
 
 // WarehouseFeedsResumeParams is parameters of WarehouseFeeds_resume operation.
 type WarehouseFeedsResumeParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
@@ -1716,7 +1706,7 @@ type WarehouseFeedsResumeParams struct {
 
 // WarehouseFeedsStartOverParams is parameters of WarehouseFeeds_startOver operation.
 type WarehouseFeedsStartOverParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
@@ -1724,7 +1714,7 @@ type WarehouseFeedsStartOverParams struct {
 
 // WarehouseFeedsTurnOffParams is parameters of WarehouseFeeds_turnOff operation.
 type WarehouseFeedsTurnOffParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
@@ -1732,7 +1722,7 @@ type WarehouseFeedsTurnOffParams struct {
 
 // WarehouseFeedsTurnOnParams is parameters of WarehouseFeeds_turnOn operation.
 type WarehouseFeedsTurnOnParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
@@ -1766,7 +1756,7 @@ type WebhookAttemptsListParams struct {
 type WebhookRedeliveriesCreateParams struct {
 	// Unique identifier.
 	WebhookID EntityID
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -1774,19 +1764,19 @@ type WebhookRedeliveriesCreateParams struct {
 type WebhookSecretRotationsCreateParams struct {
 	// Unique identifier.
 	WebhookID EntityID
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // WebhooksCreateParams is parameters of Webhooks_create operation.
 type WebhooksCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // WebhooksCreateTestDeliveryParams is parameters of Webhooks_createTestDelivery operation.
 type WebhooksCreateTestDeliveryParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	WebhookID EntityID
@@ -1816,14 +1806,13 @@ type WebhooksListParams struct {
 type WebhooksUpdateParams struct {
 	// Unique identifier.
 	WebhookID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
 // WhatsappBroadcastsArchiveParams is parameters of WhatsappBroadcasts_archive operation.
 type WhatsappBroadcastsArchiveParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -1831,7 +1820,7 @@ type WhatsappBroadcastsArchiveParams struct {
 
 // WhatsappBroadcastsCancelParams is parameters of WhatsappBroadcasts_cancel operation.
 type WhatsappBroadcastsCancelParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -1839,7 +1828,7 @@ type WhatsappBroadcastsCancelParams struct {
 
 // WhatsappBroadcastsCreateParams is parameters of WhatsappBroadcasts_create operation.
 type WhatsappBroadcastsCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -1847,8 +1836,7 @@ type WhatsappBroadcastsCreateParams struct {
 type WhatsappBroadcastsDeleteSegmentParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
@@ -1866,7 +1854,7 @@ type WhatsappBroadcastsGetSegmentParams struct {
 
 // WhatsappBroadcastsPickWinnerParams is parameters of WhatsappBroadcasts_pickWinner operation.
 type WhatsappBroadcastsPickWinnerParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -1891,12 +1879,11 @@ type WhatsappBroadcastsReviewParams struct {
 
 // WhatsappBroadcastsScheduleParams is parameters of WhatsappBroadcasts_schedule operation.
 type WhatsappBroadcastsScheduleParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
@@ -1904,14 +1891,13 @@ type WhatsappBroadcastsScheduleParams struct {
 type WhatsappBroadcastsSetSegmentParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
 // WhatsappBroadcastsUnarchiveParams is parameters of WhatsappBroadcasts_unarchive operation.
 type WhatsappBroadcastsUnarchiveParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -1919,7 +1905,7 @@ type WhatsappBroadcastsUnarchiveParams struct {
 
 // WhatsappBroadcastsUnscheduleParams is parameters of WhatsappBroadcasts_unschedule operation.
 type WhatsappBroadcastsUnscheduleParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -1929,8 +1915,7 @@ type WhatsappBroadcastsUnscheduleParams struct {
 type WhatsappBroadcastsUpdateParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
 
@@ -1938,13 +1923,13 @@ type WhatsappBroadcastsUpdateParams struct {
 type WhatsappStartLinksIssueParams struct {
 	// Unique identifier.
 	ContactID EntityID
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // WorkspaceResultsCreateParams is parameters of WorkspaceResults_create operation.
 type WorkspaceResultsCreateParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -1962,7 +1947,7 @@ type WorkspaceResultsGetParams struct {
 
 // WorkspaceResultsReorderParams is parameters of WorkspaceResults_reorder operation.
 type WorkspaceResultsReorderParams struct {
-	// A unique value you choose, such as a UUID.
+	// A unique value, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -1970,7 +1955,6 @@ type WorkspaceResultsReorderParams struct {
 type WorkspaceResultsUpdateParams struct {
 	// Unique identifier.
 	ResultID EntityID
-	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
-	// since.
+	// The `ETag` you last read (`"3"`): `428` without it, `412` when the resource has moved since.
 	IfMatch string
 }
